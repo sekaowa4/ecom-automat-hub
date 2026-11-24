@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import imaplib
 import smtplib
+import time
 from dataclasses import dataclass
 from email.message import EmailMessage
 from pathlib import Path
@@ -69,17 +70,32 @@ class MailClient:
             imap.logout()
 
     def send_and_verify(self, message: EmailMessage, message_id: str) -> SendResult:
-        try:
-            smtp = smtplib.SMTP_SSL(
-                self.settings.smtp_host,
-                self.settings.smtp_port,
-                timeout=self.timeout,
-            )
+        while True:
+            smtp = None
             try:
+                smtp = smtplib.SMTP_SSL(
+                    self.settings.smtp_host,
+                    self.settings.smtp_port,
+                    timeout=self.timeout,
+                )
                 smtp.login(self.settings.sender, self.secret)
+                break
+            except (OSError, smtplib.SMTPServerDisconnected):
+                if smtp is not None:
+                    smtp.close()
+                print("SMTP connection unavailable; retrying in 5 seconds", flush=True)
+                time.sleep(5)
+            except Exception:
+                if smtp is not None:
+                    smtp.close()
+                raise
+
+        try:
+            try:
                 smtp.send_message(message)
             finally:
-                smtp.quit()
+                # QUIT failure must not turn an accepted message into a resend.
+                smtp.close()
         except Exception as exc:
             try:
                 if self._is_in_sent(message_id):

@@ -32,6 +32,22 @@ class MailTests(unittest.TestCase):
             "2026/9/14\nECO AVENTURA LTDA: A1B2C3D4\n",
         )
 
+    def test_retries_connection_timeout_before_submitting_message(self):
+        from unittest.mock import MagicMock
+        settings = MailSettings("sender@example.com", ["receiver@example.com"],
+                                "Codes", "template.txt", "imap.example.com", "smtp.example.com")
+        smtp = MagicMock()
+        client = MailClient(settings, "secret")
+        with patch("shop_auth_codes.mail.smtplib.SMTP_SSL",
+                   side_effect=[TimeoutError("connection timeout"), smtp]) as connect, \
+             patch("shop_auth_codes.mail.time.sleep") as sleep, \
+             patch.object(client, "_is_in_sent", return_value=True):
+            result = client.send_and_verify(None, "<test@example.com>")
+        self.assertEqual(connect.call_count, 2)
+        sleep.assert_called_once_with(5)
+        smtp.send_message.assert_called_once_with(None)
+        self.assertEqual(result.status, "sent_verified")
+
     def test_reports_smtp_acceptance_when_imap_verification_is_unavailable(self):
         settings = MailSettings(
             sender="sender@example.com",
@@ -59,7 +75,7 @@ class MailTests(unittest.TestCase):
             def send_message(self, message):
                 return {}
 
-            def quit(self):
+            def close(self):
                 pass
 
         class FakeIMAP:
