@@ -252,6 +252,7 @@ class ZiniaoAgentCollector:
             text=True,
             encoding="utf-8",
             errors="replace",
+            timeout=120,
         )
         if result.returncode:
             raise RuntimeError(result.stderr.strip() or result.stdout.strip())
@@ -272,29 +273,24 @@ class ZiniaoAgentCollector:
             f"Where-Object {{ $_.CommandLine -match 'chrome_{store_id}' }} | "
             "Select-Object -ExpandProperty CommandLine"
         )
-        while True:
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline:
             result = subprocess.run(
                 ["powershell.exe", "-NoProfile", "-Command", query],
                 capture_output=True,
                 text=True,
                 encoding="utf-8",
                 errors="replace",
+                timeout=30,
             )
             match = re.search(r"--remote-debugging-port=(\d+)", result.stdout)
             if match:
                 return int(match.group(1))
             time.sleep(1)
-            time.sleep(1)
+        raise TimeoutError("ZiNiao debugging port timed out")
 
     def _goto_until_response(self, page, url: str):
-        while True:
-            try:
-                return page.goto(url, wait_until="domcontentloaded", timeout=0)
-            except Exception as exc:
-                if not self._is_transient_link_error(exc):
-                    raise
-                print(f"Navigation to {urlparse(url).path} failed temporarily; reconnecting", flush=True)
-                time.sleep(1)
+        return page.goto(url, wait_until="domcontentloaded", timeout=self.timeout_ms)
 
     @staticmethod
     def _is_transient_link_error(exc: Exception) -> bool:
@@ -317,16 +313,9 @@ class ZiniaoAgentCollector:
         )
 
     def _click_link_until_response(self, page, link):
-        while True:
-            try:
-                with page.expect_navigation(wait_until="domcontentloaded", timeout=0) as navigation:
-                    link.click(timeout=0)
-                return navigation.value
-            except Exception as exc:
-                if not self._is_transient_link_error(exc):
-                    raise
-                print("Authorization page navigation failed temporarily; reconnecting", flush=True)
-                time.sleep(1)
+        with page.expect_navigation(wait_until="domcontentloaded", timeout=self.timeout_ms) as navigation:
+            link.click(timeout=self.timeout_ms)
+        return navigation.value
 
     def _collect_from_page(self, port: int) -> str:
         try:
@@ -335,17 +324,9 @@ class ZiniaoAgentCollector:
             raise CollectionError("Playwright is not installed") from exc
 
         with sync_playwright() as playwright:
-            while True:
-                try:
-                    browser = playwright.chromium.connect_over_cdp(
-                        f"http://127.0.0.1:{port}", timeout=0
-                    )
-                    break
-                except Exception as exc:
-                    if not self._is_transient_link_error(exc):
-                        raise
-                    print("ZiNiao browser connection closed temporarily; reconnecting", flush=True)
-                    time.sleep(1)
+            browser = playwright.chromium.connect_over_cdp(
+                f"http://127.0.0.1:{port}", timeout=self.timeout_ms
+            )
             try:
                 page = browser.contexts[0].pages[0]
                 try:

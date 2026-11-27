@@ -153,7 +153,7 @@ class CollectorTests(unittest.TestCase):
             contexts=[SimpleNamespace(pages=[page])],
             close=lambda: None,
         )
-        chromium = SimpleNamespace(connect_over_cdp=lambda _: browser)
+        chromium = SimpleNamespace(connect_over_cdp=lambda _, **kwargs: browser)
 
         class Playwright:
             def __enter__(self):
