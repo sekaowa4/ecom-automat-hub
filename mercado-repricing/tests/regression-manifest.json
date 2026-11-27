@@ -90,6 +90,10 @@
     {
       "purpose": "Preserve exact children and standalone legacy listings while excluding expanded group summaries",
       "script": "group-summary-fixture.cjs"
+    },
+    {
+      "script": "upseller-move-workbench.cjs",
+      "covers": "搬运前端、本机素材校验、专用图优先、队列筛选、状态保留、深浅主题与手机布局；无卖家写入"
     }
   ]
 }
