@@ -48,6 +48,22 @@ class MailTests(unittest.TestCase):
         smtp.send_message.assert_called_once_with(None)
         self.assertEqual(result.status, "sent_verified")
 
+    def test_retries_submission_disconnect_with_same_message(self):
+        from unittest.mock import MagicMock
+        settings = MailSettings("s@example.com", ["r@example.com"], "Codes",
+                                "template.txt", "imap.example.com", "smtp.example.com")
+        first, second = MagicMock(), MagicMock()
+        import smtplib
+        first.send_message.side_effect = smtplib.SMTPServerDisconnected("closed")
+        client = MailClient(settings, "secret")
+        with patch("shop_auth_codes.mail.smtplib.SMTP_SSL", side_effect=[first, second]), \
+             patch("shop_auth_codes.mail.time.sleep"), \
+             patch.object(client, "_is_in_sent", side_effect=[False, True]):
+            result = client.send_and_verify(None, "<same@example.com>")
+        first.send_message.assert_called_once_with(None)
+        second.send_message.assert_called_once_with(None)
+        self.assertEqual(result.status, "sent_verified")
+
     def test_reports_smtp_acceptance_when_imap_verification_is_unavailable(self):
         settings = MailSettings(
             sender="sender@example.com",

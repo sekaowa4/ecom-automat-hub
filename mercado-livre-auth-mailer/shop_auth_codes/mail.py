@@ -71,6 +71,14 @@ class MailClient:
 
     def send_and_verify(self, message: EmailMessage, message_id: str) -> SendResult:
         while True:
+            result = self._send_once(message, message_id)
+            if result.status != "sent_unverified" or not result.detail.startswith("SMTP error:"):
+                return result
+            print("SMTP submission disconnected; reconnecting with the same Message-ID in 5 seconds", flush=True)
+            time.sleep(5)
+
+    def _send_once(self, message: EmailMessage, message_id: str) -> SendResult:
+        while True:
             smtp = None
             try:
                 smtp = smtplib.SMTP_SSL(
@@ -97,6 +105,8 @@ class MailClient:
                 # QUIT failure must not turn an accepted message into a resend.
                 smtp.close()
         except Exception as exc:
+            if not isinstance(exc, (OSError, smtplib.SMTPServerDisconnected)):
+                raise MailError(f"SMTP send failed: {exc}") from exc
             try:
                 if self._is_in_sent(message_id):
                     return SendResult("sent_verified_after_smtp_error", message_id)
@@ -106,6 +116,8 @@ class MailClient:
                     message_id,
                     f"SMTP error: {exc}; IMAP verification error: {verification_error}",
                 )
+            if isinstance(exc, (OSError, smtplib.SMTPServerDisconnected)):
+                return SendResult("sent_unverified", message_id, f"SMTP error: {exc}")
             raise MailError(f"SMTP send failed: {exc}") from exc
 
         try:
