@@ -6,9 +6,9 @@ public class JobRunner(JobStore store,IPriceExecutor executor,ZiniaoReadOnlyExec
     readonly object moveGate=new();
     bool moving;
     public bool MoveRunning {get{lock(moveGate)return moving;}}
-    public bool TryBeginMove(){lock(moveGate){if(moving||store.ActiveId()!=null)return false;moving=true;return true;}}
+    public bool TryBeginMove(){lock(moveGate){if(moving)return false;moving=true;return true;}}
     public void EndMove(){lock(moveGate)moving=false;}
-    public Task<bool> StartAsync(Guid id,CancellationToken ct){lock(moveGate)return Task.FromResult(!moving&&store.TryStart(id));}
+    public Task<bool> StartAsync(Guid id,CancellationToken ct){lock(moveGate)return Task.FromResult(store.TryStart(id));}
     public bool Pause(Guid id)=>store.RequestPause(id);
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
