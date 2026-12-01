@@ -3,7 +3,12 @@ using Repricing.Storage;
 namespace Repricing.Jobs;
 public class JobRunner(JobStore store,IPriceExecutor executor,ZiniaoReadOnlyExecutor reader,ZiniaoPriceCutExecutor cutter,IZiniaoReader ziniao,ILogger<JobRunner> logger) : BackgroundService
 {
-    public Task<bool> StartAsync(Guid id,CancellationToken ct)=>Task.FromResult(store.TryStart(id));
+    readonly object moveGate=new();
+    bool moving;
+    public bool MoveRunning {get{lock(moveGate)return moving;}}
+    public bool TryBeginMove(){lock(moveGate){if(moving||store.ActiveId()!=null)return false;moving=true;return true;}}
+    public void EndMove(){lock(moveGate)moving=false;}
+    public Task<bool> StartAsync(Guid id,CancellationToken ct){lock(moveGate)return Task.FromResult(!moving&&store.TryStart(id));}
     public bool Pause(Guid id)=>store.RequestPause(id);
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

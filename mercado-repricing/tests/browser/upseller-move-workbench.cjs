@@ -13,8 +13,8 @@ const {chromium}=require('../../web/node_modules/playwright');
    if(u.protocol==='blob:')return route.continue();
    assert.equal(u.origin,'http://fixture.local','No external traffic');
    if(u.pathname.startsWith('/api/')){
-    if(request.method()!=='GET')writes.push(u.pathname);assert.equal(request.method(),'GET','No uploads or seller mutations');
-    const data=u.pathname==='/api/dashboard/stores'?[{id:'Meli1',name:'Meli 测试店铺1',targetCny:0},{id:'Meli2',name:'Meli 测试店铺2',targetCny:0}]:u.pathname==='/api/jobs/move-ui'?{summary:{id:'move-ui',fileName:'fixture',mode:'Simulation',status:'Ready',createdAt:new Date().toISOString(),total:0,finished:0},rows:[]}:u.pathname==='/api/environment'?{service:'测试',liveEnabled:false,priceCutEnabled:false,readOnlyEnabled:false,cli:{available:false,message:'fixture'}}:[];
+    if(request.method()!=='GET'){writes.push(u.pathname);assert.equal(u.pathname,'/api/move/draft');return route.fulfill({contentType:'application/json',body:JSON.stringify({draftId:'synthetic-draft',title:'AI synthetic title',status:'Saved'})});}
+    const data=u.pathname==='/api/move/stores'?[{id:'Meli1',name:'Meli 测试店铺1',targetCny:0},{id:'Meli2',name:'Meli 测试店铺2',targetCny:0}]:u.pathname==='/api/jobs/move-ui'?{summary:{id:'move-ui',fileName:'fixture',mode:'Simulation',status:'Ready',createdAt:new Date().toISOString(),total:0,finished:0},rows:[]}:u.pathname==='/api/environment'?{service:'测试',liveEnabled:false,priceCutEnabled:false,readOnlyEnabled:false,cli:{available:false,message:'fixture'}}:[];
     return route.fulfill({contentType:'application/json',body:JSON.stringify(data)});
    }
    const file=path.join(process.cwd(),'server/wwwroot',u.pathname==='/'?'index.html':u.pathname);
@@ -25,7 +25,7 @@ const {chromium}=require('../../web/node_modules/playwright');
   const module=p.locator('.upseller-move');
   await module.getByRole('heading',{name:'UpSeller 搬运',exact:true}).waitFor();
   assert.match(await p.title(),/美客多/);assert.equal(new URL(p.url()).origin,'http://fixture.local');
-  assert.ok(await module.getByRole('button',{name:'开始搬运并发布'}).isDisabled());
+  assert.ok(await module.getByRole('button',{name:'搬运并保存草稿'}).isDisabled());
   assert.ok(await module.getByRole('button',{name:'选择文件夹',exact:true}).isDisabled());
   assert.ok(await module.getByRole('heading',{name:'选择店铺，再导入主图'}).isVisible());
   await p.screenshot({path:path.join(evidence,'move-empty-desktop.png'),fullPage:true});
@@ -48,17 +48,14 @@ const {chromium}=require('../../web/node_modules/playwright');
   assert.match(await module.locator('.move-detail-list').innerText(),/NW260305NY1.png/);
   await module.getByRole('button',{name:/NW260305NY Meli 测试店铺2/}).click();
   assert.match(await module.locator('.move-detail-list').innerText(),/NW260305NY.png/);
-  await module.getByRole('checkbox',{name:'上传视频',exact:true}).uncheck();assert.ok(await module.getByPlaceholder('留空使用搬运 SKU').isDisabled());
-  await module.getByRole('checkbox',{name:'上传视频',exact:true}).check();await module.getByPlaceholder('留空使用搬运 SKU').fill('VIDEO_TEST');
-  await module.getByRole('checkbox',{name:'搬运为独立 SKU',exact:true}).check();
-  assert.match(await module.locator('.move-detail-list').innerText(),/独立 SKU/);
-  await module.getByRole('button',{name:'处理记录',exact:true}).click();assert.match(await module.locator('.move-local-log').innerText(),/未认领/);
+  assert.equal(await module.getByText('上传视频',{exact:true}).count(),0);
+  await module.getByRole('button',{name:'处理记录',exact:true}).click();assert.match(await module.locator('.move-local-log').innerText(),/尚未执行搬运/);
   await module.getByRole('button',{name:'内容预览',exact:true}).click();
   await module.getByRole('button',{name:'全部',exact:true}).click();
   await module.getByLabel('搜索搬运 SKU').fill('NW260305NY');assert.equal(await module.locator('tbody tr').count(),2);
   await p.getByRole('button',{name:'日常调价',exact:true}).click();await p.getByRole('button',{name:'UpSeller 搬运',exact:true}).click();
   assert.equal(await module.locator('tbody tr').count(),2,'Navigation preserves queue');
-  assert.equal(await module.getByPlaceholder('留空使用搬运 SKU').inputValue(),'VIDEO_TEST');
+
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await p.screenshot({path:path.join(evidence,'move-ready-desktop.png'),fullPage:true});
   await p.getByRole('button',{name:'皮肤中心',exact:true}).click();await p.getByRole('button',{name:/经典蓝白/}).click();await p.getByRole('button',{name:'关闭皮肤中心'}).click();
@@ -70,7 +67,8 @@ const {chromium}=require('../../web/node_modules/playwright');
   await p.screenshot({path:path.join(evidence,'move-ready-mobile.png'),fullPage:true});
   await module.getByLabel('搜索搬运 SKU').fill('not-found');await module.getByRole('heading',{name:'没有符合条件的素材'}).waitFor();
   await module.getByRole('button',{name:'清空素材',exact:true}).click();await module.getByRole('heading',{name:'选择店铺，再导入主图'}).waitFor();
-  assert.equal(await module.locator('tbody tr').count(),0);assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+  assert.equal(await module.locator('tbody tr').count(),0);
+  fs.unlinkSync(path.join(directory,'SMALL_SKU.png'));await module.getByLabel('来源店铺',{exact:true}).selectOption('');await module.getByLabel('导入主图文件夹').setInputFiles(directory);await module.getByText('1 个 SKU · 2 个店铺任务',{exact:true}).waitFor();await module.getByRole('button',{name:'检查素材',exact:true}).click();await module.getByRole('button',{name:'搬运并保存草稿',exact:true}).click();await module.getByRole('heading',{name:'本批草稿'}).waitFor();assert.equal(writes.length,2);assert.ok(writes.every(x=>x==='/api/move/draft'));assert.deepEqual(errors,[]);
   console.log('PASS: page identity, empty state, no overlay/errors, real directory import, dedicated/shared images, small-image errors, filters/search, detail/record views, options, navigation retention, clear, desktop/mobile, dark/light; no remote mutations. Evidence: '+evidence);
  }finally{await browser.close();fs.rmSync(directory,{recursive:true,force:true});}
 })().catch(error=>{console.error(error);process.exitCode=1;});

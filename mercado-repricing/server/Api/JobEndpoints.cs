@@ -18,6 +18,6 @@ public static class JobEndpoints
         app.MapGet("/api/jobs/{id:guid}/source",(Guid id,JobStore store)=>Results.File(store.SourceFile(id),"application/octet-stream",store.Get(id).Summary.FileName));
         app.MapGet("/api/jobs/{id:guid}/log",(Guid id,JobStore store)=>Results.File(store.ExportLog(id),"text/plain; charset=utf-8",$"完整执行日志-{id.ToString()[..8]}.txt"));
         app.MapGet("/api/jobs/{id:guid}/export",(Guid id,JobStore store)=>Results.File(CsvExport.Export(store.Get(id)),"text/csv; charset=utf-8",$"价格核对结果-{id.ToString()[..8]}.csv"));
-        app.MapPost("/api/shutdown",(JobStore store,IHostApplicationLifetime lifetime)=>{if(store.ActiveId()!=null)throw new AppException("仍有任务执行中，请先暂停任务再退出。",409);_=Task.Run(async()=>{await Task.Delay(350);lifetime.StopApplication();});return Results.Ok();});
+        app.MapPost("/api/shutdown",(JobStore store,JobRunner runner,IHostApplicationLifetime lifetime)=>{if(runner.MoveRunning||store.ActiveId()!=null)throw new AppException("仍有任务执行中，请先暂停任务再退出。",409);_=Task.Run(async()=>{await Task.Delay(350);lifetime.StopApplication();});return Results.Ok();});
     }
 }
