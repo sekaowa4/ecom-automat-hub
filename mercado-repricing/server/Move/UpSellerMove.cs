@@ -18,7 +18,7 @@ public sealed class UpSellerMove(UpSellerDashboard dashboard,IConfiguration conf
   if(body!=null)req.Content=form?new FormUrlEncodedContent((Dictionary<string,string>)body):JsonContent.Create(body);
   using var res=await http.SendAsync(req,ct);if(!res.IsSuccessStatusCode)throw new AppException("UpSeller 请求失败，请先核对任务记录。",502);
   var node=JsonNode.Parse(await res.Content.ReadAsStringAsync(ct))??throw new AppException("UpSeller 返回空响应。",502);
-  if(Text(node,"code")!="0")throw new AppException("UpSeller："+Text(node,"msg"),409);
+  if(Text(node,"code")!="0")throw new AppException(Text(node,"msg")=="Product.Not_Generate_Titles"?"UpSeller AI 未生成标题，请核对来源标题和关键词后重试，已有草稿会复用。":"UpSeller："+Text(node,"msg"),409);
   return node["data"]?.DeepClone()??JsonValue.Create("")!;
  }
  public async Task<JsonArray> Stores(CancellationToken ct){var d=await Call("/api/shop/platform-list",new Dictionary<string,string>(),true,ct);return d["mercado"]?.DeepClone() as JsonArray??throw new AppException("未读取到美客多店铺。",409);}
@@ -42,6 +42,7 @@ public sealed class UpSellerMove(UpSellerDashboard dashboard,IConfiguration conf
   if(last<0||last>=paragraphs.Length-1)throw new AppException("无法确定欢迎语与商品正文边界，请人工核对。",409);
   return welcome.Trim()+"\n\n"+string.Join("\n\n",paragraphs.Skip(last+1));
  }
+ public static string[] TitleKeywords(string title)=>Regex.Matches(title,@"[\p{L}\p{N}]+(?:[/-][\p{L}\p{N}]+)*").Select(m=>m.Value).Where(w=>w.Length>2&&!new[]{"para","com","por","dos","das","uma","the","and"}.Contains(w.ToLowerInvariant())&&!Regex.IsMatch(w,@"^NW\d",RegexOptions.IgnoreCase)).Distinct(StringComparer.OrdinalIgnoreCase).Take(5).ToArray();
  public static string Barcode(){var stem=string.Concat(Enumerable.Range(0,12).Select(_=>RandomNumberGenerator.GetInt32(10)));var sum=stem.Select((c,i)=>(c-'0')*(i%2==0?1:3)).Sum();return stem+((10-sum%10)%10);}
  public static void Verify(JsonNode before,JsonNode after,JsonNode expected){
   if(Text(after,"state")!="draft"||Text(before,"shopId")!=Text(after,"shopId")||Text(after,"familyName")!=Text(expected,"familyName"))throw new AppException("草稿身份或标题保存未核验，请勿重新认领。",409);
@@ -85,7 +86,7 @@ public sealed class UpSellerMove(UpSellerDashboard dashboard,IConfiguration conf
    if(Text(current,"state")!="draft"||Text(current,"shopId")!=target)throw new AppException("目标已非草稿，停止编辑。",409);
    if(state["saveAttempted"]?.GetValue<bool>()==true){Verify(state["before"]!,current,state["expected"]!);Save("Saved");return new{draftId=id,title=Text(state,"title"),status="Saved"};}
    var children=current["userProductList"]!.AsArray();if(children.Count!=1||Text(children[0],"itemSku")!=sku)throw new AppException("来源包含其他 SKU，需人工确认变体范围后再保存。",409);
-   if(Text(state,"aiToken")==""){Save("GeneratingTitle");var token=await Call("/api/ai/title",new{site="Brazil",categoryId=Text(current,"categoryId"),categoryName=Text(current,"categoryPath"),charLength=0,charLengthMax=60,keyWord=Array.Empty<string>(),lang="Portuguese",platform="mercado",shopId=target,productId=id,sourceTitle=Text(current,"familyName")},ct:ct);state["aiToken"]=token.ToString();Save("GeneratingTitle");}
+   if(Text(state,"aiToken")==""){Save("GeneratingTitle");var token=await Call("/api/ai/title",new{site="Brazil",categoryId=Text(current,"categoryId"),categoryName=Text(current,"categoryPath"),charLength=0,charLengthMax=60,keyWord=TitleKeywords(Text(current,"familyName")),lang="Portuguese",platform="mercado",shopId=target,productId=id,sourceTitle=Text(current,"familyName")},ct:ct);state["aiToken"]=token.ToString();Save("GeneratingTitle");}
    if(Text(state,"title")==""){var ai=await Poll(Text(state,"aiToken"),ct);var title=JsonNode.Parse(ai["titleList"]![0]!.ToString());state["title"]=Text(title,"title_pt");if(Text(state,"title").Length is 0 or >60)throw new AppException("AI 标题长度异常。",409);Save("TitleReady");}
    if(Text(state,"imageUrl")==""){
     var sign=await Call("/api/cos/getSign",new Dictionary<string,string>{{"fileName",key+(image.ContentType=="image/png"?".png":".jpg")}},true,ct);var signed=new Uri(Text(sign,"sign"));var url=new Uri(Text(sign,"url"));
@@ -94,7 +95,7 @@ public sealed class UpSellerMove(UpSellerDashboard dashboard,IConfiguration conf
    }
    var expected=current.DeepClone();expected["op"]=1;expected["fmId"]=Text(current,"fmIdStr");expected["familyName"]=Text(state,"title");
    foreach(var child in expected["userProductList"]!.AsArray()){
-    child!["id"]=Text(child,"idStr");child["name"]=Text(state,"title");var images=Text(child,"mainImage").Split('|');var replaced=new[]{Text(state,"imageUrl")}.Concat(images.Skip(1)).ToArray();child["mainImage"]=string.Join('|',replaced);child["pictures"]=System.Text.Json.JsonSerializer.Serialize(replaced.Select(url=>new{url}));if(Text(child,"upc")==""){state["barcode"]??=Barcode();child["upc"]=Text(state,"barcode");child["upcNot"]=0;}
+    child!["id"]=Text(child,"idStr");var images=Text(child,"mainImage").Split('|');var replaced=new[]{Text(state,"imageUrl")}.Concat(images.Skip(1)).ToArray();child["mainImage"]=string.Join('|',replaced);child["pictures"]=System.Text.Json.JsonSerializer.Serialize(replaced.Select(url=>new{url}));if(Text(child,"upc")==""){state["barcode"]??=Barcode();child["upc"]=Text(state,"barcode");child["upcNot"]=0;}
     foreach(var item in child["itemList"]!.AsArray()){item!["id"]=Text(item,"idStr");item["description"]=ReplaceWelcome(Text(item,"description"),welcome);item["listingTypeId"]="gold_pro";item["mainImage"]=Text(child,"mainImage");}
    }
    state["before"]=current.DeepClone();state["expected"]=expected.DeepClone();state["saveAttempted"]=true;Save("Saving");await Call("/api/mercado/user-product/add",expected,ct:ct);
