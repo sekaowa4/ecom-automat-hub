@@ -18,7 +18,7 @@ const {chromium}=require('../../web/node_modules/playwright');
     return route.fulfill({contentType:'application/json',body:JSON.stringify(data)});
    }
    const file=path.join(process.cwd(),'server/wwwroot',u.pathname==='/'?'index.html':u.pathname);
-   return route.fulfill({contentType:file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':'text/html',body:fs.readFileSync(file)});
+   return route.fulfill({contentType:file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':'text/html',body:fs.readFileSync(file),headers:{'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self' blob:"}});
   });
   await p.goto('http://fixture.local/?job=move-ui');
   await p.getByRole('button',{name:'UpSeller 搬运',exact:true}).click();

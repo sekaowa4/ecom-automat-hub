@@ -4,7 +4,7 @@ import {api,message} from '../api/client';
 import {moveStoreNumber,prepareMoveTasks,type MoveImage,type MoveStore} from '../move';
 import '../move.css';
 
-type LocalImage=MoveImage&{url:string};
+type LocalImage=MoveImage&{url:string;file:File};
 type Filter='all'|'pending'|'ready'|'issues';
 const filters:{id:Filter;label:string}[]=[{id:'all',label:'全部'},{id:'pending',label:'待检查'},{id:'ready',label:'素材就绪'},{id:'issues',label:'需处理'}];
 export default function UpSellerMove(){
@@ -41,7 +41,7 @@ export default function UpSellerMove(){
   setBusy(true);setError('');const next:LocalImage[]=[];
   try{
    for(const [index,file] of pictures.entries()){
-    const image:LocalImage={index,name:file.name,size:file.size,width:0,height:0,url:''};
+    const image:LocalImage={index,name:file.name,size:file.size,width:0,height:0,url:'',file};
     if(file.size>20*1024*1024){image.error='图片超过 20 MB，请先缩小';next.push(image);continue;}
     try{const bitmap=await createImageBitmap(file);image.width=bitmap.width;image.height=bitmap.height;bitmap.close();image.url=URL.createObjectURL(file);}
     catch{image.error='图片无法读取，请重新导出为 JPG 或 PNG';}
@@ -58,7 +58,7 @@ export default function UpSellerMove(){
   try{for(const task of tasks){
    if(task.issues.length||!task.image)throw Error('请先处理素材问题。');
    const image=images.find(i=>i.index===task.image!.index);if(!image?.url)throw Error('主图无法读取，请重新导入。');
-   let blob=await fetch(image.url).then(r=>r.blob());
+   let blob:Blob=image.file;
    if(blob.size>2*1024*1024){const bitmap=await createImageBitmap(blob);try{const canvas=document.createElement('canvas'),scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);const ctx=canvas.getContext('2d');if(!ctx)throw Error('无法压缩主图。');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);for(const quality of [.9,.8,.7,.6]){blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('主图压缩失败。')),'image/jpeg',quality));if(blob.size<=2*1024*1024)break;}if(blob.size>2*1024*1024)throw Error('主图压缩后仍超过 2 MB，请缩小图片。');}finally{bitmap.close();}}
    const form=new FormData();form.append('sku',task.sku);form.append('target',task.store.id);form.append('source',source);form.append('image',blob,blob.type==='image/jpeg'?image.name.replace(/\.[^.]+$/,'.jpg'):image.name);
    try{const result=await api<{draftId:string;title:string;status:string}>('/move/draft',{method:'POST',body:form});setResults(r=>({...r,[task.id]:result}));}
