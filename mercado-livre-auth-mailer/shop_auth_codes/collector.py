@@ -25,6 +25,9 @@ STORE_NUMBERS = {
     "APOLOTECH VARIEDADES LTDA": "6",
     "Planetechnology": "7",
     "Mastertrade": "8",
+    "Spartantech": "9",
+    "Novafuture": "10",
+    "Megatechnology": "11",
 }
 ZINIAO_STORE_NAMES = {
     "ECO AVENTURA LTDA": ("Eco Aventura 店铺1-子账号", "Eco Aventura 店铺1"),
@@ -33,6 +36,9 @@ ZINIAO_STORE_NAMES = {
     "APOLOTECH VARIEDADES LTDA": ("Apolotech 店铺6-子账号", "Apolotech 店铺6"),
     "Planetechnology": ("Planetechnology 店铺7-子账号", "Planetechnology 店铺7"),
     "Mastertrade": ("Mastertrade 店铺8-子账号", "Mastertrade 店铺8"),
+    "Spartantech": ("Spartantech 店铺9-子账号", "Spartantech 店铺9"),
+    "Novafuture": ("Novafuture 店铺10-子账号", "Novafuture 店铺10"),
+    "Megatechnology": ("Megatechnology 店铺11-子账号", "Megatechnology 店铺11"),
 }
 
 

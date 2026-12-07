@@ -62,3 +62,27 @@ account = "replace-with-visible-account-name"
 profile_dir = "profiles/mastertrade"
 start_url = "https://www.mercadolivre.com.br/"
 code_selector = ""
+
+
+[[stores]]
+name = "Spartantech"
+account = "replace-with-visible-account-name"
+profile_dir = "profiles/spartantech"
+start_url = "https://www.mercadolivre.com.br/"
+code_selector = ""
+
+
+[[stores]]
+name = "Novafuture"
+account = "replace-with-visible-account-name"
+profile_dir = "profiles/novafuture"
+start_url = "https://www.mercadolivre.com.br/"
+code_selector = ""
+
+
+[[stores]]
+name = "Megatechnology"
+account = "replace-with-visible-account-name"
+profile_dir = "profiles/megatechnology"
+start_url = "https://www.mercadolivre.com.br/"
+code_selector = ""
