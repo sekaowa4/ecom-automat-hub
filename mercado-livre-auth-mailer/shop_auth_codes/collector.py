@@ -199,8 +199,12 @@ class ZiniaoAgentCollector:
                     except StoreAccessDenied as exc:
                         unavailable_accounts.append(f"{account['storeName']}: {exc}")
                     except Exception as exc:
-                        if "Launch failed (errorCode: 50001)" in str(exc):
-                            print(f"{store.name}: account launch failed; trying another account", flush=True)
+                        if (
+                            "Launch failed (errorCode: 50001)" in str(exc)
+                            or "net::err_proxy_connection_failed" in str(exc).lower()
+                            or "net::err_tunnel_connection_failed" in str(exc).lower()
+                        ):
+                            print(f"{store.name}: account launch or proxy failed; trying another account", flush=True)
                             retry_store = True
                             continue
                         if (

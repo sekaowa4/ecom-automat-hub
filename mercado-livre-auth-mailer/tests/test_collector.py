@@ -273,6 +273,16 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual([StoreCode(store.name, "A1B2C3D4")], result)
         self.assertEqual([("start", "child-id"), ("close", "child-id"), ("start", "main-id"), ("close", "main-id")], events)
 
+        for error in ("net::ERR_PROXY_CONNECTION_FAILED", "net::ERR_TUNNEL_CONNECTION_FAILED"):
+            result, events = collect_with([CollectionError(error), "A1B2C3D4"])
+            self.assertEqual([StoreCode(store.name, "A1B2C3D4")], result)
+            self.assertEqual([("start", "child-id"), ("close", "child-id"),
+                              ("start", "main-id"), ("close", "main-id")], events)
+            with patch("shop_auth_codes.collector.time.sleep") as sleep:
+                result, events = collect_with([CollectionError(error), CollectionError(error), "A1B2C3D4"])
+            self.assertEqual([StoreCode(store.name, "A1B2C3D4")], result)
+            sleep.assert_called_once_with(5)
+
         result, events = collect_with([CollectionError("page structure changed")])
         self.assertIsInstance(result, CollectionError)
         self.assertEqual([("start", "child-id"), ("close", "child-id")], events)
