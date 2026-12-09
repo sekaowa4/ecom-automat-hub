@@ -189,6 +189,7 @@ class ZiniaoAgentCollector:
                         self._cli("browser", "start", "--id", store_id, "--mode", "agent", "--headless")
                         port = self._find_debug_port(store_id)
                         code = self._collect_from_page(port)
+                        retry_store = False
                         results.append(StoreCode(store.name, code))
                         print(f"{store.name}: {code[:2]}****{code[-2:]}", flush=True)
                         break
@@ -198,6 +199,10 @@ class ZiniaoAgentCollector:
                     except StoreAccessDenied as exc:
                         unavailable_accounts.append(f"{account['storeName']}: {exc}")
                     except Exception as exc:
+                        if "Launch failed (errorCode: 50001)" in str(exc):
+                            print(f"{store.name}: account launch failed; trying another account", flush=True)
+                            retry_store = True
+                            continue
                         if (
                             "Store did not reach success after launch" not in str(exc)
                             and not self._is_transient_link_error(exc)
