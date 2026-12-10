@@ -1,0 +1,116 @@
+using System.Diagnostics;
+using System.Text;
+using System.Text.Json;
+
+namespace Repricing.Execution;
+
+// The new CLI owns the browser connection; page commands are pinned to the returned store and tab.
+internal sealed class ZiniaoBridge(IConfiguration configuration)
+{
+    async Task<JsonElement> Call(CancellationToken ct,params string[] args)
+    {
+        var executable=configuration["Ziniao:BridgeExecutable"];
+        if(string.IsNullOrEmpty(executable)||!Path.IsPathFullyQualified(executable)||!File.Exists(executable))
+            throw new AppException("未找到配置的新版紫鸟 CLI。",409);
+        var start=new ProcessStartInfo(executable){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8};
+        if(configuration["Ziniao:BridgeConfigDirectory"] is {Length:>0} directory)start.Environment["ZINIAO_CLI_CONFIG_DIR"]=directory;
+        foreach(var arg in args)start.ArgumentList.Add(arg);
+        var output=await NativeZiniao.Run(start,TimeSpan.FromSeconds(75),ct);
+        var offset=output.IndexOf('{');
+        if(offset<0)throw new AppException("新版紫鸟未返回结构化结果。",409);
+        using var doc=JsonDocument.Parse(output[offset..]);
+        var result=doc.RootElement;
+        if(!result.TryGetProperty("ok",out var ok)||ok.ValueKind!=JsonValueKind.True)
+            throw new AppException("新版紫鸟页面命令未完成；先回读，不重复提交。",409);
+        return result.GetProperty("data").Clone();
+    }
+
+    public async Task<ZiniaoStore[]> StoresAsync(CancellationToken ct)
+    {
+        var data=await Call(ct,"store","list","--all");
+        return data.GetProperty("items").EnumerateArray().Select(row=>new ZiniaoStore(
+            row.GetProperty("storeId").GetString()!,row.GetProperty("storeName").GetString()!,
+            row.GetProperty("platformName").GetString()??"")).ToArray();
+    }
+
+    public async Task<ReadOnlyCdp.Session> OpenAsync(ZiniaoStore store,CancellationToken ct)
+    {
+        await Call(ct,"store","open","--id",store.Id);
+        var binding=await Evaluate(store.Id,null,"location.href",ct);
+        var target=binding.GetProperty("targetId").GetString();
+        if(string.IsNullOrWhiteSpace(target))throw new AppException("未能绑定新版紫鸟店铺标签。",409);
+        return ReadOnlyCdp.OpenBridge(target,(method,args,token)=>Send(store.Id,target,method,JsonSerializer.SerializeToElement(args),token));
+    }
+
+    async Task<JsonElement> Evaluate(string store,string? target,string expression,CancellationToken ct)
+    {
+        var args=new List<string>{"page","exec","--store-id",store,"--base64",Convert.ToBase64String(Encoding.UTF8.GetBytes(expression)),"--timeout","15000"};
+        if(target!=null)args.AddRange(["--target-id",target]);
+        var result=await Call(ct,args.ToArray());
+        if(result.GetProperty("storeId").GetString()!=store||!result.GetProperty("ok").GetBoolean())throw new AppException("新版紫鸟未确认店铺绑定。",409);
+        var page=result.GetProperty("data");
+        if(target!=null&&page.GetProperty("targetId").GetString()!=target)throw new AppException("新版紫鸟页面已变化，未继续提交。",409);
+        if(page.TryGetProperty("exceptionDetails",out var error)&&error.ValueKind!=JsonValueKind.Null)
+            throw new AppException("新版紫鸟页面操作未确认，保存结果须回读。",409);
+        return page;
+    }
+
+    async Task<JsonElement> Send(string store,string tab,string method,JsonElement args,CancellationToken ct)
+    {
+        async Task<JsonElement> Frame()
+        {
+            var page=await Evaluate(store,tab,"({url:location.href,loaderId:String(performance.timeOrigin)})",ct);
+            return page.GetProperty("result");
+        }
+        switch(method)
+        {
+            case "Page.getFrameTree":
+                return JsonSerializer.SerializeToElement(new{frameTree=new{frame=await Frame()}});
+            case "Runtime.evaluate":
+                var result=await Evaluate(store,tab,args.GetProperty("expression").GetString()!,ct);
+                return JsonSerializer.SerializeToElement(new{result=new{value=result.TryGetProperty("result",out var value)?value:default(JsonElement?)}});
+            case "Page.reload":
+            case "Page.navigate":
+                var url=method=="Page.reload"?(await Frame()).GetProperty("url").GetString()!:args.GetProperty("url").GetString()!;
+                if(!Uri.TryCreate(url,UriKind.Absolute,out var uri)||uri.Scheme!="https"||
+                    uri.Host is not ("vendedores.mercadolivre.com.br" or "www.mercadolivre.com.br"))
+                    throw new AppException("新版紫鸟仅允许导航至已确认的美客多站点。",422);
+                try{await Call(ct,"page","visit","--store-id",store,"--target-id",tab,"--url",url,"--wait-until","domcontentloaded","--timeout","20000");}
+                catch(AppException)when(!ct.IsCancellationRequested)
+                {
+                    if((await Frame()).GetProperty("url").GetString()!=url)throw;
+                }
+                var frame=await Frame();
+                return JsonSerializer.SerializeToElement(new{loaderId=frame.GetProperty("loaderId").GetString()});
+            case "Input.dispatchMouseEvent":
+                if(args.GetProperty("type").GetString()!="mouseReleased")return JsonSerializer.SerializeToElement(new{});
+                var x=args.GetProperty("x").GetRawText();
+                var y=args.GetProperty("y").GetRawText();
+                var count=args.GetProperty("clickCount").GetInt32();
+                var click=await Evaluate(store,tab,$$"""
+                    (()=>{const e=document.elementFromPoint({{x}},{{y}});if(!(e instanceof HTMLElement)||e.closest(':disabled,[aria-disabled="true"],[inert]'))return false;
+                    if({{count}}===2)e.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,clientX:{{x}},clientY:{{y}},detail:2}));
+                    else if({{count}}===1)e.click();else return false;return true;})()
+                    """,ct);
+                if(click.GetProperty("result").ValueKind!=JsonValueKind.True)throw new AppException("批量编辑控件不可见。",422);
+                return JsonSerializer.SerializeToElement(new{});
+            case "Input.insertText":
+                var input=await Evaluate(store,tab,$$"""
+                    (()=>{const e=document.activeElement;
+                    if(!(e instanceof HTMLInputElement)||e.disabled||e.readOnly||!e.closest('.sc-bulk-cell__number-unit'))return false;
+                    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,{{args.GetProperty("text").GetRawText()}});
+                    e.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText'}));return true;})()
+                    """,ct);
+                if(input.GetProperty("result").ValueKind!=JsonValueKind.True)throw new AppException("批量原价输入框失去焦点。",422);
+                return JsonSerializer.SerializeToElement(new{});
+            case "Input.dispatchKeyEvent":
+                if(args.GetProperty("type").GetString()=="rawKeyDown")
+                    await Evaluate(store,tab,"(() => {const e=document.activeElement;if(e instanceof HTMLInputElement&&e.closest('.sc-bulk-cell__number-unit'))e.blur();return true})()",ct);
+                return JsonSerializer.SerializeToElement(new{});
+            case "Page.bringToFront":
+                return JsonSerializer.SerializeToElement(new{});
+            default:
+                throw new AppException("新版紫鸟当前无法安全执行此页面控件操作；未继续提交。",422);
+        }
+    }
+}
