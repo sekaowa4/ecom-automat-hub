@@ -1,0 +1,14 @@
+import {useEffect,useState} from 'react';
+import {pricingResultLabel,type DiscountResult} from '../moveDiscount';
+import {api,message} from '../api/client';
+
+type RecordItem={id:string;sku:string;shopId:string;draftId:string;status:string;error:string;title:string;updatedAt:string;sourceName?:string;itemId?:string;mainImage?:{status:string;message:string};discount?:DiscountResult;logs?:{time:string;message:string}[]};
+const labels:Record<string,string>={Pending:'待处理',Running:'处理中',Paused:'已暂停',Error:'需处理',Published:'已发布',Publishing:'发布中',PublishFailed:'发布失败',Saved:'草稿已保存',NeedsReview:'待核对',Claiming:'复制中',GeneratingTitle:'生成标题中',TitleReady:'标题已生成',Saving:'保存中'};
+export function MoveHistory({revision}:{revision:number}){
+ const [rows,setRows]=useState<RecordItem[]>([]),[shops,setShops]=useState<Record<string,string>>({}),[error,setError]=useState(''),[loading,setLoading]=useState(true);
+ useEffect(()=>{let active=true;setLoading(true);setError('');void api<RecordItem[]>('/move/history').then(data=>{if(active)setRows(data);}).catch(e=>{if(active)setError(message(e));}).finally(()=>{if(active)setLoading(false);});void api<{id:string;idStr?:string;name:string}[]>('/move/stores').then(data=>{if(active)setShops(Object.fromEntries(data.map(s=>[s.idStr||String(s.id),s.name])));}).catch(()=>{});return()=>{active=false;};},[revision]);
+ if(error)return <div className="error-banner" role="alert">{error}</div>;
+ if(loading)return <div className="loading-block">正在读取搬运记录…</div>;
+ if(!rows.length)return <div className="empty-state"><h2>还没有搬运任务</h2><p>开始搬运后，执行结果会保存在这里。</p></div>;
+ return <section className="table-panel"><div className="table-toolbar"><h2>UpSeller 搬运 <span className="muted">{rows.length}</span></h2></div><div className="table-scroll"><table><thead><tr><th>SKU / 商品标题</th><th>目标店铺</th><th>来源 / 平台商品号</th><th>更新时间</th><th>状态</th><th>处理结果</th><th>操作</th></tr></thead><tbody>{rows.map(r=><tr key={r.id}><td><strong>{r.sku}</strong><small>{r.title}</small></td><td>{shops[r.shopId]||r.shopId}</td><td>{r.sourceName||'—'}<small>{r.itemId}</small></td><td>{r.updatedAt?new Date(r.updatedAt).toLocaleString('zh-CN',{hour12:false}):'—'}</td><td>{labels[r.status]||r.status}</td><td>{r.error||'—'}{r.mainImage&&<p>主图：{r.mainImage.message}</p>}{r.discount&&<p>{pricingResultLabel(r.discount)}：{r.discount.message}{r.discount.dealPrice!=null&&` R$${r.discount.dealPrice.toFixed(2)}${r.discount.mode==='DirectPrice'?'':` · ${r.discount.startDate} 至 ${r.discount.endDate}`}`}</p>}{r.logs?.length?<details><summary>处理记录</summary>{r.logs.map((log,index)=><p key={index}>{new Date(log.time).toLocaleTimeString('zh-CN')} · {log.message}</p>)}</details>:null}</td><td>{r.draftId?<a className="text-link" target="_blank" rel="noreferrer" href={`https://app.upseller.com/products/mercado/up-edit/${encodeURIComponent(r.draftId)}?dataType=2`}>查看商品</a>:'—'}</td></tr>)}</tbody></table></div></section>;
+}

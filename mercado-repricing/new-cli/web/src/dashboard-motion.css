@@ -1,0 +1,66 @@
+.dashboard-page.is-active .dashboard-grid>*,
+.dashboard-page.is-active .ranking-panels>.ranking-card{
+ opacity:0;
+ animation:dashboard-card-enter .55s cubic-bezier(.16,1,.3,1) both;
+}
+.dashboard-page.is-active .dashboard-grid>.sales-card{animation-delay:0ms}
+.dashboard-page.is-active .dashboard-grid>.gmv-card{animation-delay:90ms}
+.dashboard-page.is-active .dashboard-grid>.dashboard-rail{animation-delay:170ms}
+.dashboard-page.is-active .dashboard-grid>.trend-card{animation-delay:250ms}
+.dashboard-page.is-active .dashboard-grid>.category-card{animation-delay:330ms}
+.dashboard-page.is-active .dashboard-grid>.comparison-card{animation-delay:410ms}
+.dashboard-page.is-active .dashboard-grid>.sku-scatter-card{animation-delay:490ms}
+.dashboard-page.is-active .dashboard-grid>.ranking-panels{animation-delay:570ms}
+.dashboard-page.is-active .ranking-panels>.ranking-card:first-child{animation-delay:650ms}
+.dashboard-page.is-active .ranking-panels>.ranking-card:last-child{animation-delay:730ms}
+.dashboard-page.is-active .trend-card .trend-line,
+.dashboard-page.is-active .trend-card .profit-trend-line{
+ stroke-dasharray:1;
+ stroke-dashoffset:1;
+ animation:dashboard-draw-line 1.1s cubic-bezier(.16,1,.3,1) .1s forwards;
+}
+.dashboard-page.is-active .trend-card .profit-trend-line{animation-delay:.2s}
+.dashboard-page.is-active .trend-card .trend-day{
+ opacity:0;
+ animation:dashboard-point-enter .28s ease-out forwards;
+}
+@keyframes dashboard-card-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dashboard-draw-line{to{stroke-dashoffset:0}}
+@keyframes dashboard-point-enter{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ .dashboard-page.is-active .dashboard-grid>*,
+ .dashboard-page.is-active .ranking-panels>.ranking-card,
+ .dashboard-page.is-active .trend-card .trend-line,
+ .dashboard-page.is-active .trend-card .profit-trend-line,
+ .dashboard-page.is-active .trend-card .trend-day{opacity:1;animation:none;stroke-dasharray:none;stroke-dashoffset:0;transform:none}
+}
+.dashboard-page{
+ --dashboard-hero-gradient:radial-gradient(circle 96px at 78% 12%,#34d3993d 99%,transparent 100%),radial-gradient(circle 130px at 88% 73%,#ffffff38 99%,transparent 100%),linear-gradient(135deg,#5ef2c0,#9ef782 54%,#d6ff6b);
+}
+.dashboard-motion-on :is(.sku-p2-summary>article,.sku-p2-workspace>*,.fc-duel,.fc-stack>.fc-panel){
+ animation:dashboard-card-enter .55s cubic-bezier(.16,1,.3,1) both;
+}
+.dashboard-motion-on :is(.sku-p2-summary>article:nth-child(2),.sku-p2-workspace>*,.fc-stack>.fc-panel){animation-delay:90ms}
+.dashboard-motion-on :is(.sku-p2-summary>article:nth-child(3),.fc-stack>.fc-panel:nth-child(2)){animation-delay:170ms}
+.dashboard-motion-on :is(.sku-p2-track,.fc-split-track,.fc-diverge,.fc-water-track,.fc-composition)>i{
+ transform-origin:left center;animation:dashboard-fill-bar .95s cubic-bezier(.16,1,.3,1) .12s both;
+}
+.dashboard-motion-on .fc-diverge>i:first-child{transform-origin:right center}
+@keyframes dashboard-fill-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){
+ .dashboard-motion-on :is(.sku-p2-summary>article,.sku-p2-workspace>*,.fc-duel,.fc-stack>.fc-panel),
+ .dashboard-motion-on :is(.sku-p2-track,.fc-split-track,.fc-diverge,.fc-water-track,.fc-composition)>i{animation:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .dashboard-motion-on :is(.margin-zone,.margin-workspace>.margin-panel,.margin-sidebar>.margin-panel,.dr-layout>.dr-panel,.dr-side>.dr-panel){
+  animation:dashboard-card-enter .55s cubic-bezier(.16,1,.3,1) both;
+ }
+ .dashboard-motion-on :is(.margin-zone:nth-child(2),.margin-workspace>.margin-panel,.dr-side>.dr-panel){animation-delay:80ms}
+ .dashboard-motion-on :is(.margin-zone:nth-child(3),.margin-sidebar>.margin-panel,.dr-side>.dr-panel:nth-child(2)){animation-delay:150ms}
+ .dashboard-motion-on :is(.margin-track,.dr-track)>i{
+  transform-origin:left center;animation:dashboard-fill-bar .9s cubic-bezier(.16,1,.3,1) .1s both;
+ }
+ .dashboard-motion-on .scatter-bubble{animation:dashboard-point-enter .45s ease-out .25s both}
+ .dashboard-motion-on .scatter-bubble{opacity:1}
+ @keyframes dashboard-point-enter{from{opacity:0}to{opacity:1}}
+}
