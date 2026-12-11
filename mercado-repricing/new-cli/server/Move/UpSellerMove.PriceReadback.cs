@@ -1,0 +1,39 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+
+namespace Repricing.Move;
+
+public sealed partial class UpSellerMove
+{
+    public async Task<decimal> ReadSyncedPrice(string storeName, PriceInput input, string itemId, CancellationToken ct)
+    {
+        var number = Regex.Match(storeName, @"店铺\s*(\d+)\s*$").Groups[1].Value;
+        var shops = (await Stores(ct)).Where(s => number != "" &&
+            Regex.Match(Text(s, "name"), @"店铺\s*(\d+)\s*$").Groups[1].Value == number).ToArray();
+        if (shops.Length != 1) throw new AppException("UpSeller 店铺未唯一匹配。", 422);
+        var shop = Text(shops[0], "idStr");
+        if (shop == "") shop = Text(shops[0], "id");
+        var platformId = "MLB" + itemId.Replace("MLB", "", StringComparison.OrdinalIgnoreCase).TrimStart('#', '-');
+        var matches = (await Find(input.Sku, shop, "online", ct)).Where(r => Text(r, "itemId") == platformId).ToArray();
+        if (matches.Length != 1 || Text(matches[0], "idStr") == "")
+            throw new AppException("UpSeller 商品未唯一匹配。", 422);
+        var offer = Text(matches[0], "idStr");
+        var token = await Call("/api/mercado/product/sync", new Dictionary<string,string>
+            { ["ids"] = offer, ["syncCatalogItem"] = "false" }, true, ct);
+        if (token is not JsonValue || token.ToString() == "")
+            throw new AppException("UpSeller 未返回同步任务。", 422);
+        var done = await Poll(token.ToString(), ct);
+        if (done["failList"] is not JsonArray { Count: 0 } ||
+            done["successList"] is not JsonArray { Count: 1 } success ||
+            Text(success[0], "id") != offer || Text(success[0], "code") != "0")
+            throw new AppException("UpSeller 未确认商品同步成功。", 422);
+        var row = await ExactOffer(input.Sku, shop, offer, platformId, ct);
+        if (Text(row, "currencyId") != input.Currency ||
+            !decimal.TryParse(Text(row, "discountPrice"), NumberStyles.Number, CultureInfo.InvariantCulture, out var discount) ||
+            !decimal.TryParse(Text(row, "price"), NumberStyles.Number, CultureInfo.InvariantCulture, out var price) ||
+            discount < 0 || price <= 0)
+            throw new AppException("UpSeller 售价字段未确认。", 422);
+        return discount > 0 ? discount : price;
+    }
+}

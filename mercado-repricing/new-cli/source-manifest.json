@@ -16,8 +16,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 2496,
-    "sha256": "97eb06ce363d1d9cf6facb57faea439fe3571813e2e74238068ed849a98cd0b6"
+    "bytes": 2620,
+    "sha256": "718037dfb5a80079160f2392aac10e4fa709d40389b643f1b4e1880919e70537"
   },
   {
     "path": "docs/GITHUB_SYNC.md",
@@ -127,12 +127,12 @@
   {
     "path": "scripts/publish.ps1",
     "bytes": 9055,
-    "sha256": "4c4e78f8bafda50d5c3c963d39674c9609ae34ff9bf8eb40cfb6629a54817954"
+    "sha256": "cb7543c20bd047d5448470b07be35eccd5f0a0cd37326632c2b65b8118012877"
   },
   {
     "path": "scripts/start.ps1",
     "bytes": 183,
-    "sha256": "3085cebe98fdb863f2ecbaee53e6eb441561bac655636f934c5711ac09ab4358"
+    "sha256": "8f7a78f1347a2df81df86fb39bb5b75ab6ccec7f59c61671a3c6219acb32a1be"
   },
   {
     "path": "server/Api/CsvExport.cs",
@@ -431,8 +431,8 @@
   },
   {
     "path": "server/Jobs/JobRunner.cs",
-    "bytes": 8822,
-    "sha256": "3531b3a00b6f30fe6babb0c266819114b303913438202a11290ee37fcecf0b2b"
+    "bytes": 10972,
+    "sha256": "86f0bb8bc6de097e87e63fb1e6d210d5287f25ea670a6e701d8d21748b64cc42"
   },
   {
     "path": "server/Jobs/VerificationNotifier.cs",
@@ -475,6 +475,11 @@
     "sha256": "13f06148098a474826249f5a5c842fbb28e39e17a2cfd93c8ecc1202aa437ec1"
   },
   {
+    "path": "server/Move/UpSellerMove.PriceReadback.cs",
+    "bytes": 2382,
+    "sha256": "ba1d8056d3f848370bae1883a6eacf1e50d093dcfbcfb99b99f17553b7289215"
+  },
+  {
     "path": "server/Move/UpSellerMove.cs",
     "bytes": 33874,
     "sha256": "f6e6e9516032fbf5a49e4ea14cdcc9741d51df6fa01ae59efe47bd22be54c59b"
@@ -492,7 +497,7 @@
   {
     "path": "server/Repricing.Api.csproj",
     "bytes": 2663,
-    "sha256": "1b52264c9ed0fd9c7ad31e29b68d9713b583867b85eba987d2979ecde5da2c84"
+    "sha256": "a89ccfcb37c43cd9a8f296c5cfcaccdb3ffbb892c69ec1fd9aef3277d21fa43e"
   },
   {
     "path": "server/Storage/FileLogProvider.cs",
@@ -1167,12 +1172,12 @@
   {
     "path": "web/package-lock.json",
     "bytes": 79638,
-    "sha256": "9fb5cd0e4a9e8aa4d966d53c2c9b572509afc438c2b326793eb553d0762e0a82"
+    "sha256": "f2873e931591eb794cc7919f5158f6ea57f0a17560f99216c8c7ce346fffa287"
   },
   {
     "path": "web/package.json",
     "bytes": 587,
-    "sha256": "2a834f51937493bbb8ce4ed2b6b45683f0bc5332a57e07dc8abfe6bbca2bf6e6"
+    "sha256": "f0f241c8461c7cb504302491794cfa7ce876039b7b4da07f9ea271107f18e8fd"
   },
   {
     "path": "web/public/favicon.svg",
@@ -1472,7 +1477,7 @@
   {
     "path": "web/vite.config.ts",
     "bytes": 568,
-    "sha256": "ccba32d195403f5c47610e540b8cc8f58ea08aa6aeff3306f72100e38f902822"
+    "sha256": "441289cc281d819e5ddcc09de203b92313482696b37cdd173f0e2e8da02ad1e0"
   },
   {
     "path": "启动调价程序.cmd",
