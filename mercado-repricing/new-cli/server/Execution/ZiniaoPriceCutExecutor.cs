@@ -112,7 +112,7 @@ public class ZiniaoPriceCutExecutor(IZiniaoPriceCutClient client)
             if(stores.Length!=1)return Review("紫鸟店铺列表暂未返回唯一配置，下一轮重新读取，不更换店铺。",true);
             if(!stores[0].Platform.Contains("MercadoLibre",StringComparison.OrdinalIgnoreCase)||!stores[0].Platform.Contains("巴西"))return Review("紫鸟配置平台与巴西站不一致，不执行调价。");
             if(previous!=null&&stores[0].Id!=previous.Store.Id)return Review("重试店铺与原提交记录不同，需人工核对。");
-            if(allowIncrease&&allowBaseChange&&ExplicitBaseOnly(input)&&(previous==null||previous.DirectBaseOnly)&&await client.ExecuteUpSellerBaseAsync(stores[0],input,checkpoint,previous,ct) is {} upsellerResult)return upsellerResult;
+            if(allowIncrease&&allowBaseChange&&previous?.UpSellerOfferId!=null&&await client.ExecuteUpSellerBaseAsync(stores[0],previous.Input,checkpoint,previous,ct) is {} upsellerResult)return upsellerResult;
             if(previous is {BaseReadbackOnly:true,ChangeBase:true,Stage:"base-save"}&&allowBaseChange&&allowIncrease)
                 return await new ZiniaoBasePriceExecutor(client).ExecuteAsync(previous,previous.Product,checkpoint,ct,true);
             var readInput=previous!=null?input with{ItemId=ExplicitBaseOnly(input)?previous.Product.ItemId:null}:input;
@@ -349,6 +349,9 @@ public class ZiniaoPriceCutExecutor(IZiniaoPriceCutClient client)
                 var excessive=input.TargetPrice<b*.2m;
                 if(excessive&&!directBaseOnly&&enrolled.Any(p=>!p.Active))return Review("深折扣原价流程存在预约活动，未提交。");
                 plan=new(stores[0],input,product,enrolled.FirstOrDefault()?.Id??"",beforeBaseRoute.Value,b,Stage:excessive&&!directBaseOnly?(enrolled.Length==1?"discount-exit":"discount-base"):(enrolled.Length==1?"base-exit":"base-save"),ChangeBase:true,DiscountBase:excessive&&!directBaseOnly?input.TargetPrice*4:null,DirectBaseOnly:directBaseOnly);
+                if(enrolled.Length==0&&product.SharedSkus is not {Length:>1}&&input.PromotionId==null&&(directBaseOnly||!excessive)&&
+                    await client.ExecuteUpSellerBaseAsync(stores[0],input with{ItemId=product.ItemId},checkpoint,null,ct) is {} baseResult)
+                    return baseResult;
                 return excessive&&!directBaseOnly?await new ZiniaoDiscountBaseExecutor(client).ExecuteAsync(plan,product,checkpoint,ct,false):await new ZiniaoBasePriceExecutor(client).ExecuteAsync(plan,product,checkpoint,ct,false);
             }
             var preserveSubsidy=allowIncrease&&previous==null&&active.Length==1&&active[0].Id.StartsWith("P-",StringComparison.Ordinal)&&!active[0].Editable&&!input.AllowExit;

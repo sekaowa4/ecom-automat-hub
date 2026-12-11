@@ -23,7 +23,7 @@ public class BasePriceTests
   public Task<ZiniaoProduct> VerifyAsync(PriceCutPlan p,CancellationToken ct){Calls.Add("verify");return Task.FromResult(Current);}
   public Task CloseAsync()=>Task.CompletedTask;
  }
- [Fact] public async Task ExplicitBaseWorkbenchRouteUsesUpSellerWithoutBrowserReads(){var client=new Client{UseUpSeller=true};var result=await new ZiniaoPriceCutExecutor(client).ExecuteAsync(Input() with{ItemId="456",Note="仅改原价"},_=>{},default,allowIncrease:true,allowBaseChange:true);Assert.Equal(RowStatus.Succeeded,result.Status);Assert.Equal(new[]{"upseller"},client.Calls);}
+ [Fact] public async Task FourColumnBaseRouteLocatesSkuBeforeUpSeller(){var client=new Client{UseUpSeller=true};var result=await new ZiniaoPriceCutExecutor(client).ExecuteAsync(Input(),_=>{},default,allowIncrease:true,allowBaseChange:true);Assert.Equal(RowStatus.Succeeded,result.Status);Assert.Equal(new[]{"read","upseller"},client.Calls);}
  [Fact] public async Task AcceptedSaveBatchIsWaitedAndVerifiedWithoutResubmission()
  {
   var client=new Client{Current=Product(99)};var input=Input(99) with{ItemId="456",Note="仅改原价"};

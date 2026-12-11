@@ -16,8 +16,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 2342,
-    "sha256": "62db9884c23583ff45ffc05df2c13b9c767565b9b0a01036b2f1f64a6d86d470"
+    "bytes": 2496,
+    "sha256": "97eb06ce363d1d9cf6facb57faea439fe3571813e2e74238068ed849a98cd0b6"
   },
   {
     "path": "docs/GITHUB_SYNC.md",
@@ -127,12 +127,12 @@
   {
     "path": "scripts/publish.ps1",
     "bytes": 9055,
-    "sha256": "3fe2d5ebb804fe757be55fc465205e9fb551fe94253f1d6f906db7250cf6973c"
+    "sha256": "4c4e78f8bafda50d5c3c963d39674c9609ae34ff9bf8eb40cfb6629a54817954"
   },
   {
     "path": "scripts/start.ps1",
     "bytes": 183,
-    "sha256": "68d09e0b1bdd88207e0d864981618d0e6fcfd43f8d058d767ec99fa0d89b501c"
+    "sha256": "3085cebe98fdb863f2ecbaee53e6eb441561bac655636f934c5711ac09ab4358"
   },
   {
     "path": "server/Api/CsvExport.cs",
@@ -406,8 +406,8 @@
   },
   {
     "path": "server/Execution/ZiniaoPriceCutExecutor.cs",
-    "bytes": 55374,
-    "sha256": "672380f4fd382c304a612bf314bff83928fe918f2f7c24a80d63e4d7d73521ef"
+    "bytes": 55661,
+    "sha256": "7d9c1ccfd486a46ed197f0eda6535290cf2344925ee572cc8f312ed382c64238"
   },
   {
     "path": "server/Execution/ZiniaoReadOnlyExecutor.cs",
@@ -456,8 +456,8 @@
   },
   {
     "path": "server/Move/UpSellerMove.BasePrice.cs",
-    "bytes": 7375,
-    "sha256": "cae4badbe0397a56be4b422f0f5df4162144a6bc6a6166aa70fa6f113b9af151"
+    "bytes": 7447,
+    "sha256": "53c577ace313c65281c01cd51bea0bc9ff5efcab990397f2b2331d8f3ae6c938"
   },
   {
     "path": "server/Move/UpSellerMove.DirectPrice.cs",
@@ -492,7 +492,7 @@
   {
     "path": "server/Repricing.Api.csproj",
     "bytes": 2663,
-    "sha256": "baab7adba93e346bb50b740adc9adb94af41f223fdb612bcf7ed2efca37092fa"
+    "sha256": "1b52264c9ed0fd9c7ad31e29b68d9713b583867b85eba987d2979ecde5da2c84"
   },
   {
     "path": "server/Storage/FileLogProvider.cs",
@@ -501,8 +501,8 @@
   },
   {
     "path": "server/Storage/JobStore.cs",
-    "bytes": 51073,
-    "sha256": "824427d86365064de6103292aebfa492e876caa512f8bcfeb6c526602fc55dfb"
+    "bytes": 51051,
+    "sha256": "2058ba94aed6419cf80c68de62d9586f68c7050e81e320b90e6fcd8565b90344"
   },
   {
     "path": "server/appsettings.json",
@@ -731,8 +731,8 @@
   },
   {
     "path": "tests/Repricing.Tests/BasePriceTests.cs",
-    "bytes": 15618,
-    "sha256": "ed102821d305e11c7a0cacb94b55b02be1f0efbfe98b37da5d67922b870d5daf"
+    "bytes": 15572,
+    "sha256": "60e29d4b781e393856ee10b080b2188386b661bf2f35afe709f1e0bc334557a2"
   },
   {
     "path": "tests/Repricing.Tests/BridgeBaseReadbackTests.cs",
@@ -1167,12 +1167,12 @@
   {
     "path": "web/package-lock.json",
     "bytes": 79638,
-    "sha256": "5852e77b557cd0652300b24e27bece7c09837d35ccbb6b3afba7560dae711943"
+    "sha256": "9fb5cd0e4a9e8aa4d966d53c2c9b572509afc438c2b326793eb553d0762e0a82"
   },
   {
     "path": "web/package.json",
     "bytes": 587,
-    "sha256": "f15b3e73627f0f79eed9c0142a5cc48fdf7f495bbfb1ae0ac8034389fbe8e148"
+    "sha256": "2a834f51937493bbb8ce4ed2b6b45683f0bc5332a57e07dc8abfe6bbca2bf6e6"
   },
   {
     "path": "web/public/favicon.svg",
@@ -1472,7 +1472,7 @@
   {
     "path": "web/vite.config.ts",
     "bytes": 568,
-    "sha256": "12b882218c54800bb8d8ae31db897f5065a3d6c21b056ab2304648dccbfc9f2a"
+    "sha256": "ccba32d195403f5c47610e540b8cc8f58ea08aa6aeff3306f72100e38f902822"
   },
   {
     "path": "启动调价程序.cmd",

@@ -1,7 +1,7 @@
 ﻿param([string]$PackageSource='https://api.nuget.org/v3/index.json',[string]$BridgeExecutable,[string]$BridgeConfigDirectory)
 $ErrorActionPreference='Stop'
 $taskRoot=Split-Path $PSScriptRoot -Parent
-$taskVersion='0.04'
+$taskVersion='0.05'
 Set-Location -LiteralPath $taskRoot
 & "$PSScriptRoot\check.ps1"
 if($LASTEXITCODE){throw '回归检查未通过，禁止发布'}
