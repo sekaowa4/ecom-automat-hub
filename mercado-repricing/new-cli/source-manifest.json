@@ -151,8 +151,8 @@
   },
   {
     "path": "server/Api/JobEndpoints.cs",
-    "bytes": 5229,
-    "sha256": "1dafbc536b294271394a2889952d7e54fe5247eb8035f087cba5ac1e26482abf"
+    "bytes": 6358,
+    "sha256": "3d2f49fb332e5a1c6c7f678a1e4c5a557e3a5d24d32681a4b258371e3c5b313e"
   },
   {
     "path": "server/Api/LabelEndpoints.cs",
@@ -291,8 +291,8 @@
   },
   {
     "path": "server/Execution/NativeZiniao.cs",
-    "bytes": 25667,
-    "sha256": "cb5026a806ebd459cc4254377dbaa3111ca297186f10a0fdd44a541c5a1263b2"
+    "bytes": 25738,
+    "sha256": "737bfa7a37d95bd958169dc20dbec7b553e99d420e8f1d85b262eeeef9c9c33d"
   },
   {
     "path": "server/Execution/OrdinaryCampaignIncreaseExecutor.cs",
@@ -376,8 +376,8 @@
   },
   {
     "path": "server/Execution/ZiniaoBridge.cs",
-    "bytes": 8582,
-    "sha256": "d916da9125f459a6421a149dc1cc9e5f1819f8dfefb181d3b0e34858a890f2dd"
+    "bytes": 9069,
+    "sha256": "d703b31e7e2b311d67275406991066d288eb39257f7645aeea3ced91511c2931"
   },
   {
     "path": "server/Execution/ZiniaoDiscountBaseExecutor.cs",

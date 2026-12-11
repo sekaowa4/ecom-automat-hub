@@ -35,6 +35,21 @@ public static class JobEndpoints
         app.MapGet("/api/jobs/{id:guid}/source",(Guid id,JobStore store)=>Results.File(store.SourceFile(id),"application/octet-stream",store.Get(id).Summary.FileName));
         app.MapGet("/api/jobs/{id:guid}/log",(Guid id,JobStore store)=>Results.File(store.ExportLog(id),"text/plain; charset=utf-8",$"完整执行日志-{id.ToString()[..8]}.txt"));
         app.MapGet("/api/jobs/{id:guid}/export",(Guid id,JobStore store)=>Results.File(CsvExport.Export(store.Get(id)),"text/csv; charset=utf-8",$"价格核对结果-{id.ToString()[..8]}.csv"));
+        app.MapPost("/api/jobs/{id:guid}/rows/{rowId:guid}/rejoin-readback",async(Guid id,Guid rowId,JobStore store,JobRunner runner,Repricing.Execution.NativeZiniao client,CancellationToken ct)=>{
+            if(!runner.TryBeginSubsidies())throw new AppException("请先暂停正在运行的任务。",409);
+            try
+            {
+                var job=store.Get(id);
+                var row=job.Rows.SingleOrDefault(r=>r.Id==rowId);
+                if(job.Summary.Mode!=ExecutionMode.PriceCut||job.Summary.Status is not (JobStatus.Paused or JobStatus.Completed)||
+                    row?.PriceCut is not {Rejoin:true,Stage:"join" or "campaign-join"} plan||row.Status is not (RowStatus.NeedsReview or RowStatus.RetryPending))
+                    throw new AppException("该行没有可只读核对的重报提交记录。",409);
+                var result=await client.VerifyRejoinPriceAsync(plan,ct)??throw new AppException("UpSeller 回读服务不可用。",409);
+                store.UpdateRow(id,rowId,result);
+                return result;
+            }
+            finally{runner.EndSubsidies();}
+        });
         app.MapPost("/api/shutdown",(JobStore store,JobRunner runner,IHostApplicationLifetime lifetime)=>{if(runner.SubsidyRunning||runner.MoveRunning||store.ActiveId()!=null)throw new AppException("仍有任务执行中，请先暂停任务再退出。",409);_=Task.Run(async()=>{await Task.Delay(350);lifetime.StopApplication();});return Results.Ok();});
     }
 }

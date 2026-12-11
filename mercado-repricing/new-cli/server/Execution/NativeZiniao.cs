@@ -23,7 +23,7 @@ public class NativeZiniao(IConfiguration config,Repricing.Move.UpSellerMove? upS
         catch(OperationCanceledException) when(ct.IsCancellationRequested){throw;}
         catch(Exception e) when(e is AppException or HttpRequestException or OperationCanceledException or JsonException or InvalidOperationException or IOException)
         {
-            return Review("重报已提交，UpSeller 同步价格暂未确认，保留提交记录。");
+            return Review("重报已提交，UpSeller 同步价格暂未确认，保留提交记录。"+(e is AppException {Status:422}?e.Message:$"（{e.GetType().Name}）"));
         }
     }
     public async Task<ExecutionResult?> ExecuteUpSellerBaseAsync(ZiniaoStore store,PriceInput input,Action<PriceCutPlan> checkpoint,PriceCutPlan? previous,CancellationToken ct){

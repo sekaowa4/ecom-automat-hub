@@ -39,7 +39,15 @@ internal sealed class ZiniaoBridge(IConfiguration configuration)
     public async Task<ReadOnlyCdp.Session> OpenAsync(ZiniaoStore store,CancellationToken ct)
     {
         await Call(ct,"store","open","--id",store.Id);
-        var binding=await Evaluate(store.Id,null,"location.href",ct);
+        JsonElement binding;
+        try{binding=await Evaluate(store.Id,null,"location.href",ct);}
+        catch(AppException e) when(!ct.IsCancellationRequested&&e.Message.Contains("Browser operation timed out",StringComparison.OrdinalIgnoreCase))
+        {
+            // The initial read has not submitted anything. Rebuild a stale browser binding once.
+            await Call(ct,"store","close","--id",store.Id);
+            await Call(ct,"store","open","--id",store.Id);
+            binding=await Evaluate(store.Id,null,"location.href",ct);
+        }
         var target=binding.GetProperty("targetId").GetString();
         if(string.IsNullOrWhiteSpace(target))throw new AppException("未能绑定新版紫鸟店铺标签。",409);
         return ReadOnlyCdp.OpenBridge(target,(method,args,token)=>Send(store.Id,target,method,JsonSerializer.SerializeToElement(args),token));
