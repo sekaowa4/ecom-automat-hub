@@ -291,8 +291,8 @@
   },
   {
     "path": "server/Execution/NativeZiniao.cs",
-    "bytes": 25738,
-    "sha256": "737bfa7a37d95bd958169dc20dbec7b553e99d420e8f1d85b262eeeef9c9c33d"
+    "bytes": 25549,
+    "sha256": "7a5a43b0f620fb87c7620c7db684b4a27dfb47b76d5f51bf444083de7c90bb28"
   },
   {
     "path": "server/Execution/OrdinaryCampaignIncreaseExecutor.cs",
@@ -456,8 +456,8 @@
   },
   {
     "path": "server/Move/UpSellerMove.BasePrice.cs",
-    "bytes": 7447,
-    "sha256": "53c577ace313c65281c01cd51bea0bc9ff5efcab990397f2b2331d8f3ae6c938"
+    "bytes": 7124,
+    "sha256": "3ffce93f51baaecdb031c2a2c5c96b3fb923ea7a105d89f49707659bb2c51136"
   },
   {
     "path": "server/Move/UpSellerMove.DirectPrice.cs",
@@ -476,13 +476,13 @@
   },
   {
     "path": "server/Move/UpSellerMove.PriceReadback.cs",
-    "bytes": 2558,
-    "sha256": "0f504c107eea6fae9cb8b274b61b762d75c5d429e50023e55f636c735578fa04"
+    "bytes": 2848,
+    "sha256": "db99b84b4ca09569fc70a7343117ee57785a0cfe88a7dbbe8c0e411136e9b5f7"
   },
   {
     "path": "server/Move/UpSellerMove.cs",
-    "bytes": 33874,
-    "sha256": "f6e6e9516032fbf5a49e4ea14cdcc9741d51df6fa01ae59efe47bd22be54c59b"
+    "bytes": 34405,
+    "sha256": "71146b2b6c874920227371946a8bab000ef76010103b4123ec32fdbf56176cd3"
   },
   {
     "path": "server/Move/Welcomes.cs",
@@ -951,8 +951,8 @@
   },
   {
     "path": "tests/Repricing.Tests/UpSellerBasePriceTests.cs",
-    "bytes": 5991,
-    "sha256": "f0fd4d0368c7571677ae2538c171a170a152b69a165c42779aa0fc8caf5c95b0"
+    "bytes": 6001,
+    "sha256": "803caca5046b2a557b6548f44cc9399ced190e9fb7e52f9fceb978f28541ee9b"
   },
   {
     "path": "tests/Repricing.Tests/UpSellerMoveTests.cs",

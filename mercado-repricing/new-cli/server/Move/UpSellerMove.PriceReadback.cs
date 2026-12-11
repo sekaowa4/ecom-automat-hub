@@ -6,14 +6,20 @@ namespace Repricing.Move;
 
 public sealed partial class UpSellerMove
 {
-    public async Task<(decimal Current,decimal? Base)> ReadSyncedPrice(string storeName, PriceInput input, string itemId, CancellationToken ct)
+    async Task<string> ResolvePriceShop(string storeName, CancellationToken ct)
     {
         var number = Regex.Match(storeName, @"店铺\s*(\d+)(?:\s*[-－]\s*子账号)?\s*$").Groups[1].Value;
         var shops = (await Stores(ct)).Where(s => number != "" &&
             Regex.Match(Text(s, "name"), @"店铺\s*(\d+)\s*$").Groups[1].Value == number).ToArray();
-        if (shops.Length != 1) throw new AppException("UpSeller 店铺未唯一匹配。", 422);
+        if (shops.Length != 1) throw new AppException($"UpSeller 店铺匹配到 {shops.Length} 家，需唯一匹配。", 422);
         var shop = Text(shops[0], "idStr");
         if (shop == "") shop = Text(shops[0], "id");
+        if (shop == "") throw new AppException("UpSeller 店铺编号缺失。", 422);
+        return shop;
+    }
+    public async Task<(decimal Current,decimal? Base)> ReadSyncedPrice(string storeName, PriceInput input, string itemId, CancellationToken ct)
+    {
+        var shop = await ResolvePriceShop(storeName, ct);
         var platformId = "MLB" + itemId.Replace("MLB", "", StringComparison.OrdinalIgnoreCase).TrimStart('#', '-');
         var matches = (await Find(input.Sku, shop, "online", ct)).Where(r => Text(r, "itemId") == platformId).ToArray();
         if (matches.Length != 1 || Text(matches[0], "idStr") == "")

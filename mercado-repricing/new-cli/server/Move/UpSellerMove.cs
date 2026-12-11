@@ -16,8 +16,15 @@ public sealed partial class UpSellerMove(UpSellerDashboard dashboard,IConfigurat
   using var req=new HttpRequestMessage(body==null?HttpMethod.Get:HttpMethod.Post,"https://app.upseller.com"+path);
   req.Headers.Add("Cookie","us_u="+dashboard.ReadCookie());req.Headers.Referrer=new Uri("https://app.upseller.com/");
   if(body!=null)req.Content=form?new FormUrlEncodedContent((Dictionary<string,string>)body):JsonContent.Create(body);
-  using var res=await http.SendAsync(req,ct);if(!res.IsSuccessStatusCode)throw new AppException("UpSeller 请求失败，请先核对任务记录。",502);
-  var node=JsonNode.Parse(await res.Content.ReadAsStringAsync(ct))??throw new AppException("UpSeller 返回空响应。",502);
+  HttpResponseMessage response;
+  try{response=await http.SendAsync(req,ct);}
+  catch(HttpRequestException e){throw new AppException($"UpSeller {path.Split('?')[0]} 连接失败（{e.HttpRequestError}）。",503);}
+  catch(OperationCanceledException) when(!ct.IsCancellationRequested){throw new AppException($"UpSeller {path.Split('?')[0]} 请求超时。",504);}
+  using var res=response;
+  if(!res.IsSuccessStatusCode)throw new AppException($"UpSeller {path.Split('?')[0]} 返回 HTTP {(int)res.StatusCode}。",502);
+  JsonNode node;
+  try{node=JsonNode.Parse(await res.Content.ReadAsStringAsync(ct))??throw new AppException($"UpSeller {path.Split('?')[0]} 返回空响应。",502);}
+  catch(System.Text.Json.JsonException){throw new AppException($"UpSeller {path.Split('?')[0]} 返回非 JSON 响应。",502);}
   if(Text(node,"code")!="0")throw new AppException(Text(node,"msg")=="Product.Not_Generate_Titles"?"UpSeller AI 未生成标题，请核对来源标题和关键词后重试，已有草稿会复用。":"UpSeller："+Text(node,"msg"),409);
   return node["data"]?.DeepClone()??JsonValue.Create("")!;
  }

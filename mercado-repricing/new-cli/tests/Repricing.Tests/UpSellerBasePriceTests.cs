@@ -22,7 +22,7 @@ public sealed class UpSellerBasePriceTests {
  sealed class Fixture:IDisposable {
   readonly string root=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString());readonly UpSellerDashboard dashboard;public Platform P=new();public UpSellerMove Move;public PriceCutPlan? Plan;
   public Fixture(){Directory.CreateDirectory(root);File.WriteAllText(Path.Combine(root,".upseller_cookie.txt"),"synthetic-only");var c=new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?>{{"DataDirectory",root},{"Dashboard:DailyDirectory",root}}).Build();dashboard=new(c);Move=new(dashboard,c,new HttpClient(P));}
-  public Task<ExecutionResult> Run()=>Move.ExecuteBasePrice(new("store","Spartantech 店铺9","MercadoLibre-巴西"),new("store","MLB","BRL","SKU","456",null,null,78.98m,null,false,false,"仅改原价"),p=>{Assert.Equal(p.BasePrice,ZiniaoReadOnlyExecutor.Money(p.Product.BasePriceText));Plan=p;},Plan,CancellationToken.None);
+  public Task<ExecutionResult> Run()=>Move.ExecuteBasePrice(new("store","Spartantech 店铺9-子账号","MercadoLibre-巴西"),new("store","MLB","BRL","SKU","456",null,null,78.98m,null,false,false,"仅改原价"),p=>{Assert.Equal(p.BasePrice,ZiniaoReadOnlyExecutor.Money(p.Product.BasePriceText));Plan=p;},Plan,CancellationToken.None);
   public void Dispose(){Move.Dispose();dashboard.Dispose();Directory.Delete(root,true);}
  }
  [Fact] public async Task SavesOnceAndRequiresTwoCompletedFreshSyncs(){using var f=new Fixture();var r=await f.Run();Assert.Equal(RowStatus.Succeeded,r.Status);Assert.Equal(1,f.P.Writes);Assert.Equal(3,f.P.Syncs);Assert.Equal(78.98m,r.Observation!.CurrentPrice);Assert.Equal(RowStatus.Succeeded,(await f.Run()).Status);Assert.Equal(1,f.P.Writes);}

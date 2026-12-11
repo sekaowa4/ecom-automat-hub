@@ -20,10 +20,7 @@ public sealed partial class UpSellerMove {
   try{
    if(input.Site!="MLB"||input.Currency!="BRL"||input.ItemId==null||input.VariationId!=null||input.PromotionId is {Length:>0}||input.TargetPrice<=0||decimal.Round(input.TargetPrice,2)!=input.TargetPrice)return Review("原价任务须绑定巴西站、精确商品ID及有效目标价，未提交。");
    if(previous!=null&&(previous.Store.Id!=store.Id||previous.Input.Sku!=input.Sku||previous.Input.TargetPrice!=input.TargetPrice||previous.Product.ItemId!=input.ItemId.Replace("MLB","",StringComparison.OrdinalIgnoreCase)))return Review("提交检查点与当前任务不一致，未提交。");
-   var number=Regex.Match(store.Name,@"店铺\s*(\d+)\s*$").Groups[1].Value;
-   var shops=(await Stores(ct)).Where(s=>number!=""&&Regex.Match(Text(s,"name"),@"店铺\s*(\d+)\s*$").Groups[1].Value==number).ToArray();
-   if(shops.Length!=1)return Review("UpSeller店铺映射不唯一，未提交。");
-   var shop=Text(shops[0],"idStr");if(shop=="")shop=Text(shops[0],"id");
+   var shop=await ResolvePriceShop(store.Name,ct);
    var rows=await Find(input.Sku,shop,"online",ct);var matched=rows.Where(r=>Text(r,"itemId")=="MLB"+input.ItemId.Replace("MLB","",StringComparison.OrdinalIgnoreCase)).ToArray();
    if(matched.Length!=1)return Review("UpSeller店铺、SKU、商品ID未唯一匹配，未提交。");
    var id=Text(matched[0],"idStr");if(id=="")return Review("商品内部ID缺失，未提交。");
