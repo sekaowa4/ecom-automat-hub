@@ -991,8 +991,8 @@
   },
   {
     "path": "tests/browser/dashboard-workbench.cjs",
-    "bytes": 19065,
-    "sha256": "2eb0a4e5ec8488967c967bd297663afc62da96e443081b400f2e425c6f5c817f"
+    "bytes": 19276,
+    "sha256": "5860cfba6c5af71bf646e920145a59074c2bbf4b2721484a50624a1e6b776af8"
   },
   {
     "path": "tests/browser/group-readiness-fixture.cjs",
