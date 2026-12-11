@@ -1,0 +1,8 @@
+@media(max-width:700px){
+ .app-shell .sidebar nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .app-shell .sidebar .nav-group{display:contents}
+ .app-shell .sidebar .nav-group>.nav-item{height:auto;min-height:44px;white-space:nowrap;font-size:11px}
+ .app-shell .sidebar .nav-group .nav-submenu{position:static;grid-column:1/-1;order:1;margin:4px 0 10px;flex-wrap:wrap;box-shadow:none}
+ .app-shell .sidebar:has(.nav-submenu){padding-bottom:0}
+ .app-shell .sidebar .nav-submenu .nav-item{width:auto;flex:1;min-height:42px;white-space:nowrap;font-size:11px}
+}

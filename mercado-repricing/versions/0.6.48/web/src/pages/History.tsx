@@ -1,0 +1,15 @@
+import { useEffect,useState } from 'react';
+import { Clock3,RefreshCw,ArrowUpRight,Download } from 'lucide-react';
+import {MoveHistory} from '../components/MoveHistory';
+import {SubsidyHistory} from '../components/SubsidyHistory';
+import { api,message } from '../api/client';
+import { jobLabels,modeLabels,type JobSummary } from '../api/types';
+export default function History({onOpen,onSubsidy}:{onSubsidy:(id:string)=>void;onOpen:(id:string,mode?:string)=>void}){
+ const [tab,setTab]=useState('daily'), [revision,setRevision]=useState(0);
+ const [jobs,setJobs]=useState<JobSummary[]>([]);const [error,setError]=useState('');const [loading,setLoading]=useState(true);
+ const showSubsidies=tab==='subsidy',showMoves=tab==='move';
+ async function load(){setLoading(true);setError('');try{setJobs(await api<JobSummary[]>('/jobs'));}catch(e){setError(message(e));}finally{setLoading(false);}}
+ useEffect(()=>{void load();},[]);
+ const filtered=jobs.filter(j=>tab==='weekend'?j.mode==='WeekendEnrollment':j.mode!=='WeekendEnrollment');
+ return <><header className="page-header"><div><h1>任务记录</h1><p>查看历史批次、执行明细和导出结果。</p></div><button className="button" onClick={()=>(showSubsidies||showMoves)?setRevision(value=>value+1):void load()} disabled={!showSubsidies&&!showMoves&&loading}><RefreshCw size={16}/>刷新</button></header><div className="button-row" style={{marginBottom:16}}>{[['daily','日常调价'],['weekend','周末活动报名'],['subsidy','补贴活动报名'],['move','UpSeller 搬运']].map(([id,label])=><button key={id} className={tab===id?'button primary':'button'} onClick={()=>setTab(id)}>{label}</button>)}</div>{showMoves?<MoveHistory revision={revision}/>:showSubsidies?<SubsidyHistory revision={revision} onOpen={onSubsidy}/>:error?<div role="alert" className="error-banner">{error}</div>:loading?<div className="loading-block">正在读取任务记录…</div>:!filtered.length?<div className="empty-state"><Clock3 size={36}/><h2>还没有调价任务</h2><p>上传价格表并执行后，批次会保存在这里。</p></div>:<section className="table-panel"><div className="table-toolbar"><h2>全部批次 <span className="muted">{filtered.length}</span></h2></div><div className="table-scroll"><table><thead><tr><th>价格文件</th><th>店铺</th><th>创建时间</th><th>模式</th><th>状态</th><th>进度</th><th>操作</th></tr></thead><tbody>{filtered.map(j=><tr key={j.id}><td><strong>{j.fileName}</strong>{j.weekend&&<small>周末活动 {j.weekend.label}</small>}<small className="batch-id">{j.id.slice(0,8)}</small></td><td>{j.storeNames?.join("、")||"未记录店铺"}</td><td>{new Date(j.createdAt).toLocaleString('zh-CN',{hour12:false})}</td><td><span className="mode-badge small">{modeLabels[j.mode]}</span></td><td>{jobLabels[j.status]}</td><td>{j.finished} / {j.total}</td><td><div className="button-row"><button className="text-link" onClick={()=>onOpen(j.id,j.mode)}>查看<ArrowUpRight size={14}/></button><a className="icon-link" aria-label={`下载 ${j.fileName} 结果`} href={`/api/jobs/${j.id}/export`}><Download size={16}/></a>{j.hasSourceFile?<a className="text-link" href={`/api/jobs/${j.id}/source`}>原调价表</a>:<span className="muted">历史原表未留存</span>}<a className="text-link" href={`/api/jobs/${j.id}/log`}>完整日志</a></div></td></tr>)}</tbody></table></div></section>}</>;
+}

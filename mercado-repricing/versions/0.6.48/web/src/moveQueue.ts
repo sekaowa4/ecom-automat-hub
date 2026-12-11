@@ -1,0 +1,4 @@
+import type {DiscountSettings,DiscountResult} from './moveDiscount';
+export type QueueItem={id:string;changeImage?:boolean;sku:string;target:string;storeName:string;imageName:string;imageUrl:string;status:string;step:string;error:string;source?:{id:string;name:string;skus:string[]};mainImage?:{status:string;message:string;assetHash:string;pictureId:string};discount?:DiscountResult;primaryId:string;title:string;draftId:string;itemId:string;descriptions:Record<string,string>;logs:{time:string;message:string}[]};
+export type MoveBatch={id:string;source:string;syncStatus?:string;syncError?:string;applyDiscount?:boolean;discountSettings?:DiscountSettings;independent:boolean;running:boolean;pauseRequested:boolean;tasks:QueueItem[]};
+export const moveStatus:Record<string,string>={Pending:'待处理',Running:'处理中',Paused:'已暂停',Error:'需处理',Publishing:'发布中',Published:'已发布'};

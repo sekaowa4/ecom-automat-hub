@@ -1,0 +1,1462 @@
+[
+  {
+    "path": ".gitignore",
+    "bytes": 333,
+    "sha256": "3a96e9214a2272cac9fd3840e7eb61530e416ec8bd9c30b07103eb107e086dd9"
+  },
+  {
+    "path": "AGENTS.md",
+    "bytes": 1810,
+    "sha256": "3da65b356d55ca66685d2eda7e375c6ba41ff2e9bc9caa3b26d61e79446eb01d"
+  },
+  {
+    "path": "README.md",
+    "bytes": 10674,
+    "sha256": "a6c66d70b867cd21e51cca30ad30ec3f1d00fa714b8290aedebfebeeb4ed9e3d"
+  },
+  {
+    "path": "docs/GITHUB_SYNC.md",
+    "bytes": 1222,
+    "sha256": "6a0551e7dacdd514dd27ddf8bba75c43edfeaa5e5896f71e4c639ce16d4b7b7e"
+  },
+  {
+    "path": "docs/Meil价格调整表约定.md",
+    "bytes": 2141,
+    "sha256": "46ac4e14f75042a8a9f959bd7c8eafc31ce4b96cc4d02037c093b52c78e2082b"
+  },
+  {
+    "path": "docs/同事使用说明.txt",
+    "bytes": 5043,
+    "sha256": "d2e2d0dd71b8ee00c6e9e241496eb138670b6fdc2954bcc67456c1bdc72cc5a0"
+  },
+  {
+    "path": "docs/周末活动报名与验证日志.md",
+    "bytes": 4319,
+    "sha256": "cc592b54c3498e3086bf7b9917e6113ae16fc25b318f0677570237a24d0bc735"
+  },
+  {
+    "path": "docs/数据看板使用说明.md",
+    "bytes": 8346,
+    "sha256": "f25c1905ebd8f7245c8ae5296346b03b2860c3edf2e1be2583cfa48c9e8b7f5d"
+  },
+  {
+    "path": "docs/旧式商品调价规则.md",
+    "bytes": 1588,
+    "sha256": "cdbe59729bff50ca7d65f6f379934c87f88f7e5c9a92a6d853b7b3db0ce36555"
+  },
+  {
+    "path": "docs/标签剪裁使用说明.md",
+    "bytes": 1708,
+    "sha256": "b6bf5ac5560f5ec60249f66afa42fa59ffd65ea71e00a565130640699a9c8ff6"
+  },
+  {
+    "path": "docs/混合调价使用说明.md",
+    "bytes": 11886,
+    "sha256": "63a3f44257b7d5defeeda5078965c3856f1be202a53c1ce4817e61eb81729f48"
+  },
+  {
+    "path": "docs/箱唛裁切与标签预览.md",
+    "bytes": 1802,
+    "sha256": "0606c3842b6cd2d8342df9fb21d938bbf884b90840f96c9b742ce72e83c5355f"
+  },
+  {
+    "path": "docs/补贴活动收益优先.md",
+    "bytes": 2710,
+    "sha256": "120c283b333221c14f3ba74945a82025cfee4523beed3d775998dc7f9535c89e"
+  },
+  {
+    "path": "docs/调价速度优化说明.md",
+    "bytes": 8137,
+    "sha256": "301c4361c14f5fbae452934337c961ebfc858aabbc3383ff3643e15d9bf4ee70"
+  },
+  {
+    "path": "docs/降价实测复盘与固定流程.md",
+    "bytes": 3716,
+    "sha256": "ad1586cf483ef170c4effb9d92ab75d3c25d8bf2dabc59edf47948df329cc136"
+  },
+  {
+    "path": "global.json",
+    "bytes": 61,
+    "sha256": "01e0c7a20bc7e4420acf0d2be49e94b14894adbbaec61c226beceebe112eac8b"
+  },
+  {
+    "path": "samples/Meil价格调整表-模板.xlsx",
+    "bytes": 3780,
+    "sha256": "532719aa59a848bc23d6ec07de9019deefb0a6d398f86b30374075b6ef66158c"
+  },
+  {
+    "path": "samples/今日调价模板.csv",
+    "bytes": 140,
+    "sha256": "8e6317e57dcf4e8ea01ed37744d2266a67fa56cd56e0150facc4b6aee8a82201"
+  },
+  {
+    "path": "samples/模拟调价样例.csv",
+    "bytes": 548,
+    "sha256": "8daad6a4eed9014d7e5d1b11d099a1f27274da7337476b4d5d4fb233b959e248"
+  },
+  {
+    "path": "scripts/check.ps1",
+    "bytes": 1458,
+    "sha256": "033184eceebc28ade80d34783f8835667f19df62b73f05cc7c6f9b15bda16950"
+  },
+  {
+    "path": "scripts/dotnet.ps1",
+    "bytes": 1155,
+    "sha256": "35bca976e72f87f7cbaf1867d1fd7bd0c786ebe5f7aceac2159c08a8a8a0718c"
+  },
+  {
+    "path": "scripts/page-source.cjs",
+    "bytes": 492,
+    "sha256": "1c1940ceb67b47ea266ac7d03e4f340171ab12d8e111773f0766f39307567f3e"
+  },
+  {
+    "path": "scripts/prepare-colleague-package.py",
+    "bytes": 6156,
+    "sha256": "bb2945d0064fb32db0bb5bf7f58060f11449d3ee893529b87292e57b77460e8f"
+  },
+  {
+    "path": "scripts/prepare-github-snapshot.py",
+    "bytes": 4378,
+    "sha256": "eb7a37eda25f5b6e87a8518aaaa7c5b0d4a63cd5b8b9c63b1e91ffdda0844bf4"
+  },
+  {
+    "path": "scripts/publish.ps1",
+    "bytes": 7435,
+    "sha256": "2309052f01d475eb952261bc61eda39139f294cefc138db6ed6ffe74f4017a96"
+  },
+  {
+    "path": "scripts/start.ps1",
+    "bytes": 487,
+    "sha256": "b5d358e8f9e4c1602b22f3bd22143d754fdf1cb94a9c3b84e9060995c2386ecf"
+  },
+  {
+    "path": "server/Api/CsvExport.cs",
+    "bytes": 3611,
+    "sha256": "fa7fc2ca796843acebf907cce4f48d6d0cc13f015e5b8baee2dc3f8b94ed2917"
+  },
+  {
+    "path": "server/Api/DashboardEndpoints.cs",
+    "bytes": 1912,
+    "sha256": "c1b6cc37e58231c3bf13260eb726e56d902cf6912d702628689a19c3fffe446d"
+  },
+  {
+    "path": "server/Api/ImportEndpoints.cs",
+    "bytes": 2556,
+    "sha256": "0b17cd659b1b8784af5ae6f9304df98bab6de833b013074c72f3b7dfddd755dd"
+  },
+  {
+    "path": "server/Api/JobEndpoints.cs",
+    "bytes": 5250,
+    "sha256": "aec361869ba614acdd469d704650e3922c0407949c40ff7b667dcb773d9678c4"
+  },
+  {
+    "path": "server/Api/LabelEndpoints.cs",
+    "bytes": 959,
+    "sha256": "16eb54814fa75392556e085a0ceb4b285da56598a6c48a074a3685dd42d262f6"
+  },
+  {
+    "path": "server/Api/LocalAccessMiddleware.cs",
+    "bytes": 1591,
+    "sha256": "6e9b643468f08b6b670f3a69c88defa04b6090f637f00e4e248c8e1f4f9994d7"
+  },
+  {
+    "path": "server/Api/LocalInstanceUpgrade.cs",
+    "bytes": 1572,
+    "sha256": "bd618ff3b8ad182b4fbdf768ccac2a443dd922ece57f96cac64d4b7f31ecf0f1"
+  },
+  {
+    "path": "server/Api/MoveEndpoints.cs",
+    "bytes": 4592,
+    "sha256": "29496e53cc32cdc19fdb79215ca8aeb024ae8e84e8ae68a6dbac2e2265d469e2"
+  },
+  {
+    "path": "server/Api/SubsidyEndpoints.cs",
+    "bytes": 16918,
+    "sha256": "f84557737d101c58a9103a0d87e5795c2ef9dca488b1257e5ec69bc7efcb0d72"
+  },
+  {
+    "path": "server/Api/VideoEndpoints.cs",
+    "bytes": 627,
+    "sha256": "d038cf59025b24c15da5e48176225b04f315f1ad91260a1138c350c75011d7b2"
+  },
+  {
+    "path": "server/Contracts.cs",
+    "bytes": 4598,
+    "sha256": "a8e441db358fbfcc1e71ccefcf8bc60b1dc959844d352d4b12208017421255f2"
+  },
+  {
+    "path": "server/Dashboard/DashboardBatches.cs",
+    "bytes": 2467,
+    "sha256": "4e1591d25be920d26756fe21c394c7cd8e1db730b46921af6cc58d5b86af0bda"
+  },
+  {
+    "path": "server/Dashboard/DashboardMetrics.cs",
+    "bytes": 5539,
+    "sha256": "75257279428d147d8193537a0cb74fa1d62372dde022b159efa7b84102b52bb0"
+  },
+  {
+    "path": "server/Dashboard/DashboardPeriod.cs",
+    "bytes": 495,
+    "sha256": "1890ee80ecba660a7747cfe2e4cb2135a4a7cdefca8785aa9eb257b175538afb"
+  },
+  {
+    "path": "server/Dashboard/DashboardProductNames.cs",
+    "bytes": 907,
+    "sha256": "55903c8c1a64bf9fe5d980d1c3eca2a4d2ec246ca512b731f11c09cc8c8864f1"
+  },
+  {
+    "path": "server/Dashboard/DashboardStrategies.cs",
+    "bytes": 1082,
+    "sha256": "255a87a6f640181267acf895b5a5d54e2acb10b36d2e40e19c7a05bf4730bd82"
+  },
+  {
+    "path": "server/Dashboard/DashboardTargets.cs",
+    "bytes": 1101,
+    "sha256": "b74708c6fc8a611649fc52dcf2ce0c6496b7164c204345678a3c3ab51c9f8c45"
+  },
+  {
+    "path": "server/Dashboard/ExchangeRates.cs",
+    "bytes": 4895,
+    "sha256": "a5bf6993571d05fdcdb55cba33ee39e7a4a1fc2f0e99ce486ce7e2ff78b33b1d"
+  },
+  {
+    "path": "server/Dashboard/FullOrderMetrics.cs",
+    "bytes": 4353,
+    "sha256": "f15a28d41512c9c67bcdcd97a5b5ae62d6d16fdd80fd3d080079e83a43a98db8"
+  },
+  {
+    "path": "server/Dashboard/LocalWorkbook.cs",
+    "bytes": 7334,
+    "sha256": "ed082209954ef08b3da549732e2a5964c65af008f850173726f9215203308572"
+  },
+  {
+    "path": "server/Dashboard/OnlineProfit.cs",
+    "bytes": 4371,
+    "sha256": "d78c1dc998ec2d4a66d7bd8bf421f9c6cc26d0d28e39b3311944786f1ba70c00"
+  },
+  {
+    "path": "server/Dashboard/OrderComparisonMetrics.cs",
+    "bytes": 4634,
+    "sha256": "aa0690e9b3a4dbe6345573792db1e8982b51d473a40db15adef84060987ddb8a"
+  },
+  {
+    "path": "server/Dashboard/UpSellerDashboard.cs",
+    "bytes": 41201,
+    "sha256": "e93d1db818900ca7133bdb437713d283dedf9a226a78c7901acee691cbb5949d"
+  },
+  {
+    "path": "server/Dashboard/WeComClassification.cs",
+    "bytes": 6561,
+    "sha256": "ca38cd1c4207a411cba85d61bd9ef8ce7db110526d178b40b71a9b2fa9b52402"
+  },
+  {
+    "path": "server/Execution/BasePricePage.js",
+    "bytes": 15948,
+    "sha256": "bdf66da6b71696c0bdbdb1000fb2b510bc8a6b3fe9751914c52e1a8984d76b34"
+  },
+  {
+    "path": "server/Execution/BoundCampaignReadback.cs",
+    "bytes": 1947,
+    "sha256": "54cb3e11de37b5ca07f4e13ccf2b0e7d0738d49b2d8df369805c9190c5ed8499"
+  },
+  {
+    "path": "server/Execution/BulkBasePricePage.js",
+    "bytes": 6116,
+    "sha256": "91f3bebd1898bac00bb3b957c4ec29c5897a8b4d0d4abb0f23a413d25b388c30"
+  },
+  {
+    "path": "server/Execution/CliDiagnostics.cs",
+    "bytes": 1099,
+    "sha256": "e059568f2a319e4a7689c1af069c0f80442b6d2697f871130a6569399ad7d983"
+  },
+  {
+    "path": "server/Execution/EnrolledCampaignExecutor.cs",
+    "bytes": 6901,
+    "sha256": "fdc47fa7c3b89e55a9bd165e6c4e261834c3f222be84dbb5ceb42edfd2771d93"
+  },
+  {
+    "path": "server/Execution/ExecutionTiming.cs",
+    "bytes": 1344,
+    "sha256": "dcc913c8ada30de0c185f67e24104a8e7e86d2046f70911b8d8a18227700e9f1"
+  },
+  {
+    "path": "server/Execution/IPriceExecutor.cs",
+    "bytes": 142,
+    "sha256": "43216bb184b1d440e4738778a617c24e8497166acf02e2aa969c74db9ec2f00e"
+  },
+  {
+    "path": "server/Execution/IdentityReadiness.cs",
+    "bytes": 1108,
+    "sha256": "2061c16dafcaa96a7c46712d412514bf47d50c48a04c899951dd0e3950c26053"
+  },
+  {
+    "path": "server/Execution/NativeZiniao.cs",
+    "bytes": 20707,
+    "sha256": "c577b66a77dec2d01fab01d7fff50731087b4d02f4cc059a6c6f1836c23372b8"
+  },
+  {
+    "path": "server/Execution/OrdinaryCampaignIncreaseExecutor.cs",
+    "bytes": 5904,
+    "sha256": "33b418169e4003cb6cca5e1fe53b6a8abd62dab178c0dbd1ef09e17c33a0a6a9"
+  },
+  {
+    "path": "server/Execution/OrdinaryCampaignReporter.cs",
+    "bytes": 2593,
+    "sha256": "7bd8a7e0290890559b46aba04651532c4cec489d97671041b9812850a3bed36a"
+  },
+  {
+    "path": "server/Execution/PriceCutPage.js",
+    "bytes": 19715,
+    "sha256": "2ed3327f772a79ed7f1a8724e850871d0d481e05a1ce54da068adcdb347065b5"
+  },
+  {
+    "path": "server/Execution/PriceReadback.cs",
+    "bytes": 6703,
+    "sha256": "29496e0e957337aefe6c6aedd906ed179b636e22098d2e978d90475f0b5f2109"
+  },
+  {
+    "path": "server/Execution/ProductIdentityPage.js",
+    "bytes": 3814,
+    "sha256": "126c742b8329c826440979d49f140d84c7c7ed685d08f87a64eca4cb29ce15ee"
+  },
+  {
+    "path": "server/Execution/PromotionName.js",
+    "bytes": 1998,
+    "sha256": "6f08dc5113fd680df1847cd8a4dcc09f73fe093c5d9de129800619685cec44c1"
+  },
+  {
+    "path": "server/Execution/ReadOnlyCdp.cs",
+    "bytes": 59656,
+    "sha256": "bcd9571705ed2d2b20643396705fb60bfe477a053919d4da17304ffffc0b01ab"
+  },
+  {
+    "path": "server/Execution/SimulationExecutor.cs",
+    "bytes": 1399,
+    "sha256": "c1952b4e03dfda1a803c8334380e91aec898c349bc794c2e00591cf7712229cd"
+  },
+  {
+    "path": "server/Execution/StopParticipationPage.js",
+    "bytes": 17254,
+    "sha256": "6c89bd7490bac3852258d98a3bea0692015247ce94d108832c9d30468f3aa94f"
+  },
+  {
+    "path": "server/Execution/SubsidyEligibility.cs",
+    "bytes": 1934,
+    "sha256": "e413e34a37471451d4e981d34a6d27f05122ded70426da1105be5c8e89022833"
+  },
+  {
+    "path": "server/Execution/SubsidyEnrollmentExecutor.cs",
+    "bytes": 3163,
+    "sha256": "fe7da4687de489b985814e47d8ebef3141e4c4828a33f910387a1a7f7b209c8c"
+  },
+  {
+    "path": "server/Execution/TransientRetry.cs",
+    "bytes": 1719,
+    "sha256": "2089d2686238f072b7a720bf868baf764c3287f3af164d400e76108b1607598b"
+  },
+  {
+    "path": "server/Execution/VideoCdp.cs",
+    "bytes": 7195,
+    "sha256": "339c0996ea3c29d8ba3c549bd7b5240f54febd3b60fbb69d39d0be60bbb12f64"
+  },
+  {
+    "path": "server/Execution/WeekendActivity.cs",
+    "bytes": 2679,
+    "sha256": "8d05167cab28a750953fdab52f50e70d54379350289bdfeec41edd33ceddb09b"
+  },
+  {
+    "path": "server/Execution/WeekendEnrollmentExecutor.cs",
+    "bytes": 11310,
+    "sha256": "ddb0767711529177fb9a85d52ee6c01e395d716978fb1f36cf845c8b69e8b0e0"
+  },
+  {
+    "path": "server/Execution/WeekendPromotionExpandPage.js",
+    "bytes": 2485,
+    "sha256": "d8e447032b173e92642e83a38f0af3e46913c9c5fbf6d96a54cbbc54dcf90d01"
+  },
+  {
+    "path": "server/Execution/ZiniaoBasePriceExecutor.cs",
+    "bytes": 10014,
+    "sha256": "5d279c2854ed88650d384111dd09e8491b9c4133c10371c598fc4a6bf10b508b"
+  },
+  {
+    "path": "server/Execution/ZiniaoDiscountBaseExecutor.cs",
+    "bytes": 7433,
+    "sha256": "7ffa2c622ba31cbe183f405b838a7da7aea838bbea1801ca5bfef11b4bcfb03b"
+  },
+  {
+    "path": "server/Execution/ZiniaoExecutor.cs",
+    "bytes": 325,
+    "sha256": "54b203ce24ccac60b9f6a33bca7c30519981ef8ce3dd762fbc95e2a15b62d2eb"
+  },
+  {
+    "path": "server/Execution/ZiniaoIncomeExecutor.cs",
+    "bytes": 15058,
+    "sha256": "83094cce7b7392bcf7f015cd91dfc36ecc682cbd39a3b89fdcea185bd5ca421d"
+  },
+  {
+    "path": "server/Execution/ZiniaoIncreaseExecutor.cs",
+    "bytes": 9769,
+    "sha256": "049fd0fb7650b75eea99d028fe6b2b46e150f9134edd8246a56551b5feb5b9bc"
+  },
+  {
+    "path": "server/Execution/ZiniaoPortDiscovery.cs",
+    "bytes": 693,
+    "sha256": "03425ae46889f9f1be40c46dff25bfa1e03d05ffc2fd1662137928655364bce7"
+  },
+  {
+    "path": "server/Execution/ZiniaoPriceCutExecutor.cs",
+    "bytes": 54517,
+    "sha256": "85121bfb35e25ff5ab3ad05afa4b0e6a25c2e0152c8e1503d2f55a8129ca7c26"
+  },
+  {
+    "path": "server/Execution/ZiniaoReadOnlyExecutor.cs",
+    "bytes": 6143,
+    "sha256": "07651d2995a8688b695e9c38e9e0d8444bca1abe90bc091ca34892068d149e4f"
+  },
+  {
+    "path": "server/Import/ImportSessionStore.cs",
+    "bytes": 3729,
+    "sha256": "680697308eabdc01ab820247c2cccc1dcd64d0dda995146cfffec4c0cbacfed7"
+  },
+  {
+    "path": "server/Import/PriceValidator.cs",
+    "bytes": 5831,
+    "sha256": "39f96173833d3448ac9cc4993c01afc1c773f25289703a362acffd062e418c53"
+  },
+  {
+    "path": "server/Import/WorkbookReader.cs",
+    "bytes": 5119,
+    "sha256": "cac54547e4c3183adc76acaef1828ad58d41327d32a8bc04544834a99d3801b3"
+  },
+  {
+    "path": "server/Jobs/JobRunner.cs",
+    "bytes": 9324,
+    "sha256": "1dfefdd8bc4f97245771419621316f80e73f8fbecf6464d8af3bc0ac031c42ba"
+  },
+  {
+    "path": "server/Jobs/VerificationNotifier.cs",
+    "bytes": 3066,
+    "sha256": "c3219aa246d8e81333bcc4e357838f660af3c7ad5d07c837c73d798a6ac4e205"
+  },
+  {
+    "path": "server/Jobs/VerificationPrompt.ps1",
+    "bytes": 2927,
+    "sha256": "3cc4ed1fd07389a0dfedbe983832495eb6a3e2b69e9e92cce304d87ffac07f25"
+  },
+  {
+    "path": "server/Labels/ProductLabelCropper.cs",
+    "bytes": 6646,
+    "sha256": "299ef9697a4914c293f9420629a1c60d3952b373de86967673a1f96a78570cba"
+  },
+  {
+    "path": "server/Move/MoveQueue.cs",
+    "bytes": 19350,
+    "sha256": "aa67afa068fe44266caa177e8549008b4cb9e81d4ced35ae3d24119e4165f9f6"
+  },
+  {
+    "path": "server/Move/UpSellerMove.DirectPrice.cs",
+    "bytes": 5733,
+    "sha256": "f77c8f5dcc91df1eed00f4f363c0357ed172372f5dae0352eaa6ff0296946e85"
+  },
+  {
+    "path": "server/Move/UpSellerMove.Discount.cs",
+    "bytes": 9477,
+    "sha256": "027885acaa91a1a812166304ed9ae3cb9dd6aabb7ccc76b54cc7749d2966d40a"
+  },
+  {
+    "path": "server/Move/UpSellerMove.Image.cs",
+    "bytes": 9288,
+    "sha256": "13f06148098a474826249f5a5c842fbb28e39e17a2cfd93c8ecc1202aa437ec1"
+  },
+  {
+    "path": "server/Move/UpSellerMove.cs",
+    "bytes": 33874,
+    "sha256": "f6e6e9516032fbf5a49e4ea14cdcc9741d51df6fa01ae59efe47bd22be54c59b"
+  },
+  {
+    "path": "server/Move/Welcomes.cs",
+    "bytes": 5244,
+    "sha256": "0bc973602589b0d200f530b5887b1a67cfa457d1db96005d41f9d510e97884ec"
+  },
+  {
+    "path": "server/Program.cs",
+    "bytes": 8866,
+    "sha256": "2db5add9d2e7bf214281a8b9385f2ecde9293f3c80274dd2a1b00cee48693a2b"
+  },
+  {
+    "path": "server/Repricing.Api.csproj",
+    "bytes": 2670,
+    "sha256": "70fcb312b5072dfeb2da2da00efc634f32973ea5efc31d449306948d276088d8"
+  },
+  {
+    "path": "server/Storage/FileLogProvider.cs",
+    "bytes": 1054,
+    "sha256": "18c9b4ddf71f81361fb6e479780ad1d76e949077c13ad8ca3e85dff938963e98"
+  },
+  {
+    "path": "server/Storage/JobStore.cs",
+    "bytes": 50670,
+    "sha256": "6ed98c4417ca1fb9bbf146209a229a6cae0fb62fd1cea9ff84ce7666d11db2db"
+  },
+  {
+    "path": "server/Video/VideoOperations.cs",
+    "bytes": 1748,
+    "sha256": "9461aedf42e4a77978082f947aaedeb530b190a49a4691456fdbd00c738f30f0"
+  },
+  {
+    "path": "server/Video/VideoQueue.cs",
+    "bytes": 10075,
+    "sha256": "c692bcd733184d0ed5255dfb4b3306ddebc79593da0e3ea0ff4d86bf1e3aa72f"
+  },
+  {
+    "path": "server/Video/VideoSource.cs",
+    "bytes": 5525,
+    "sha256": "3013e05c7083a8f887629203fc67cb627c12a1a6262a0f91c9d4e185bba1f16c"
+  },
+  {
+    "path": "server/appsettings.json",
+    "bytes": 167,
+    "sha256": "144c9ab4d8d9187e30d3ed1941a9f9223070b462af7a5ac8484a78d51f2709d9"
+  },
+  {
+    "path": "server/tools/labels/README.md",
+    "bytes": 427,
+    "sha256": "30e9c52ff6a11212bab85a3139e93bb9e79acbd2705145cbe5f3ccccc0deb0e3"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/altgraph-LICENSE",
+    "bytes": 1002,
+    "sha256": "6c194d6db0c64d45535d10c95142b9b0cda7b7dcc7f1ddee302b3d536f3dbe46"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/cffi-LICENSE",
+    "bytes": 1123,
+    "sha256": "5ba24ddc57067f9249add644c3afc41a5d6dc37e23433ef759d95df370b0af63"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/charset-normalizer-LICENSE",
+    "bytes": 1071,
+    "sha256": "6d0d41bfe170ac6c7dc248c9a63e254d0fb45a60d50a8257d0af92c6e249b887"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/cryptography-LICENSE",
+    "bytes": 197,
+    "sha256": "3e0c7c091a948b82533ba98fd7cbb40432d6f1a9acbf85f5922d2f99a93ae6bb"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/cryptography-LICENSE.APACHE",
+    "bytes": 11360,
+    "sha256": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/cryptography-LICENSE.BSD",
+    "bytes": 1532,
+    "sha256": "602c4c7482de6479dd2e9793cda275e5e63d773dacd1eca689232ab7008fb4fb"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/packaging-LICENSE",
+    "bytes": 197,
+    "sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/packaging-LICENSE.APACHE",
+    "bytes": 10174,
+    "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/packaging-LICENSE.BSD",
+    "bytes": 1344,
+    "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pdfminer.six-LICENSE",
+    "bytes": 1093,
+    "sha256": "f01e5d699a33766b5caf4a5099f2856aba4f3f75ea1df05dc0572b34b4bea8f2"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pdfplumber-LICENSE.txt",
+    "bytes": 1086,
+    "sha256": "0d48994da4d1321e395b5e64a724ed4dec63fb96b88ac5b88fc014771e690821"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pefile-LICENSE",
+    "bytes": 1083,
+    "sha256": "b44409c067c6da52bfb54bb6624fb11a7b52157c3a13ae1400232f8196e86ad3"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pillow-LICENSE",
+    "bytes": 76888,
+    "sha256": "6644596ba12c005c174b7a03d86c2ffe5f3fa7ecdf37d9aa8f71f3516e57c7a2"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pip-LICENSE.txt",
+    "bytes": 1093,
+    "sha256": "634300a669d49aeae65b12c6c48c924c51a4cdf3d1ff086dc3456dc8bcaa2104"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pycparser-LICENSE",
+    "bytes": 1543,
+    "sha256": "0a9e78156ae8b96caf1b4f11ac2df424b83de29736f9e757630548a6272fdf90"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pyinstaller-COPYING.txt",
+    "bytes": 32604,
+    "sha256": "0598064c7d2718e38d7914a7d08343b2fa008e3bea9ebba2aa7a6ffa5900dd64"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pyinstaller-hooks-contrib-LICENSE",
+    "bytes": 27666,
+    "sha256": "91d0baaff00773038e72c0a1fc9d5d2d38706b7a2b9c04f34296608f931b9cd0"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdf-LICENSE",
+    "bytes": 1605,
+    "sha256": "a97ac230e5f33ef10a5367a850eb01f91f1a0b064e34742c7794d2294557f524"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdfium2-Apache-2.0.txt",
+    "bytes": 11358,
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdfium2-BSD-3-Clause.txt",
+    "bytes": 1459,
+    "sha256": "a6d11f0694c0137e9b02924b9d33a159f6c72f220fa4655bb2e1ea3654377d39"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdfium2-CC-BY-4.0.txt",
+    "bytes": 14527,
+    "sha256": "419896aea50c15d6e40c5b4baf4bd346f78223b9a354c7357ad00262afdc08ec"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdfium2-abseil.txt",
+    "bytes": 11361,
+    "sha256": "c79a7fea0e3cac04cd43f20e7b648e5a0ff8fa5344e644b0ee09ca1162b62747"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdfium2-agg23.txt",
+    "bytes": 725,
+    "sha256": "c110d3ea2ad77467ce0dcff7d3337e6c8be8049a5103f4b9bd5fd911a77972e5"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdfium2-fast_float.txt",
+    "bytes": 1079,
+    "sha256": "e562f3f974ced7e69dd1db77b820b36bcf8f30377f1aa105723fba449c53c4e6"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdfium2-freetype.txt",
+    "bytes": 6742,
+    "sha256": "4a9a548027a2c1d37788519dea833294c9c81f1ebc280e817f41f50d0c642d78"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdfium2-icu.txt",
+    "bytes": 27718,
+    "sha256": "e55522d81edc687a341a4411e0776e54ca654e90147f354a90458aaced4116af"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdfium2-lcms.txt",
+    "bytes": 1353,
+    "sha256": "7312b68c5b25e9bf2b828706fb4e29588f22705112f411fd42e1f7d84c3d139a"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdfium2-libjpeg_turbo.ijg",
+    "bytes": 12799,
+    "sha256": "75815e3bf6484201a3c3d17a1bbf10f2e8e3237f84df10a2357ea896db2a81d6"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdfium2-libjpeg_turbo.md",
+    "bytes": 5620,
+    "sha256": "96f5b328adbb78eeaaec6980d73fd558cb1e4d62560ed615646bc3cf5e532430"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdfium2-libopenjpeg.txt",
+    "bytes": 1794,
+    "sha256": "c5ab0890a737c2dfa7ba675036554f6d17741d98629b0c2a145354d00617e6b2"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdfium2-libpng.txt",
+    "bytes": 5345,
+    "sha256": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdfium2-llvm-libc.txt",
+    "bytes": 15140,
+    "sha256": "ebcd9bbf783a73d05c53ba4d586b8d5813dcdf3bbec50265860ccc885e606f47"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdfium2-pdfium-binaries.txt",
+    "bytes": 1177,
+    "sha256": "ba26c1263131696b86c10496b5066b918a20b7161822a80c274d0080105f6c93"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdfium2-pdfium.txt",
+    "bytes": 12818,
+    "sha256": "961eacd9633fff6d051db7208b755e9210e30efac7adec3e6a6d52798f0ccf0e"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdfium2-simdutf.txt",
+    "bytes": 1059,
+    "sha256": "fc8dbc04e03ad4efc08a647ffe7f995b811a95bc04c0e85a56d5277c6593fa5f"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pypdfium2-zlib.txt",
+    "bytes": 1332,
+    "sha256": "33fd641c9f3b0e0be64bc78fea9e94807674cdd70c48477599226cb8956565fe"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/pywin32-ctypes-LICENSE.txt",
+    "bytes": 1616,
+    "sha256": "cc03ae891a362c85d508a4e47af954314a2e4ccbd445140cb8dca7e2baee19f7"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/setuptools-LICENSE",
+    "bytes": 1076,
+    "sha256": "5a57cb4db85e2a2dd88c290628908add57e3451449e0a9a71fdfb38776fd759d"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/setuptools-LICENSE.APACHE",
+    "bytes": 10174,
+    "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/setuptools-LICENSE.BSD",
+    "bytes": 1344,
+    "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5"
+  },
+  {
+    "path": "server/tools/labels/carton-licenses/setuptools-LICENSE.txt",
+    "bytes": 1107,
+    "sha256": "30c23618679108f3e8ea1d2a658c7ca417bdfc891c98ef1a89fa4ff0c9828654"
+  },
+  {
+    "path": "tests/Repricing.Tests/ApiTests.cs",
+    "bytes": 29152,
+    "sha256": "2244c96dae5b3f79d2948ae1fe35d257c2ecac5c65acb2f176ea59757f865d5d"
+  },
+  {
+    "path": "tests/Repricing.Tests/AutomaticCampaignTests.cs",
+    "bytes": 6714,
+    "sha256": "b3d789ae4fb19a07575cd6a93c64aed982f2c8f6a2db644a3b7288c2daa30879"
+  },
+  {
+    "path": "tests/Repricing.Tests/BasePriceTests.cs",
+    "bytes": 13888,
+    "sha256": "97fa2f21c34556f21392b0af3d29b1bb4f095f7f26ed4422d0e32335b87576ec"
+  },
+  {
+    "path": "tests/Repricing.Tests/CampaignTransitionTests.cs",
+    "bytes": 5729,
+    "sha256": "62f9bf8ef688fed23bf187e1a3ba00a9f96f088746d0c3517af23310124eba83"
+  },
+  {
+    "path": "tests/Repricing.Tests/CdpPerformanceTests.cs",
+    "bytes": 24090,
+    "sha256": "64cfbe939e84d225d45e560b1e45b8917ad9ec6b40d098aaeec45f1b81c732c9"
+  },
+  {
+    "path": "tests/Repricing.Tests/CdpSessionTests.cs",
+    "bytes": 10412,
+    "sha256": "9fdafe3522a1fb09c484de1c2340cee6c847a0fb11ad0c08ac3b0e418d304bbd"
+  },
+  {
+    "path": "tests/Repricing.Tests/DashboardCookieTests.cs",
+    "bytes": 1293,
+    "sha256": "a4b63fc83e03ea6ef59f0c4ff18b57549c8129200ab020abb71a9e805146990c"
+  },
+  {
+    "path": "tests/Repricing.Tests/DashboardGoalsTests.cs",
+    "bytes": 3433,
+    "sha256": "995a576853f2b66da5020723937116d632cd374ed03bd7b236c21a34cb823a3b"
+  },
+  {
+    "path": "tests/Repricing.Tests/DashboardProductNamesTests.cs",
+    "bytes": 544,
+    "sha256": "114e8f1655ad4b3537351ed21aeca858c9dc080c9eea380df1891118c0da36f7"
+  },
+  {
+    "path": "tests/Repricing.Tests/DashboardRepricingTests.cs",
+    "bytes": 801,
+    "sha256": "a7070d5c490e12215fe7da868e4498f33ca89be3787d9c00c3e72c23ba4bd59c"
+  },
+  {
+    "path": "tests/Repricing.Tests/DashboardStrategyTests.cs",
+    "bytes": 772,
+    "sha256": "3756efbcba700687954b5ba78f85e88d9102b6c0c18f0eca7dfa88fea6391808"
+  },
+  {
+    "path": "tests/Repricing.Tests/DashboardTests.cs",
+    "bytes": 22766,
+    "sha256": "5eed46e43ad145d3d39fe717584624ffa8bc414742c9ad0e7fb2c2894f9e9e22"
+  },
+  {
+    "path": "tests/Repricing.Tests/DashboardTrendTests.cs",
+    "bytes": 1525,
+    "sha256": "8a4ef432cf253a11b7fac37fd571beba5034d67e9d8ad12f274f2566c9154410"
+  },
+  {
+    "path": "tests/Repricing.Tests/DiscountBaseTests.cs",
+    "bytes": 8191,
+    "sha256": "9f37cf1aeda4790039b9b5761e0a4820926a652d15a31527bc4b30944f7f8b53"
+  },
+  {
+    "path": "tests/Repricing.Tests/EnrolledCampaignTests.cs",
+    "bytes": 7434,
+    "sha256": "c4630c992c6ee6aa800af9186ebde2910c4a429f06d6cd5d87303687b1fb8e55"
+  },
+  {
+    "path": "tests/Repricing.Tests/ExchangeRateTests.cs",
+    "bytes": 5160,
+    "sha256": "92fa7c3140e659a18289420ee0fb37d47e8fc7ad524bf0e868babf3de50e1713"
+  },
+  {
+    "path": "tests/Repricing.Tests/ExecutionTimingTests.cs",
+    "bytes": 1434,
+    "sha256": "790bba80208ddf9993d3a7212d16643236f9b28bbc13be7c3d9810a35f9ae1fa"
+  },
+  {
+    "path": "tests/Repricing.Tests/IdentityReadinessTests.cs",
+    "bytes": 1202,
+    "sha256": "f41386fdf31a3d2cd64d29f7e467af412a3080cb777a6c516a4685d5992cf6de"
+  },
+  {
+    "path": "tests/Repricing.Tests/ImportTests.cs",
+    "bytes": 4471,
+    "sha256": "550a4dab589fbbb678329553a5790c600002e31c44873c59f13ab28490431d1a"
+  },
+  {
+    "path": "tests/Repricing.Tests/IncomePriorityTests.cs",
+    "bytes": 11924,
+    "sha256": "bd323c9bab1c07bca3580374ed7afe02e7918b5e8baeeee57b93407b249cfea4"
+  },
+  {
+    "path": "tests/Repricing.Tests/IncreaseTests.cs",
+    "bytes": 8953,
+    "sha256": "57c26edb2a4b7e3aff55b95421372b41121ae65f1bb4f9fdbe05bf1e017f1cd4"
+  },
+  {
+    "path": "tests/Repricing.Tests/JobTests.cs",
+    "bytes": 3907,
+    "sha256": "bb3f53261d92f9f31d8b763df8b28997e00632de044c7ba0178c32797d167e0d"
+  },
+  {
+    "path": "tests/Repricing.Tests/LabelTests.cs",
+    "bytes": 7603,
+    "sha256": "0f6846c6ca1d76945461bf7f0666b699ba0ed52e0c15f3ac8087e57fda5a11e6"
+  },
+  {
+    "path": "tests/Repricing.Tests/LocalInstanceUpgradeTests.cs",
+    "bytes": 2949,
+    "sha256": "712d9f53785348ddc791585e59e4980743b093bd7d9bea39d7337080818c6e31"
+  },
+  {
+    "path": "tests/Repricing.Tests/MeilTemplateTests.cs",
+    "bytes": 4711,
+    "sha256": "571b9fa234e6022830d092ac0e5dc37090671a379db6cd49df01ec83c01dfec3"
+  },
+  {
+    "path": "tests/Repricing.Tests/MoveConcurrencyTests.cs",
+    "bytes": 1111,
+    "sha256": "1546815c108fe23dbe7dab81c6f2cdf8e2e9bbb01a6752efc519c775ef7e17c4"
+  },
+  {
+    "path": "tests/Repricing.Tests/MoveDiscountEngineTests.cs",
+    "bytes": 8517,
+    "sha256": "4e14392494141b9857de67dd9cd41459eb998e28057414d088db51003649a09d"
+  },
+  {
+    "path": "tests/Repricing.Tests/MoveDiscountTests.cs",
+    "bytes": 1284,
+    "sha256": "98fe57daf5090d115db24fa748850ef8ffdc99b05b2af6f623e77a242c5134fe"
+  },
+  {
+    "path": "tests/Repricing.Tests/MoveEngineTests.cs",
+    "bytes": 12858,
+    "sha256": "614284d38b3de74196c77d90fa9f6c05b78a7494f355413ecd5a46ca314b5692"
+  },
+  {
+    "path": "tests/Repricing.Tests/MoveImageRepairTests.cs",
+    "bytes": 7792,
+    "sha256": "4255564165828e9dc3ce420d4ead2d668fd384d4b872fd86b884b7ddb4ed0918"
+  },
+  {
+    "path": "tests/Repricing.Tests/MoveQueueTests.cs",
+    "bytes": 9798,
+    "sha256": "8dca0cfdd8fa534e7f30dd061fcaccb43dc7ae06a253ec07491f61d96c86c38e"
+  },
+  {
+    "path": "tests/Repricing.Tests/NetworkRetryTests.cs",
+    "bytes": 9599,
+    "sha256": "9e82fb9451300d9ec12b0c6b4d99af1f87ecf09c8b23c100744984f7dadb72a1"
+  },
+  {
+    "path": "tests/Repricing.Tests/OrderComparisonTests.cs",
+    "bytes": 2817,
+    "sha256": "e32356102d4c0be2ed6cd5d08ba079bdb9847a2432886d76278c0339fff2ba83"
+  },
+  {
+    "path": "tests/Repricing.Tests/PriceCutTests.cs",
+    "bytes": 21238,
+    "sha256": "309b6cc8f2b08056726f495eedca11e6284e5ed92c4c45eba4676ddd4673e982"
+  },
+  {
+    "path": "tests/Repricing.Tests/PriceReadbackTests.cs",
+    "bytes": 5045,
+    "sha256": "b17ec901a983928b1a61107c2cc8e9c84cdf7a937591a43d667fb240a5c34eb3"
+  },
+  {
+    "path": "tests/Repricing.Tests/ReadOnlyTests.cs",
+    "bytes": 2796,
+    "sha256": "384329332c8df43ebed7c5e6b69302f14e784047a268ae1e35c4de4fc4f26581"
+  },
+  {
+    "path": "tests/Repricing.Tests/RemainingReviewTests.cs",
+    "bytes": 4277,
+    "sha256": "55a6f7479f430bd66b1d7104b486abe3b68f12c07c48a9aeb88ef886eae6f90d"
+  },
+  {
+    "path": "tests/Repricing.Tests/Repricing.Tests.csproj",
+    "bytes": 640,
+    "sha256": "d28a2ac951d8289ff6a7867502b039a866b2d040e45f4e74cb83c69c52269395"
+  },
+  {
+    "path": "tests/Repricing.Tests/RetryRoundTests.cs",
+    "bytes": 16400,
+    "sha256": "7839cad4d656500b93f518a92c71b5e98857e42aa31ad0c24ea1cd1641d20e5f"
+  },
+  {
+    "path": "tests/Repricing.Tests/ScheduledCampaignTargetsTests.cs",
+    "bytes": 15043,
+    "sha256": "824dd9417748c85f9e10d0a68fae723e3d190c8ef6741a395ab52c212d1d55de"
+  },
+  {
+    "path": "tests/Repricing.Tests/ScheduledOrdinaryTransitionTests.cs",
+    "bytes": 4373,
+    "sha256": "b19b59512b8214b87fb6ba4d048fe877c62518cb8102b2abcd3cbf01f53963d4"
+  },
+  {
+    "path": "tests/Repricing.Tests/ScheduledSuccessorTests.cs",
+    "bytes": 3271,
+    "sha256": "13435da82596486fdc3454fad8c8f4630c5b973b300362e0274f0bee388cf12e"
+  },
+  {
+    "path": "tests/Repricing.Tests/StorageTests.cs",
+    "bytes": 11712,
+    "sha256": "b040125677fe1a06680718339eb0fc1f037b94a9f07e7080188ea7b0cd5b370f"
+  },
+  {
+    "path": "tests/Repricing.Tests/UpSellerMoveTests.cs",
+    "bytes": 4172,
+    "sha256": "3f2e123975e5672c94954ad7dc372ea2d281bfdaf8663dea57f0bf30d162d2d9"
+  },
+  {
+    "path": "tests/Repricing.Tests/VerificationTests.cs",
+    "bytes": 6345,
+    "sha256": "531a1b0de4f28dc9dc64a4aaa9d71d7a323f02c36c7ea063dc6c963ff20c514f"
+  },
+  {
+    "path": "tests/Repricing.Tests/VideoTests.cs",
+    "bytes": 7035,
+    "sha256": "acc6d414b4751427c7a68ba7eb7387011957717596f2a68ee14143c436e6797d"
+  },
+  {
+    "path": "tests/Repricing.Tests/WeekendTests.cs",
+    "bytes": 19677,
+    "sha256": "f745e3dc998acbbfcf4aa97b45f9f3e2a7353a8c650e92556b6df2419f43b68a"
+  },
+  {
+    "path": "tests/Repricing.Tests/ZiniaoPortDiscoveryTests.cs",
+    "bytes": 870,
+    "sha256": "fcf5da124482e769f6c536270a2012a3d929606c57a394677180b51ed73795a9"
+  },
+  {
+    "path": "tests/Repricing.Tests/ZiniaoReadTests.cs",
+    "bytes": 4818,
+    "sha256": "17c8f10a20e83ef2afa73c62863120839ceb0633b0c5769e94ffe649ccd5ed80"
+  },
+  {
+    "path": "tests/browser/activity-status-fixture.cjs",
+    "bytes": 2129,
+    "sha256": "c701e7d58c27985cffe8e35cae9559016111baaae4b91b8060b55474dbe049cd"
+  },
+  {
+    "path": "tests/browser/base-price-fixture.cjs",
+    "bytes": 19042,
+    "sha256": "3b50c4028f37f28e03ec10ce2352c3051eb82053e5376c34124a4636f479703c"
+  },
+  {
+    "path": "tests/browser/cancel-settled-fixture.cjs",
+    "bytes": 1233,
+    "sha256": "43be8828d2ff2533508d90bd1dec94a69a24e76fa3649cb9d783ffe4477bf58f"
+  },
+  {
+    "path": "tests/browser/dashboard-workbench.cjs",
+    "bytes": 19065,
+    "sha256": "2eb0a4e5ec8488967c967bd297663afc62da96e443081b400f2e425c6f5c817f"
+  },
+  {
+    "path": "tests/browser/group-readiness-fixture.cjs",
+    "bytes": 2004,
+    "sha256": "ab558fbbd419f999c242d4c37a9ecea9d9fd5de25b495bea6b68795f284dadd0"
+  },
+  {
+    "path": "tests/browser/group-summary-fixture.cjs",
+    "bytes": 3456,
+    "sha256": "f2103cda6a934dc5d87b6167bdd8bf617fb65df8a6e87751131cd2590a8e5a58"
+  },
+  {
+    "path": "tests/browser/identity-fixture.cjs",
+    "bytes": 3422,
+    "sha256": "87c760d404ae2e0524523ce6ea8b9d75c7d27aee37127515858d777c153d7cbf"
+  },
+  {
+    "path": "tests/browser/income-actual-fixture.cjs",
+    "bytes": 7332,
+    "sha256": "18dbe90c7208c7f079ededc03f50b32e4541e2156b5b5bd68c5a7bbb81d3b83c"
+  },
+  {
+    "path": "tests/browser/income-priority-fixture.cjs",
+    "bytes": 6462,
+    "sha256": "42f213074bc95b09e1802eacf6c9a2c8247d90b28b6e994922d5b53529b054e4"
+  },
+  {
+    "path": "tests/browser/increase-fixture.cjs",
+    "bytes": 10338,
+    "sha256": "3ed98c1b09fb15daf02e30d0387310af6b5fa33373aed5e3098e551dff167f37"
+  },
+  {
+    "path": "tests/browser/labels-workbench.cjs",
+    "bytes": 7295,
+    "sha256": "c78a5b5cce08734399269306cdd3fc7ca9ab671625df819400e5b48f3ab4f94f"
+  },
+  {
+    "path": "tests/browser/late-handler-fixture.cjs",
+    "bytes": 2217,
+    "sha256": "58c19b8cc89c1fef1aa269fd2e9f1322c9f7a2b31759a9db8819061ddc8b8682"
+  },
+  {
+    "path": "tests/browser/legacy-identity-fixture.cjs",
+    "bytes": 2923,
+    "sha256": "4a847b71c048ef894aa874c9e224358b7a6e9d9e6bdb1a696d73de541d20865a"
+  },
+  {
+    "path": "tests/browser/merged-price-fixture.cjs",
+    "bytes": 4804,
+    "sha256": "8a5b6b3ebd0652b8427022ed3cd7f5e3df9053431b6b414b6215fa607cdfcf16"
+  },
+  {
+    "path": "tests/browser/mixed-workbench.cjs",
+    "bytes": 6441,
+    "sha256": "9015f95adce3bf352735a6bd7053aaf5a35e14b6e0676b9b5917787aaa4f97c5"
+  },
+  {
+    "path": "tests/browser/price-cut-fixture.cjs",
+    "bytes": 18349,
+    "sha256": "751fe2296f3f09019d80a96fb9dd35b933b71be0afdbd5672f45d114e137920d"
+  },
+  {
+    "path": "tests/browser/promotion-name-fixture.cjs",
+    "bytes": 2457,
+    "sha256": "cbc1ddd10da8c1df005e821e69cfe997550418aca3d98aed05d61e7bf7dd17e2"
+  },
+  {
+    "path": "tests/browser/seller-discount-fixture.cjs",
+    "bytes": 4166,
+    "sha256": "3c84ef3b95c566f4fd6f916ce39fcb20515d55be0b0c9812bb53d2e97b30b787"
+  },
+  {
+    "path": "tests/browser/skins-workbench.cjs",
+    "bytes": 5989,
+    "sha256": "43420308e5fa8fbce1589fbc9d6a90e1721d2024b3ff9c354ee05ffcdfa7801c"
+  },
+  {
+    "path": "tests/browser/upseller-move-workbench.cjs",
+    "bytes": 15919,
+    "sha256": "6767345ddb72db510a40d18b629d7a4007dd53e6d26119dcbe22063c9d187738"
+  },
+  {
+    "path": "tests/browser/verification-prompt-smoke.ps1",
+    "bytes": 1651,
+    "sha256": "fcc8437e3730dd309166d5c845fbd35c36cc12b0444b4906387e4b1247743c39"
+  },
+  {
+    "path": "tests/browser/verification-workbench.cjs",
+    "bytes": 4751,
+    "sha256": "bb10cd7475e12f392d4aa33f850630d6ba66f91a79e67026bd7e9244f5cdcaa1"
+  },
+  {
+    "path": "tests/browser/video-workbench.cjs",
+    "bytes": 4202,
+    "sha256": "311e01127647171f6111e0ebfbc002ac5049dc5767f7541a8d5565bbb8c69d46"
+  },
+  {
+    "path": "tests/browser/weekend-workbench.cjs",
+    "bytes": 14239,
+    "sha256": "deeebb2444797679e541bac2cfd5bcf23de3762e024050f4d9b3f55609189c58"
+  },
+  {
+    "path": "tests/fixtures/activity-names.json",
+    "bytes": 919,
+    "sha256": "638b22f216d45eae3cf0bdf354a0f54dbdd815e7ff9affc3db6f2aab777ef721"
+  },
+  {
+    "path": "tests/fixtures/test_carton.py",
+    "bytes": 900,
+    "sha256": "3cfa9ee31606dfdd597ec4ce12b2a1ae1248fd9205cda021eac3ae63054abf1f"
+  },
+  {
+    "path": "tests/regression-manifest.json",
+    "bytes": 4323,
+    "sha256": "18691855428da711f15aee3a5a6dc26455c69db36feaa11853c162daa59e4810"
+  },
+  {
+    "path": "tests/test_dashboard_package.py",
+    "bytes": 4892,
+    "sha256": "1dab06bce53a19142f09d559e9588532a3d04bef4d30ea6e22be3af832002a7d"
+  },
+  {
+    "path": "tools/carton/build.ps1",
+    "bytes": 1132,
+    "sha256": "fdceba2eb1704a1f215dacb9f49c430c6d1215a9bc9e028ac2b9769828d1a40f"
+  },
+  {
+    "path": "tools/carton/carton_crop.py",
+    "bytes": 3020,
+    "sha256": "da73789b73d4ab562021c770164df1e40ece9aff4e9c32d962f9cdf7d745c332"
+  },
+  {
+    "path": "tools/carton/requirements-build.txt",
+    "bytes": 311,
+    "sha256": "7073e16635ad0dfd6cce4fa50ff8684cb94fc3769e8313fce24b9ad8d4a9122e"
+  },
+  {
+    "path": "web/index.html",
+    "bytes": 389,
+    "sha256": "bd9d3bf3a760ce8f472142eb23ccb33b0c392f204e6d15d797216297ec964a44"
+  },
+  {
+    "path": "web/package-lock.json",
+    "bytes": 79640,
+    "sha256": "0029a13b2818cb593db398d4d08a7109a36dd9bf0922ace21d95c235e432fca5"
+  },
+  {
+    "path": "web/package.json",
+    "bytes": 588,
+    "sha256": "f9ad4bea40b577df852715c2b49bba798e4fefb8aaa9f9a6ef410b0b77d219d0"
+  },
+  {
+    "path": "web/public/favicon.svg",
+    "bytes": 7355,
+    "sha256": "e69eb891ec886d5339e9f849de296ee7bb04add1f79274c7a1a9feff2b1236f5"
+  },
+  {
+    "path": "web/src/App.tsx",
+    "bytes": 5557,
+    "sha256": "a6ff7a6a858529dfd4b6d3e0103d31e963f3c2edca8b8973120c5025b65e8d7e"
+  },
+  {
+    "path": "web/src/api/client.ts",
+    "bytes": 2887,
+    "sha256": "a95bc961c24c7cddd957ff167e6e97519ad4e22b31785ef19a49130cbdbd804d"
+  },
+  {
+    "path": "web/src/api/dashboard.ts",
+    "bytes": 2638,
+    "sha256": "9733936e770a4c9d4c7de18656da6b77bf6e9d38dc3b189abee022476f5711b3"
+  },
+  {
+    "path": "web/src/api/dashboardSnapshot.ts",
+    "bytes": 2252,
+    "sha256": "5a1b5315fdaa0bd17906d23ea86daba42d019d904210fee9a7ec1593cdd37fd3"
+  },
+  {
+    "path": "web/src/api/types.ts",
+    "bytes": 3602,
+    "sha256": "9d0f52f0e1ad1fcd07dfcb0a43a0a01d306750c811b5a1f6becb2fb5aa835dd3"
+  },
+  {
+    "path": "web/src/components/AnimatedNumber.tsx",
+    "bytes": 1011,
+    "sha256": "d58a6d9dcde370d0a1eebc8eeaa864e2262847c7832e1ad8b7422efb7dee4b25"
+  },
+  {
+    "path": "web/src/components/AppShell.tsx",
+    "bytes": 4423,
+    "sha256": "138275418f48bd91fe31e58e4e0c70719c1f540acbb5edc6ca5ee6cf89339f11"
+  },
+  {
+    "path": "web/src/components/ColumnMapper.tsx",
+    "bytes": 1395,
+    "sha256": "a5e95881acccf6c37b37706831d3edaa306e8b71d8eb834f4e821733dcef5c5b"
+  },
+  {
+    "path": "web/src/components/DashboardAnalysis.tsx",
+    "bytes": 15530,
+    "sha256": "159c55678cce37b356887350151af94ca124e0c3f3e77786f59b2cd36418a699"
+  },
+  {
+    "path": "web/src/components/DashboardCharts.tsx",
+    "bytes": 7252,
+    "sha256": "80042c04626149ebf3d4e758cdfd657df0576e5ecd0dd6dad6f66a391622274e"
+  },
+  {
+    "path": "web/src/components/DashboardContribution.tsx",
+    "bytes": 11436,
+    "sha256": "977e4a89bbce45cf21e10b1ce735a97d45342790fc437e4e3bdc96e1579ab77c"
+  },
+  {
+    "path": "web/src/components/DashboardCurrency.ts",
+    "bytes": 604,
+    "sha256": "bdcd358c85c707143b7c265b35c82953026ef2981412dd29a185d22c65c3e1da"
+  },
+  {
+    "path": "web/src/components/DashboardGoals.tsx",
+    "bytes": 3521,
+    "sha256": "da22508abfbd97ef23b355320f8d2808cb0d1fe60809633abfdb37a5ba7df4c8"
+  },
+  {
+    "path": "web/src/components/DashboardRanking.tsx",
+    "bytes": 8505,
+    "sha256": "cfcaba64a2ceeecc0399352e4a45aa41c03ee69b35242ecd39aba3380103fa37"
+  },
+  {
+    "path": "web/src/components/DashboardSkuChanges.tsx",
+    "bytes": 14695,
+    "sha256": "1711366e10436d81c25a43cb6cd0875c323004738a8c2c8ea4ede7afc3d5947d"
+  },
+  {
+    "path": "web/src/components/DashboardSource.tsx",
+    "bytes": 3975,
+    "sha256": "80001a06db7381672695ab21fb0b0ff41c8b256ab29928a0a7b8bf3b1e7c142a"
+  },
+  {
+    "path": "web/src/components/ExchangeRate.tsx",
+    "bytes": 2181,
+    "sha256": "0426a51bd366e88de64f6bd9cebe0ea37f30f6ef8cd806cd53a90e1860a6fc3e"
+  },
+  {
+    "path": "web/src/components/JobProgress.tsx",
+    "bytes": 5567,
+    "sha256": "3bf778305596a6b4b9c08312efecf0ac6f37f22852c1d2cf40ac77225cf127d7"
+  },
+  {
+    "path": "web/src/components/MercadoLogo.tsx",
+    "bytes": 7570,
+    "sha256": "1dfe427c6f15bc308b6e35c3e317751eda450b63d87af7c53b17dc5471fd5c37"
+  },
+  {
+    "path": "web/src/components/MoveHistory.tsx",
+    "bytes": 3163,
+    "sha256": "e7e0bb355663d455305d52c245dd828afd97ef64a0469d0bef594133624a495e"
+  },
+  {
+    "path": "web/src/components/RowTable.tsx",
+    "bytes": 9568,
+    "sha256": "29e9381190070741a8eae8e4615968a6faef516213755e932052347295e6d92e"
+  },
+  {
+    "path": "web/src/components/SkinPanel.tsx",
+    "bytes": 6641,
+    "sha256": "d7f3be12d9ec5f22802859e9cda0adea2ee22389577df0224b21c3d041c8cca1"
+  },
+  {
+    "path": "web/src/components/SubsidyHistory.tsx",
+    "bytes": 4417,
+    "sha256": "6afb8eaa65cae44d65955b8406bda5f760864ea829cd8bbad951a7f555fc0ef3"
+  },
+  {
+    "path": "web/src/components/UploadPanel.tsx",
+    "bytes": 2153,
+    "sha256": "a10c5094c9d330f173fbb038156bc427ea87e0a64cc118cd48593247781dbc5e"
+  },
+  {
+    "path": "web/src/components/WorkbenchMark.tsx",
+    "bytes": 831,
+    "sha256": "3cd770435eaea708d43c048f8b42cccde1ab6ca5fd34e2f983021d344ed331e3"
+  },
+  {
+    "path": "web/src/components/app-navigation.css",
+    "bytes": 560,
+    "sha256": "6aac54e05878dac8477b8ba09b677f256c80c7abd5412f424988b73147df07dd"
+  },
+  {
+    "path": "web/src/components/executionBindings.test.ts",
+    "bytes": 1958,
+    "sha256": "5a20e8066a0b1ec7a8e02331e13c24940a91f6b0ca12b9b34060660beb01dc13"
+  },
+  {
+    "path": "web/src/components/executionBindings.ts",
+    "bytes": 2145,
+    "sha256": "395fab813930291ed3294a225d4ec5f00669628c1a3d28d96f8ef7db703be2b8"
+  },
+  {
+    "path": "web/src/dashboard-contribution.css",
+    "bytes": 6077,
+    "sha256": "b7041b528c84d558c2e977788b3443904120d9f6434464a008085a67e7df0ec1"
+  },
+  {
+    "path": "web/src/dashboard-margin.css",
+    "bytes": 5179,
+    "sha256": "cfba3e0b987fcd8e4c62bdd43fedaa8904ea8c82d5dda5f97fc4baf6a37938ef"
+  },
+  {
+    "path": "web/src/dashboard-motion.css",
+    "bytes": 4203,
+    "sha256": "a4e069d93bd75f81dacdd27b6518b651bed8d41fef1032dae1984021ac1c051f"
+  },
+  {
+    "path": "web/src/dashboard-ranking.css",
+    "bytes": 5919,
+    "sha256": "ba6ac91ff86f241c551457ddd4fd129218f4bf92f325b9c4e2e25bf4986abb3c"
+  },
+  {
+    "path": "web/src/dashboard.css",
+    "bytes": 35580,
+    "sha256": "b6038a3aa2d515b29d5aa3235632b82c10440c0adddbfa3f5dbdf53f17d0d7b5"
+  },
+  {
+    "path": "web/src/dashboard.test.ts",
+    "bytes": 543,
+    "sha256": "6a13a7ee43d83c2c0d35deab218e03e8959ae2b46dc5ce95971e309e09b73976"
+  },
+  {
+    "path": "web/src/main.tsx",
+    "bytes": 294,
+    "sha256": "5df9f14cf38d905dd157e9d8d2824c53b5798528a5b4100a7d332c35908c1392"
+  },
+  {
+    "path": "web/src/move.css",
+    "bytes": 12659,
+    "sha256": "33f176cff4e33c2b26ef643e970170837ed7c23ebdd4c28ff55583e82216a4f4"
+  },
+  {
+    "path": "web/src/move.test.ts",
+    "bytes": 2228,
+    "sha256": "0d6d63d77ec475e10c038b91a227611cd846c5efe7efbdd9a3a15baa79cbb861"
+  },
+  {
+    "path": "web/src/move.ts",
+    "bytes": 2410,
+    "sha256": "25e3cef95a4bb0b8d1e8e4e88f83e91ca3f2f38fff64939bfad73b75215bbbf4"
+  },
+  {
+    "path": "web/src/moveDiscount.test.ts",
+    "bytes": 1218,
+    "sha256": "512fce58a29a6eefcfd1ecce232bacf1bea1b4801fcdcb74d513ab181258c984"
+  },
+  {
+    "path": "web/src/moveDiscount.ts",
+    "bytes": 1448,
+    "sha256": "aef0633d76591680fc1d59358b2d29b7da3ff20b72055b6617fd2480a6d4d516"
+  },
+  {
+    "path": "web/src/moveImage.ts",
+    "bytes": 1547,
+    "sha256": "56de72ea62cab8caa63f8e656d6704e39b90889b88dc4ce3e9a0344fbcd0e421"
+  },
+  {
+    "path": "web/src/moveQueue.ts",
+    "bytes": 908,
+    "sha256": "c44ba17642205398361eee65687a5c6c4f88ac89ac1d5c72df46dcc9dea7dd5b"
+  },
+  {
+    "path": "web/src/pages/Dashboard.tsx",
+    "bytes": 14058,
+    "sha256": "9c4f9f19bc20b5189ca23f83bb776a80dd69a0b7ccab470538be62e07c7271e1"
+  },
+  {
+    "path": "web/src/pages/History.tsx",
+    "bytes": 3395,
+    "sha256": "039d05ef7d029ab8a2084504e9e3356092573859a3c67c427295aa8921f9ca46"
+  },
+  {
+    "path": "web/src/pages/Labels.tsx",
+    "bytes": 10630,
+    "sha256": "950b117e689fa29165ccc247a7a5964eb28a2dbed347914c9e7088de2addcd98"
+  },
+  {
+    "path": "web/src/pages/Settings.tsx",
+    "bytes": 3412,
+    "sha256": "1794bd574f775ab4c79a61b0c17dc739ab2780e231b39d70a26b413852a0d54a"
+  },
+  {
+    "path": "web/src/pages/Subsidies.tsx",
+    "bytes": 6072,
+    "sha256": "a97afe1d8c3d9b6fae3b66e542ee40ed4e81699b0d31aa4ddf302a71e34edd35"
+  },
+  {
+    "path": "web/src/pages/UpSellerMove.tsx",
+    "bytes": 28195,
+    "sha256": "7c97dec3af07c39bbf57ce283693044816d006f3148b9520a56e97b237a3de57"
+  },
+  {
+    "path": "web/src/pages/VideoUpload.tsx",
+    "bytes": 6202,
+    "sha256": "326687f0df475455d24e96c0dff40db00f9adc30f6da62e012935411c109dee8"
+  },
+  {
+    "path": "web/src/pages/Workbench.tsx",
+    "bytes": 18620,
+    "sha256": "d61ed8d48412758b0a0b3bc7a21673f16076376d8d05a870af7680c8751cc24d"
+  },
+  {
+    "path": "web/src/skins.css",
+    "bytes": 6726,
+    "sha256": "88ea1e98812e3f825890dc86ced932025649858a402642f9723f04e355329f9c"
+  },
+  {
+    "path": "web/src/sku-anomaly.css",
+    "bytes": 8736,
+    "sha256": "7c839040aeca6c89c91e97ac083b3748154fd8a302328da02a9ed2b500d9357c"
+  },
+  {
+    "path": "web/src/styles.css",
+    "bytes": 30269,
+    "sha256": "970120e15cdf6ae5ef9325534ccf3ee4fcb60bf1b092a0073ac870ae89fa4b94"
+  },
+  {
+    "path": "web/src/theme.test.ts",
+    "bytes": 3533,
+    "sha256": "0e272bcfc329b1253c52459020f1dfdc9688bc2667b63feb65bdc546fb2df132"
+  },
+  {
+    "path": "web/src/theme.ts",
+    "bytes": 6300,
+    "sha256": "fc8948bb496b9801df8f69e50f939bdbbeef0a18fd5ab166cf20448939e7fb6b"
+  },
+  {
+    "path": "web/src/validation.test.ts",
+    "bytes": 985,
+    "sha256": "26a943754908590d1ada81144b8172786351689152c18a06c3e1b6dae88a239c"
+  },
+  {
+    "path": "web/src/validation.ts",
+    "bytes": 565,
+    "sha256": "a147eb4407a53e550ac5283dd93c9a0332b3196b8b459693aae296c7c5996ee9"
+  },
+  {
+    "path": "web/src/video.css",
+    "bytes": 2746,
+    "sha256": "2851b93ee50c717f5415e752028bee65faf04f839c8fafbde74f257534473ec7"
+  },
+  {
+    "path": "web/src/workbench-ui.css",
+    "bytes": 11331,
+    "sha256": "bcd5bfd6893e139f286e5b1fc19f2a5ceda1e711377c5e7c5caa22b736656669"
+  },
+  {
+    "path": "web/tsconfig.json",
+    "bytes": 315,
+    "sha256": "0389e7d14ddc952282372bdd88cde6a298a69ddaacfc62cffe1bd5346d9aee28"
+  },
+  {
+    "path": "web/vite.config.ts",
+    "bytes": 569,
+    "sha256": "2177103fa910350e80b892132504527e6ce3e292af05bb362fb0432ba6195701"
+  },
+  {
+    "path": "启动调价程序.cmd",
+    "bytes": 113,
+    "sha256": "7ce800f1ffb5c18f56424df6c74f5a8d285775ed7bf282c8e028aca785e4c30f"
+  }
+]
