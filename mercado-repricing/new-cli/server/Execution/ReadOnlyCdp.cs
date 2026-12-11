@@ -157,6 +157,14 @@ public sealed class ReadOnlyCdp: IAsyncDisposable
                     }
                     if(groupCount>0&&value.GetProperty("expandedGroups").GetInt32()<groupCount)
                     {
+                        if(this.page.bridge!=null&&subsidyPage==null&&parentLookup==null&&Environment.TickCount64-lastExpand>=10000&&
+                            value.TryGetProperty("singleGroupId",out var groupId)&&groupId.GetString() is {Length:>0} parentId)
+                        {
+                            var siblings=await ReadAsync(input,caller,resolveIdentity:false,expandMorePromotions:expandMorePromotions,parentLookup:parentId);
+                            var exact=siblings.Where(p=>p.Sku==input.Sku&&(input.ItemId==null||p.ItemId==input.ItemId.TrimStart('#').Replace("MLB","",StringComparison.OrdinalIgnoreCase))).ToArray();
+                            if(exact.Length>0)return exact;
+                            throw new AppException("父分组已打开，但未找到精确匹配的子商品。",409);
+                        }
                         if(Environment.TickCount64-lastExpand<(this.page.bridge!=null?45000:ExecutionTiming.GroupExpansionWait.TotalMilliseconds))
                         {
                             if(fullSubsidyScan||this.page.bridge!=null){await Evaluate(ExpandScript,ct);}
@@ -665,7 +673,7 @@ public sealed class ReadOnlyCdp: IAsyncDisposable
       const groups=[...document.querySelectorAll('.sc-list-row-group')].filter(g=>g.querySelector('.sc-list-row-group__aside:not(.sc-list-row-group__aside--no-chevron)'));
       const completeGroup=g=>{const children=[...g.querySelectorAll('.sc-list-family-row .sc-list-row')];return children.length>0&&children.every(r=>text(r.querySelector('.sc-list-description__id'))&&text(r.querySelector('.sc-list-description__price-text'))&&r.querySelector('button[data-testid^="cdp--promotion-box-button--"]'));};
       return {url:location.href,pageError:rows.length===0&&/Hubo un error accediendo a esta p[aá]gina|Erro ao acessar esta p[aá]gina|访问此页面时出错/i.test(text(document.body)),ready:document.readyState!=='loading'&&total!==null&&(rows.length>0||total===0),incomplete:total!==null&&total>rows.length,expandedGroups:groups.filter(completeGroup).length,
-        expandableGroups:groups.length,groupHandlersPending:groups.filter(g=>{if(!g.querySelector('.sc-list-row-group__aside .sc-ui-chevron--down'))return false;const button=g.querySelector('.sc-list-row-group__aside [role="button"]');return !button||!Object.keys(button).some(key=>key.startsWith('__reactProps$')&&typeof button[key]?.onClick==='function');}).length,editorOpen:!!document.querySelector('.promotion-modal-cdp2026,.sc-list-prompt-modal'),
+        singleGroupId:groups.length===1?(/^#?(\d+)$/.exec(text(groups[0].querySelector(".sc-list-description__id")))?.[1]||null):null,expandableGroups:groups.length,groupHandlersPending:groups.filter(g=>{if(!g.querySelector('.sc-list-row-group__aside .sc-ui-chevron--down'))return false;const button=g.querySelector('.sc-list-row-group__aside [role="button"]');return !button||!Object.keys(button).some(key=>key.startsWith('__reactProps$')&&typeof button[key]?.onClick==='function');}).length,editorOpen:!!document.querySelector('.promotion-modal-cdp2026,.sc-list-prompt-modal'),
         products:rows.filter(row=>!groups.some(g=>g.contains(row)&&!row.closest('.sc-list-family-row'))).map(row=>({
           incompleteGroup:groups.some(g=>g.contains(row)&&!completeGroup(g)),
           itemId:text(row.querySelector('.sc-list-description__id')).replace(/^#/,''),
