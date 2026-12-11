@@ -8,7 +8,7 @@ public sealed partial class UpSellerMove
 {
     public async Task<(decimal Current,decimal? Base)> ReadSyncedPrice(string storeName, PriceInput input, string itemId, CancellationToken ct)
     {
-        var number = Regex.Match(storeName, @"店铺\s*(\d+)\s*$").Groups[1].Value;
+        var number = Regex.Match(storeName, @"店铺\s*(\d+)(?:\s*[-－]\s*子账号)?\s*$").Groups[1].Value;
         var shops = (await Stores(ct)).Where(s => number != "" &&
             Regex.Match(Text(s, "name"), @"店铺\s*(\d+)\s*$").Groups[1].Value == number).ToArray();
         if (shops.Length != 1) throw new AppException("UpSeller 店铺未唯一匹配。", 422);
