@@ -1,5 +1,10 @@
 [
   {
+    "path": ".gitattributes",
+    "bytes": 35,
+    "sha256": "d94a34c8691607cb1f77d91e90c9447e496c085bd4ad97c1dced4130d47f85c7"
+  },
+  {
     "path": ".gitignore",
     "bytes": 333,
     "sha256": "3a96e9214a2272cac9fd3840e7eb61530e416ec8bd9c30b07103eb107e086dd9"
@@ -11,8 +16,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 1395,
-    "sha256": "1f8adf61f5278c0ff22ee900bdea5e3b2a5742d7f464d404470a2c83a89ee789"
+    "bytes": 1717,
+    "sha256": "c97eacec80ea6999938516a09559708802f9deebdf4d22ba405e98e661158f5c"
   },
   {
     "path": "docs/GITHUB_SYNC.md",
@@ -116,18 +121,18 @@
   },
   {
     "path": "scripts/prepare-github-snapshot.py",
-    "bytes": 4378,
-    "sha256": "eb7a37eda25f5b6e87a8518aaaa7c5b0d4a63cd5b8b9c63b1e91ffdda0844bf4"
+    "bytes": 4396,
+    "sha256": "5e6a487585ef85683a60bc01b9aa63cead71185b6baa3315d04edde94bf8499d"
   },
   {
     "path": "scripts/publish.ps1",
     "bytes": 9055,
-    "sha256": "1eba7f56f79d7d3fe7047d408572478b335d3276b6c0c31dff7d68e204e5fae8"
+    "sha256": "009a705aab1b4e4be8233b5c1c4fdc3487178a881c49b629b0b3ab1fdfa639b4"
   },
   {
     "path": "scripts/start.ps1",
     "bytes": 183,
-    "sha256": "3a5a4e0a0bcdc9855f1e9ad80f2c19cbe3ff686ff6f326c8bcfea5348f3207c3"
+    "sha256": "b534cceafb4e8934f9038783eee4e3d1380e2e30a3965570edaf1f7e1a98d723"
   },
   {
     "path": "server/Api/CsvExport.cs",
@@ -321,8 +326,8 @@
   },
   {
     "path": "server/Execution/ReadOnlyCdp.cs",
-    "bytes": 60386,
-    "sha256": "7d5069c30551fc31a81e75d72d3f3f376b6f67a7960fa40926cbaf5b71ce6ddb"
+    "bytes": 61386,
+    "sha256": "92da995345a3cd3f455c29dd6badbda6393991db8c81e21459373f8592e6b78d"
   },
   {
     "path": "server/Execution/SimulationExecutor.cs",
@@ -482,7 +487,7 @@
   {
     "path": "server/Repricing.Api.csproj",
     "bytes": 2663,
-    "sha256": "42157660fb98f213e82ce5eb4c739615f2500b9b66b6c7e45ecfbb3a4b7c51a8"
+    "sha256": "230638c9b162d078326b3dbe814225b5695611777851a9ab5a5c976dd7a84193"
   },
   {
     "path": "server/Storage/FileLogProvider.cs",
@@ -723,6 +728,11 @@
     "path": "tests/Repricing.Tests/BasePriceTests.cs",
     "bytes": 13888,
     "sha256": "97fa2f21c34556f21392b0af3d29b1bb4f095f7f26ed4422d0e32335b87576ec"
+  },
+  {
+    "path": "tests/Repricing.Tests/BridgeBaseReadbackTests.cs",
+    "bytes": 3405,
+    "sha256": "a888fe3a126bd5e14db3946e5b0bca90a41d2dfc5aaf918765b35ee228d3e3ef"
   },
   {
     "path": "tests/Repricing.Tests/BridgeInputTests.cs",
@@ -1142,12 +1152,12 @@
   {
     "path": "web/package-lock.json",
     "bytes": 79638,
-    "sha256": "337ecbcb694d7489495079e645fee1f4e4395646846e83cec50ae8541ab93a58"
+    "sha256": "5982e1afc4059855bbc018b23a73b1edcf042ad10fa365654d36b157c8a6121b"
   },
   {
     "path": "web/package.json",
     "bytes": 587,
-    "sha256": "807b2bb75657bff5534c4e3cc98c7598dab131aedb787a54e6ea22931c3b2c1f"
+    "sha256": "697247069fc7957dd2e4dbe2c695f17bbd1a7a4ce587452765931561c732108e"
   },
   {
     "path": "web/public/favicon.svg",
@@ -1447,11 +1457,11 @@
   {
     "path": "web/vite.config.ts",
     "bytes": 568,
-    "sha256": "fd86e24702b9075c2826af098361f475be938207dbe463928942c25021152807"
+    "sha256": "55b69663b7ce6e72004722ad464968b9f266672e7bc7b3d90a1a0b2dbeb253c6"
   },
   {
     "path": "启动调价程序.cmd",
     "bytes": 101,
-    "sha256": "840483403fa06478547cd6b097954a51c58afdef03f09f2b948fb587c20133c3"
+    "sha256": "24d4caa59b157879940d549e0a87c77f15bab1859a1566d69faaab467fb1c1e8"
   }
 ]

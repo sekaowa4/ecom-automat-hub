@@ -13,7 +13,7 @@
 | [OMS Sea Workbench（海运工作台）](oms-sea-workbench/README.md) | UpSeller / OMS 海运入库与开票 | 上传清单、批次校验、商品与单据分步处理、操作确认及附件回传 | 脱敏源码、网页界面、测试、启动脚本和示例配置 |
 | [Mercado Repricing（美客多调价工作台）](mercado-repricing/README.md) | 紫鸟 / Mercado Livre 巴西站 | 日常调价、周末活动报名、多商品链接逐项核验、标签裁切、UpSeller 销售与 Full 订单看板、内置 SKU 批次映射 | 0.5.59 持续回读与提价最终核验修复源码及回归测试；本机运营数据、工作簿及凭据不公开 |
 
-新版紫鸟 CLI 工作台独立源码：[美客多工作台-新版 0.01](mercado-repricing/new-cli/README.md)，沿用 0.6.47 业务规则，使用独立本机端口与任务数据。
+新版紫鸟 CLI 工作台独立源码：[美客多工作台-新版 0.02](mercado-repricing/new-cli/README.md)，沿用 0.6.47 业务规则，使用独立本机端口与任务数据。
 
 **项目说明和运行要求以各自 README 为准。** 已收录表示代码位于 GitHub，不等于已在云端部署或通过所有测试。
 

@@ -22,7 +22,7 @@ SECRET = re.compile(r'(?:ghp_[A-Za-z0-9]{25,}|github_pat_[A-Za-z0-9_]{35,}|sk-pr
 
 
 def selected():
-    paths = [ROOT / n for n in ['.gitignore', 'AGENTS.md', 'README.md', 'global.json', '启动调价程序.cmd']]
+    paths = [ROOT / n for n in ['.gitignore', '.gitattributes', 'AGENTS.md', 'README.md', 'global.json', '启动调价程序.cmd']]
     for name in ['server', 'web', 'tests', 'tools/carton']:
         for path in (ROOT / name).rglob('*'):
             relative = path.relative_to(ROOT)

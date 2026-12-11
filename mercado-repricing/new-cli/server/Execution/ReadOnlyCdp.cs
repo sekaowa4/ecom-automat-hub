@@ -75,7 +75,7 @@ public sealed class ReadOnlyCdp: IAsyncDisposable
             }
             return result;
         }
-        readonly ReadOnlyCdp browser,page;readonly string target;string? currentUrl;string? loader;string? baseEditorEntry;string lastBaseStep="";readonly Dictionary<string,(string EditorUrl,LegacyVariant[] Variants)> legacyVariantIdentityCache=new(StringComparer.Ordinal);
+        readonly ReadOnlyCdp browser,page;readonly string target;string? currentUrl;string? loader;string? baseEditorEntry;(string Store,string Sku,string Item)? baseEditorIdentity;string lastBaseStep="";readonly Dictionary<string,(string EditorUrl,LegacyVariant[] Variants)> legacyVariantIdentityCache=new(StringComparer.Ordinal);
         internal Session(ReadOnlyCdp browser,ReadOnlyCdp page,string target){this.browser=browser;this.page=page;this.target=target;}
         public Task<ZiniaoProduct[]> ReadWeekendAsync(PriceInput input,CancellationToken ct)=>ReadAsync(input,ct,expandMorePromotions:true);
         public async Task<bool> HasNextSubsidyPageAsync(CancellationToken ct)=>
@@ -531,12 +531,25 @@ public sealed class ReadOnlyCdp: IAsyncDisposable
                 await EnterBulkBase(plan,timeout.Token);
                 var editor=await WaitBulkBase("inspect",plan,timeout.Token);
                 baseEditorEntry=editor.GetProperty("url").GetString();
+                baseEditorIdentity=(plan.Store.Id,plan.Input.Sku,plan.Product.ItemId);
             }catch(OperationCanceledException)when(!ct.IsCancellationRequested){throw new AppException("原价准备等待超时，阶段："+lastBaseStep+"；未继续保存，下一轮先回读。",409);}
         }
         public async Task<bool> VerifyBaseAsync(PriceCutPlan plan,CancellationToken ct)
         {
             using var timeout=CancellationTokenSource.CreateLinkedTokenSource(ct);timeout.CancelAfter(ExecutionTiming.PrepareBase);
-            await EnterBulkBase(plan,timeout.Token);
+            if(page.bridge!=null&&baseEditorEntry!=null&&baseEditorIdentity==(plan.Store.Id,plan.Input.Sku,plan.Product.ItemId))
+            {
+                var before=await PageCommand("Page.getFrameTree",new{},timeout.Token);
+                var previousLoader=before.GetProperty("frameTree").GetProperty("frame").GetProperty("loaderId").GetString();
+                await PageCommand("Page.navigate",new{url=baseEditorEntry},timeout.Token);
+                while(true)
+                {
+                    var fresh=await PageCommand("Page.getFrameTree",new{},timeout.Token);
+                    if(fresh.GetProperty("frameTree").GetProperty("frame").GetProperty("loaderId").GetString() is {Length:>0} next&&next!=previousLoader)break;
+                    await Task.Delay(ExecutionTiming.PollMs,timeout.Token);
+                }
+            }
+            else await EnterBulkBase(plan,timeout.Token);
             return (await WaitBulkBase("verify",plan,timeout.Token)).GetProperty("reached").GetBoolean();
         }
         public async Task SubmitBaseAsync(PriceCutPlan plan,CancellationToken ct)
