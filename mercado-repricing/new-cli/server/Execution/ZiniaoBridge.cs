@@ -70,8 +70,10 @@ internal sealed class ZiniaoBridge(IConfiguration configuration)
             case "Page.getFrameTree":
                 return JsonSerializer.SerializeToElement(new{frameTree=new{frame=await Frame()}});
             case "Runtime.evaluate":
-                var result=await Evaluate(store,tab,args.GetProperty("expression").GetString()!,ct);
-                return JsonSerializer.SerializeToElement(new{result=new{value=result.TryGetProperty("result",out var value)?value:default(JsonElement?)}});
+                var expression=args.GetProperty("expression").GetString()!;
+                var result=await Evaluate(store,tab,"(async()=>{const value=await ("+expression+");return {value,frame:{url:location.href,loaderId:String(performance.timeOrigin)}}})()",ct);
+                var bundle=result.GetProperty("result");
+                return JsonSerializer.SerializeToElement(new{result=new{value=bundle.TryGetProperty("value",out var value)?value:default(JsonElement?)},workbenchFrame=bundle.GetProperty("frame")});
             case "Page.reload":
             case "Page.navigate":
                 var url=method=="Page.reload"?(await Frame()).GetProperty("url").GetString()!:args.GetProperty("url").GetString()!;

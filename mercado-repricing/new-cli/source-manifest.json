@@ -16,8 +16,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 1717,
-    "sha256": "c97eacec80ea6999938516a09559708802f9deebdf4d22ba405e98e661158f5c"
+    "bytes": 2342,
+    "sha256": "62db9884c23583ff45ffc05df2c13b9c767565b9b0a01036b2f1f64a6d86d470"
   },
   {
     "path": "docs/GITHUB_SYNC.md",
@@ -127,12 +127,12 @@
   {
     "path": "scripts/publish.ps1",
     "bytes": 9055,
-    "sha256": "009a705aab1b4e4be8233b5c1c4fdc3487178a881c49b629b0b3ab1fdfa639b4"
+    "sha256": "3fe2d5ebb804fe757be55fc465205e9fb551fe94253f1d6f906db7250cf6973c"
   },
   {
     "path": "scripts/start.ps1",
     "bytes": 183,
-    "sha256": "b534cceafb4e8934f9038783eee4e3d1380e2e30a3965570edaf1f7e1a98d723"
+    "sha256": "68d09e0b1bdd88207e0d864981618d0e6fcfd43f8d058d767ec99fa0d89b501c"
   },
   {
     "path": "server/Api/CsvExport.cs",
@@ -261,8 +261,8 @@
   },
   {
     "path": "server/Execution/BulkBasePricePage.js",
-    "bytes": 6464,
-    "sha256": "2ff9cc36f2a2c86667ee9e3cc71c81a589f58fd07bdf30c926bb52ca90fa3124"
+    "bytes": 9903,
+    "sha256": "65bdb2f8f6f76eb3d11216ff5b11d871594d6493803cfd8b6ce7abeda87a2480"
   },
   {
     "path": "server/Execution/CliDiagnostics.cs",
@@ -291,8 +291,8 @@
   },
   {
     "path": "server/Execution/NativeZiniao.cs",
-    "bytes": 21815,
-    "sha256": "b197f5b413d285618f56688bb2a3174ed36762c9429898c461df7641377e488d"
+    "bytes": 24092,
+    "sha256": "bc598bbfb9d72c54ec0ad9dc5801b31110597a0e9ad4087065929bd61df69fc0"
   },
   {
     "path": "server/Execution/OrdinaryCampaignIncreaseExecutor.cs",
@@ -326,8 +326,8 @@
   },
   {
     "path": "server/Execution/ReadOnlyCdp.cs",
-    "bytes": 61386,
-    "sha256": "92da995345a3cd3f455c29dd6badbda6393991db8c81e21459373f8592e6b78d"
+    "bytes": 63420,
+    "sha256": "3ab6a581868f9b5df0754ddd50edd8ad4a228c01479dfea4704126dcaca4016e"
   },
   {
     "path": "server/Execution/SimulationExecutor.cs",
@@ -371,13 +371,13 @@
   },
   {
     "path": "server/Execution/ZiniaoBasePriceExecutor.cs",
-    "bytes": 10014,
-    "sha256": "5d279c2854ed88650d384111dd09e8491b9c4133c10371c598fc4a6bf10b508b"
+    "bytes": 10508,
+    "sha256": "5ed5a852d35471e0f8df9bea322a304a4467b029ef77a88998dbf21481d22487"
   },
   {
     "path": "server/Execution/ZiniaoBridge.cs",
-    "bytes": 8318,
-    "sha256": "d8ecc639d8575e11474794292b6617771fb35a86b916ed2be8588bbd888df5f0"
+    "bytes": 8582,
+    "sha256": "d916da9125f459a6421a149dc1cc9e5f1819f8dfefb181d3b0e34858a890f2dd"
   },
   {
     "path": "server/Execution/ZiniaoDiscountBaseExecutor.cs",
@@ -406,8 +406,8 @@
   },
   {
     "path": "server/Execution/ZiniaoPriceCutExecutor.cs",
-    "bytes": 54517,
-    "sha256": "85121bfb35e25ff5ab3ad05afa4b0e6a25c2e0152c8e1503d2f55a8129ca7c26"
+    "bytes": 55374,
+    "sha256": "672380f4fd382c304a612bf314bff83928fe918f2f7c24a80d63e4d7d73521ef"
   },
   {
     "path": "server/Execution/ZiniaoReadOnlyExecutor.cs",
@@ -455,6 +455,11 @@
     "sha256": "aa67afa068fe44266caa177e8549008b4cb9e81d4ced35ae3d24119e4165f9f6"
   },
   {
+    "path": "server/Move/UpSellerMove.BasePrice.cs",
+    "bytes": 7375,
+    "sha256": "cae4badbe0397a56be4b422f0f5df4162144a6bc6a6166aa70fa6f113b9af151"
+  },
+  {
     "path": "server/Move/UpSellerMove.DirectPrice.cs",
     "bytes": 5733,
     "sha256": "f77c8f5dcc91df1eed00f4f363c0357ed172372f5dae0352eaa6ff0296946e85"
@@ -487,7 +492,7 @@
   {
     "path": "server/Repricing.Api.csproj",
     "bytes": 2663,
-    "sha256": "230638c9b162d078326b3dbe814225b5695611777851a9ab5a5c976dd7a84193"
+    "sha256": "baab7adba93e346bb50b740adc9adb94af41f223fdb612bcf7ed2efca37092fa"
   },
   {
     "path": "server/Storage/FileLogProvider.cs",
@@ -496,8 +501,8 @@
   },
   {
     "path": "server/Storage/JobStore.cs",
-    "bytes": 50670,
-    "sha256": "6ed98c4417ca1fb9bbf146209a229a6cae0fb62fd1cea9ff84ce7666d11db2db"
+    "bytes": 51073,
+    "sha256": "824427d86365064de6103292aebfa492e876caa512f8bcfeb6c526602fc55dfb"
   },
   {
     "path": "server/appsettings.json",
@@ -726,13 +731,13 @@
   },
   {
     "path": "tests/Repricing.Tests/BasePriceTests.cs",
-    "bytes": 13888,
-    "sha256": "97fa2f21c34556f21392b0af3d29b1bb4f095f7f26ed4422d0e32335b87576ec"
+    "bytes": 15618,
+    "sha256": "ed102821d305e11c7a0cacb94b55b02be1f0efbfe98b37da5d67922b870d5daf"
   },
   {
     "path": "tests/Repricing.Tests/BridgeBaseReadbackTests.cs",
-    "bytes": 3405,
-    "sha256": "a888fe3a126bd5e14db3946e5b0bca90a41d2dfc5aaf918765b35ee228d3e3ef"
+    "bytes": 4120,
+    "sha256": "6c463607122585fb02ccc41c10fd9c660f94a258586d2818f21864cdb576a85c"
   },
   {
     "path": "tests/Repricing.Tests/BridgeInputTests.cs",
@@ -936,8 +941,13 @@
   },
   {
     "path": "tests/Repricing.Tests/StorageTests.cs",
-    "bytes": 11712,
-    "sha256": "b040125677fe1a06680718339eb0fc1f037b94a9f07e7080188ea7b0cd5b370f"
+    "bytes": 12658,
+    "sha256": "9bab737ee55bb1ab8966db316582cb1100c3765189fd4aeaf650b0592119725b"
+  },
+  {
+    "path": "tests/Repricing.Tests/UpSellerBasePriceTests.cs",
+    "bytes": 5991,
+    "sha256": "f0fd4d0368c7571677ae2538c171a170a152b69a165c42779aa0fc8caf5c95b0"
   },
   {
     "path": "tests/Repricing.Tests/UpSellerMoveTests.cs",
@@ -983,6 +993,11 @@
     "path": "tests/browser/bridge-click-fixture.cjs",
     "bytes": 1928,
     "sha256": "ebb37248019200b0fda7982f016ad022821fae0ac8b7ea95e77de9ecc8a5e0cc"
+  },
+  {
+    "path": "tests/browser/bridge-save-ack-fixture.cjs",
+    "bytes": 2906,
+    "sha256": "be5a1a8bcefa06a224da3f50f2b516931327531a07cab65f6c3f62103c3ce960"
   },
   {
     "path": "tests/browser/cancel-settled-fixture.cjs",
@@ -1121,8 +1136,8 @@
   },
   {
     "path": "tests/regression-manifest.json",
-    "bytes": 4399,
-    "sha256": "1c8ebac0f4ce70fd9bd7e8afc4a265ae730d42c9ba49ed5b56519688e197f8de"
+    "bytes": 4559,
+    "sha256": "355bedafee513e7f9d1d616bdb08dcdb9a14b9a23f1bd13fc93c3a0976c71cb1"
   },
   {
     "path": "tests/test_dashboard_package.py",
@@ -1152,12 +1167,12 @@
   {
     "path": "web/package-lock.json",
     "bytes": 79638,
-    "sha256": "5982e1afc4059855bbc018b23a73b1edcf042ad10fa365654d36b157c8a6121b"
+    "sha256": "5852e77b557cd0652300b24e27bece7c09837d35ccbb6b3afba7560dae711943"
   },
   {
     "path": "web/package.json",
     "bytes": 587,
-    "sha256": "697247069fc7957dd2e4dbe2c695f17bbd1a7a4ce587452765931561c732108e"
+    "sha256": "f15b3e73627f0f79eed9c0142a5cc48fdf7f495bbfb1ae0ac8034389fbe8e148"
   },
   {
     "path": "web/public/favicon.svg",
@@ -1457,11 +1472,11 @@
   {
     "path": "web/vite.config.ts",
     "bytes": 568,
-    "sha256": "55b69663b7ce6e72004722ad464968b9f266672e7bc7b3d90a1a0b2dbeb253c6"
+    "sha256": "12b882218c54800bb8d8ae31db897f5065a3d6c21b056ab2304648dccbfc9f2a"
   },
   {
     "path": "启动调价程序.cmd",
     "bytes": 101,
-    "sha256": "24d4caa59b157879940d549e0a87c77f15bab1859a1566d69faaab467fb1c1e8"
+    "sha256": "7440e5854dd4f1cbcb241212b01ff1451aec496a48e7432404155c6ada49f9e2"
   }
 ]

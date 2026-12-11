@@ -7,6 +7,8 @@ public class BasePriceTests
  static ZiniaoProduct Product(decimal original=100,bool active=false)=>new("456","SKU-A","商品",$"R$ {original:0.00}".Replace('.',','),active?[new("P-1","补贴活动","激活","R$ 80,00",true,true)]:[]);
  sealed class Client:IZiniaoPriceCutClient
  {
+  public bool UseUpSeller;
+  public Task<ExecutionResult?> ExecuteUpSellerBaseAsync(ZiniaoStore store,PriceInput input,Action<PriceCutPlan> checkpoint,PriceCutPlan? previous,CancellationToken ct){if(!UseUpSeller)return Task.FromResult<ExecutionResult?>(null);Calls.Add("upseller");return Task.FromResult<ExecutionResult?>(new(RowStatus.Succeeded,"UpSeller修改原价","双同步完成","upseller-base-verified"));}
   public List<string> Calls=[];public ZiniaoProduct Current=Product();public bool ExitThrows,SaveThrows,ExitStaysActive,UnderReviewAfterSave,PreservePromotionsOnBaseSave;public int Reads;
   public Task<ZiniaoStore[]> StoresAsync(CancellationToken ct)=>Task.FromResult(new[]{new ZiniaoStore("123","测试","MercadoLibre-巴西")});
   public Task<ZiniaoProduct[]> ReadAsync(ZiniaoStore s,PriceInput i,CancellationToken ct){Calls.Add("read");Reads++;return Task.FromResult(new[]{Current});}
@@ -15,10 +17,19 @@ public class BasePriceTests
   public Task ConfirmExitAsync(PriceCutPlan p,CancellationToken ct){Calls.Add("exit");if(!ExitStaysActive)Current=Current with{Promotions=[]};if(ExitThrows)throw new AppException("退出后断线");return Task.CompletedTask;}
   public Task PrepareBaseAsync(PriceCutPlan p,CancellationToken ct){Calls.Add("prepare-base");return Task.CompletedTask;}
   public Task SubmitBaseAsync(PriceCutPlan p,CancellationToken ct){Calls.Add("save-base");var promotions=Current.Promotions;Current=Product(p.Input.TargetPrice);if(PreservePromotionsOnBaseSave)Current=Current with{Promotions=promotions,ManagedPriceText="R$ 80,00"};if(UnderReviewAfterSave)Current=Current with{ListingStatus="需审核未激活"};if(SaveThrows)throw new AppException("保存后断线");return Task.CompletedTask;}
+  public Task WaitBaseSaveAsync(PriceCutPlan p,CancellationToken ct){Calls.Add("wait-batch");return Task.CompletedTask;}
   public Task PrepareAsync(PriceCutPlan p,CancellationToken ct)=>throw new Exception("禁止报名或修改活动价");
   public Task SubmitAsync(PriceCutPlan p,CancellationToken ct)=>throw new Exception("禁止报名");
   public Task<ZiniaoProduct> VerifyAsync(PriceCutPlan p,CancellationToken ct){Calls.Add("verify");return Task.FromResult(Current);}
   public Task CloseAsync()=>Task.CompletedTask;
+ }
+ [Fact] public async Task ExplicitBaseWorkbenchRouteUsesUpSellerWithoutBrowserReads(){var client=new Client{UseUpSeller=true};var result=await new ZiniaoPriceCutExecutor(client).ExecuteAsync(Input() with{ItemId="456",Note="仅改原价"},_=>{},default,allowIncrease:true,allowBaseChange:true);Assert.Equal(RowStatus.Succeeded,result.Status);Assert.Equal(new[]{"upseller"},client.Calls);}
+ [Fact] public async Task AcceptedSaveBatchIsWaitedAndVerifiedWithoutResubmission()
+ {
+  var client=new Client{Current=Product(99)};var input=Input(99) with{ItemId="456",Note="仅改原价"};
+  var plan=new PriceCutPlan(new("123","测试","MercadoLibre-巴西"),input,Product(),"",100,100,ChangeBase:true,DirectBaseOnly:true,Stage:"base-save",BaseSaveBatchId:"accepted-batch",BaseSaveEditorUrl:"https://vendedores.mercadolivre.com.br/anuncios/editor-massivo/fixture");
+  var result=await new ZiniaoBasePriceExecutor(client).ExecuteAsync(plan,client.Current,_=>{},default,true);
+  Assert.Equal(RowStatus.Succeeded,result.Status);Assert.Contains("wait-batch",client.Calls);Assert.Contains("verify",client.Calls);Assert.DoesNotContain("save-base",client.Calls);Assert.DoesNotContain("exit",client.Calls);
  }
  static Task<ExecutionResult> Run(Client c,PriceInput? input=null,PriceCutPlan? previous=null,Action<PriceCutPlan>? checkpoint=null,bool consent=true)=>new ZiniaoPriceCutExecutor(c).ExecuteAsync(input??Input(),p=>{c.Calls.Add("checkpoint-"+p.Stage);checkpoint?.Invoke(p);},default,previous,allowIncrease:true,allowBaseChange:consent);
  [Fact] public async Task OnlyStopOnlySubsidyFallsBackToExactBaseAndPersistsBothStages()

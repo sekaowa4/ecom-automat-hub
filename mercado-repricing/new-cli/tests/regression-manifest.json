@@ -104,6 +104,10 @@
     {
       "covers": "新版批量原价DOM点击与防重复保存",
       "script": "bridge-bulk-fixture.cjs"
+    },
+    {
+      "script": "bridge-save-ack-fixture.cjs",
+      "covers": "绑定本次保存批次、ACTIVE等待、旧成功隔离、失败和范围拒绝"
     }
   ]
 }

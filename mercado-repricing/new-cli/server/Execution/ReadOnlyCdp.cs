@@ -33,6 +33,7 @@ public sealed class ReadOnlyCdp: IAsyncDisposable
     }
     public sealed class Session: IAsyncDisposable
     {
+        public bool UsesBridge=>page.bridge!=null;
         public Action<VerificationUpdate>? VerificationReporter {get;set;}
         bool manualVerificationRequired,connectionInterrupted;
         public bool RequiresReconnect=>manualVerificationRequired||connectionInterrupted;
@@ -75,7 +76,7 @@ public sealed class ReadOnlyCdp: IAsyncDisposable
             }
             return result;
         }
-        readonly ReadOnlyCdp browser,page;readonly string target;string? currentUrl;string? loader;string? baseEditorEntry;(string Store,string Sku,string Item)? baseEditorIdentity;string lastBaseStep="";readonly Dictionary<string,(string EditorUrl,LegacyVariant[] Variants)> legacyVariantIdentityCache=new(StringComparer.Ordinal);
+        readonly ReadOnlyCdp browser,page;readonly string target;string? currentUrl;string? loader;string? baseEditorEntry;string? lastBaseReadbackPath;bool baseAlreadyTarget;(string Store,string Sku,string Item)? baseEditorIdentity;string lastBaseStep="";readonly Dictionary<string,(string EditorUrl,LegacyVariant[] Variants)> legacyVariantIdentityCache=new(StringComparer.Ordinal);
         internal Session(ReadOnlyCdp browser,ReadOnlyCdp page,string target){this.browser=browser;this.page=page;this.target=target;}
         public Task<ZiniaoProduct[]> ReadWeekendAsync(PriceInput input,CancellationToken ct)=>ReadAsync(input,ct,expandMorePromotions:true);
         public async Task<bool> HasNextSubsidyPageAsync(CancellationToken ct)=>
@@ -349,7 +350,8 @@ public sealed class ReadOnlyCdp: IAsyncDisposable
             JsonElement result;
             try{result=await PageCommand("Runtime.evaluate",new{expression,returnByValue=true,awaitPromise=true},ct);}
             catch(AppException)when(!connectionInterrupted){await WaitAutomaticVerificationAsync(ct);throw;}
-            if(await WaitAutomaticVerificationAsync(ct))throw new AppException("页面操作期间发生验证跳转；验证已通过，保存结果须回读。",409);
+            JsonElement? checkedFrame=result.TryGetProperty("workbenchFrame",out var frame)?JsonSerializer.SerializeToElement(new{frameTree=new{frame}}):null;
+            if(await WaitAutomaticVerificationAsync(ct,checkedFrame))throw new AppException("页面操作期间发生验证跳转；验证已通过，保存结果须回读。",409);
             if(result.TryGetProperty("exceptionDetails",out _)||!result.GetProperty("result").TryGetProperty("value",out var value))throw new AppException("页面结构或表单状态无法确认；未继续提交。",409);
             return value.Clone();
         }
@@ -469,13 +471,13 @@ public sealed class ReadOnlyCdp: IAsyncDisposable
             using var timeout=CancellationTokenSource.CreateLinkedTokenSource(ct);timeout.CancelAfter(ExecutionTiming.ConfirmExit);
             await Action("submit",plan,timeout.Token);
         }
-        async Task<JsonElement> WaitBulkBase(string action,PriceCutPlan plan,CancellationToken ct)
+        async Task<JsonElement> WaitBulkBase(string action,PriceCutPlan plan,CancellationToken ct,Action<string,string>? accepted=null)
         {
-            var args=JsonSerializer.Serialize(new{action,domClick=page.bridge!=null,itemId=plan.Product.ItemId,sku=plan.Input.Sku,basePrice=plan.BasePrice,target=plan.DiscountBase??plan.Input.TargetPrice},Json);
+            string? reportedBatch=null;
+            var args=JsonSerializer.Serialize(new{action,batchId=plan.BaseSaveBatchId,domClick=page.bridge!=null,itemId=plan.Product.ItemId,sku=plan.Input.Sku,basePrice=plan.BasePrice,target=plan.DiscountBase??plan.Input.TargetPrice},Json);
             while(true)
             {
                 operation=lastBaseStep="批量编辑 "+action;
-                await WaitAutomaticVerificationAsync(ct);
                 var result=await Evaluate("(async()=>{try{return {ok:true,value:await ("+BulkBasePriceScript+")("+args+")};}catch(e){const m=String(e?.message||'');return {ok:false,error:m.startsWith('REPRICING_GUARD:')?m.slice(16,196):'批量编辑页面执行失败'};}})()",ct);
                 if(!result.GetProperty("ok").GetBoolean())throw new AppException(result.GetProperty("error").GetString()??"批量编辑受阻",422);
                 var value=result.GetProperty("value");
@@ -494,6 +496,8 @@ public sealed class ReadOnlyCdp: IAsyncDisposable
                     await PageCommand("Input.dispatchKeyEvent",new{type="rawKeyDown",key="Tab",code="Tab",windowsVirtualKeyCode=9},ct);
                     await PageCommand("Input.dispatchKeyEvent",new{type="keyUp",key="Tab",code="Tab",windowsVirtualKeyCode=9},ct);
                 }
+                if(value.TryGetProperty("batchId",out var batch)&&batch.ValueKind==JsonValueKind.String&&batch.GetString() is {Length:>0} id&&reportedBatch!=id){accepted?.Invoke(id,value.GetProperty("url").GetString()!);reportedBatch=id;Report("save-accepted","已记录本次保存批次，等待平台完成；未知结果不重发。");}
+                if(value.TryGetProperty("failed",out var failed)&&failed.ValueKind==JsonValueKind.True)throw new AppException(value.GetProperty("reason").GetString()??"平台保存失败。",422);
                 if(value.GetProperty("ready").GetBoolean())return value;
                 if(value.TryGetProperty("reason",out var reason))lastBaseStep=action+" / "+reason.GetString();
                 if(action=="enter")
@@ -531,34 +535,47 @@ public sealed class ReadOnlyCdp: IAsyncDisposable
                 await EnterBulkBase(plan,timeout.Token);
                 var editor=await WaitBulkBase("inspect",plan,timeout.Token);
                 baseEditorEntry=editor.GetProperty("url").GetString();
+                baseAlreadyTarget=editor.TryGetProperty("alreadyTarget",out var atTarget)&&atTarget.GetBoolean();
                 baseEditorIdentity=(plan.Store.Id,plan.Input.Sku,plan.Product.ItemId);
             }catch(OperationCanceledException)when(!ct.IsCancellationRequested){throw new AppException("原价准备等待超时，阶段："+lastBaseStep+"；未继续保存，下一轮先回读。",409);}
         }
         public async Task<bool> VerifyBaseAsync(PriceCutPlan plan,CancellationToken ct)
+            =>(await ReadBaseReadbackAsync(plan,ct)).GetProperty("reached").GetBoolean();
+        public async Task<JsonElement> ReadBaseReadbackAsync(PriceCutPlan plan,CancellationToken ct)
         {
             using var timeout=CancellationTokenSource.CreateLinkedTokenSource(ct);timeout.CancelAfter(ExecutionTiming.PrepareBase);
-            if(page.bridge!=null&&baseEditorEntry!=null&&baseEditorIdentity==(plan.Store.Id,plan.Input.Sku,plan.Product.ItemId))
+            var before=await PageCommand("Page.getFrameTree",new{},timeout.Token);
+            var previousDocument=before.GetProperty("frameTree").GetProperty("frame").GetProperty("loaderId").GetString();
+            await EnterBulkBase(plan,timeout.Token);
+            while(true)
             {
-                var before=await PageCommand("Page.getFrameTree",new{},timeout.Token);
-                var previousLoader=before.GetProperty("frameTree").GetProperty("frame").GetProperty("loaderId").GetString();
-                await PageCommand("Page.navigate",new{url=baseEditorEntry},timeout.Token);
-                while(true)
+                var result=await WaitBulkBase("verify",plan,timeout.Token);
+                if(page.bridge==null)return result;
+                if(result.GetProperty("documentId").GetString()!=previousDocument)
                 {
-                    var fresh=await PageCommand("Page.getFrameTree",new{},timeout.Token);
-                    if(fresh.GetProperty("frameTree").GetProperty("frame").GetProperty("loaderId").GetString() is {Length:>0} next&&next!=previousLoader)break;
-                    await Task.Delay(ExecutionTiming.PollMs,timeout.Token);
+                    var path=new Uri(result.GetProperty("url").GetString()!).AbsolutePath;
+                    if(path==lastBaseReadbackPath||baseEditorEntry!=null&&path==new Uri(baseEditorEntry).AbsolutePath)throw new AppException("平台仍返回旧编辑会话快照，未确认线上价格。",422);
+                    lastBaseReadbackPath=path;
+                    return result;
                 }
+                await Task.Delay(ExecutionTiming.PollMs,timeout.Token);
             }
-            else await EnterBulkBase(plan,timeout.Token);
-            return (await WaitBulkBase("verify",plan,timeout.Token)).GetProperty("reached").GetBoolean();
         }
-        public async Task SubmitBaseAsync(PriceCutPlan plan,CancellationToken ct)
+        public async Task WaitBaseSaveAsync(PriceCutPlan plan,CancellationToken ct)
+        {
+            if(plan.BaseSaveBatchId==null||plan.BaseSaveEditorUrl==null)throw new AppException("缺少已确认保存批次，禁止重发。",422);
+            using var timeout=CancellationTokenSource.CreateLinkedTokenSource(ct);timeout.CancelAfter(ExecutionTiming.BaseEdit);
+            await PageCommand("Page.navigate",new{url=plan.BaseSaveEditorUrl},timeout.Token);
+            await WaitBulkBase("settle",plan,timeout.Token);
+        }
+        public async Task SubmitBaseAsync(PriceCutPlan plan,CancellationToken ct,Action<string,string>? accepted=null)
         {
             using var timeout=CancellationTokenSource.CreateLinkedTokenSource(ct);timeout.CancelAfter(ExecutionTiming.BaseEdit);
             try{
                 var location=await Evaluate("location.href",timeout.Token);
                 if(baseEditorEntry==null||location.GetString()!=baseEditorEntry)throw new AppException("批量编辑页已变化，未提交原价。",422);
-                foreach(var action in new[]{"edit","draft","check","save","settle"})await WaitBulkBase(action,plan,timeout.Token);
+                if(baseAlreadyTarget){if(!(await WaitBulkBase("verify",plan,timeout.Token)).GetProperty("reached").GetBoolean())throw new AppException("准备后原价发生变化，未提交。",422);Report("base-unchanged","新页面已是目标价，未重复保存。");return;}
+                foreach(var action in new[]{"edit","draft","check","save","settle"})await WaitBulkBase(action,plan,timeout.Token,accepted);
             }catch(OperationCanceledException)when(!ct.IsCancellationRequested){throw new AppException("原价保存等待超时，阶段："+lastBaseStep+"；保存结果需回读，禁止盲目重复提交。",409);}
         }
         async Task<JsonElement> Action(string action,PriceCutPlan plan,CancellationToken ct,bool preview=false)

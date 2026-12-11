@@ -6,6 +6,12 @@ namespace Repricing.Execution;
 
 public class NativeZiniao(IConfiguration config):IZiniaoPriceCutClient,IAsyncDisposable
 {
+    public async Task<ExecutionResult?> ExecuteUpSellerBaseAsync(ZiniaoStore store,PriceInput input,Action<PriceCutPlan> checkpoint,PriceCutPlan? previous,CancellationToken ct){
+        using var timing=Track("UpSeller原价完整流程");
+        using var dashboard=new Repricing.Dashboard.UpSellerDashboard(config,protection:Microsoft.AspNetCore.DataProtection.DataProtectionProvider.Create("MercadoRepricingNew"));
+        using var move=new Repricing.Move.UpSellerMove(dashboard,config);
+        return await move.ExecuteBasePrice(store,input,checkpoint,previous,ct,executionReporter);
+    }
     Action<VerificationUpdate>? verificationReporter;
     Action<ExecutionMetric>? executionReporter;
     public void SetExecutionReporter(Action<ExecutionMetric>? report)=>executionReporter=report;
@@ -150,12 +156,28 @@ public class NativeZiniao(IConfiguration config):IZiniaoPriceCutClient,IAsyncDis
     public Task SubmitAsync(PriceCutPlan plan,CancellationToken ct)=>Timed("价格保存",()=>For(plan).SubmitAsync(plan,ct));
     public Task PrepareBaseAsync(PriceCutPlan plan,CancellationToken ct)=>Timed("原价编辑准备",()=>For(plan).PrepareBaseAsync(plan,ct));
     public Task SubmitBaseAsync(PriceCutPlan plan,CancellationToken ct)=>Timed("原价保存",()=>For(plan).SubmitBaseAsync(plan,ct));
+    public Task SubmitBaseAsync(PriceCutPlan plan,CancellationToken ct,Action<string,string> accepted)=>Timed("原价保存",()=>For(plan).SubmitBaseAsync(plan,ct,accepted));
+    public async Task WaitBaseSaveAsync(PriceCutPlan plan,CancellationToken ct){await EnsureSessionAsync(plan.Store,ct);await For(plan).WaitBaseSaveAsync(plan,ct);}
     public async Task<ZiniaoProduct> VerifyAsync(PriceCutPlan plan,CancellationToken ct)
     {
         verifiedPlanningRead=null;
         using var timing=Track("最终价格核验");
         using var timeout=CancellationTokenSource.CreateLinkedTokenSource(ct);timeout.CancelAfter(TimeSpan.FromSeconds(360));ct=timeout.Token;
         var confirmation=new PriceReadbackConfirmation();
+        if(plan.DirectBaseOnly&&For(plan).UsesBridge)
+        {
+            for(int i=0;i<ExecutionTiming.VerifyReads;i++)
+            {
+                var products=(await ReadAsync(plan.Store,plan.Input with{ItemId=plan.Product.ItemId},ct)).Where(p=>p.ItemId==plan.Product.ItemId&&p.Sku==plan.Input.Sku).ToArray();
+                if(products.Length!=1)throw new AppException("回读时商品未唯一匹配，保存结果未知。",409);
+                var observed=products[0];if(ZiniaoReadOnlyExecutor.UnderReview(observed))return observed;if(observed.Promotions.Any(p=>p.Active))throw new AppException("回读发现生效活动，保留现有活动并停止；不重复保存。",422);
+                var price=await For(plan).ReadBaseReadbackAsync(plan,ct);
+                var row=observed with{BasePriceText=price.GetProperty("priceText").GetString()!,ManagedPriceText=null,PriceReadbackNote="平台保存批次完成后，从两次新建的编辑会话独立回读原价；未使用旧批次快照。"};
+                if(confirmation.Observe(row,price.GetProperty("reached").GetBoolean(),true))return row;
+                if(!price.GetProperty("reached").GetBoolean())await Task.Delay(1000,ct);
+            }
+            throw new AppException("两次独立新会话未确认目标原价，不重复保存。",409);
+        }
         ZiniaoProduct? firstFreshSnapshot=null;
         for(int i=0;i<ExecutionTiming.VerifyReads;i++)
         {

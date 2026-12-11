@@ -1,8 +1,9 @@
 namespace Repricing.Execution;
 
-public record PriceCutPlan(ZiniaoStore Store,PriceInput Input,ZiniaoProduct Product,string PromotionId,decimal Before,decimal BasePrice,string IdentityMethod="精确 SKU 或已确认商品 ID",bool Join=false,bool Rejoin=false,string Stage="price",decimal? OfferPrice=null,bool ChangeBase=false,decimal? DiscountBase=null,string? DiscountPromotionId=null,string? RejoinPromotionId=null,PriceCutPlan? PreviousExit=null,string? IncomeSubsidyId=null,string? IncomeOrdinaryId=null,decimal? IncomeOrdinaryPrice=null,decimal? IncomeSubsidyNet=null,decimal? IncomeOrdinaryNet=null,bool DirectBaseOnly=false,bool ExitRevalidated=false,bool SubsidyBaseFallback=false,bool BaseReadbackOnly=false);
+public record PriceCutPlan(ZiniaoStore Store,PriceInput Input,ZiniaoProduct Product,string PromotionId,decimal Before,decimal BasePrice,string IdentityMethod="精确 SKU 或已确认商品 ID",bool Join=false,bool Rejoin=false,string Stage="price",decimal? OfferPrice=null,bool ChangeBase=false,decimal? DiscountBase=null,string? DiscountPromotionId=null,string? RejoinPromotionId=null,PriceCutPlan? PreviousExit=null,string? IncomeSubsidyId=null,string? IncomeOrdinaryId=null,decimal? IncomeOrdinaryPrice=null,decimal? IncomeSubsidyNet=null,decimal? IncomeOrdinaryNet=null,bool DirectBaseOnly=false,bool ExitRevalidated=false,bool SubsidyBaseFallback=false,bool BaseReadbackOnly=false,string? BaseSaveBatchId=null,string? BaseSaveEditorUrl=null,string? UpSellerShopId=null,string? UpSellerOfferId=null,string? UpSellerPriceRules=null);
 public interface IZiniaoPriceCutClient:IZiniaoReader
 {
+    Task<ExecutionResult?> ExecuteUpSellerBaseAsync(ZiniaoStore store,PriceInput input,Action<PriceCutPlan> checkpoint,PriceCutPlan? previous,CancellationToken ct)=>Task.FromResult<ExecutionResult?>(null);
     Task<ZiniaoProduct[]> ReadForPlanningAsync(ZiniaoStore store,PriceInput input,CancellationToken ct)=>ReadAsync(store,input,ct);
     Task<ZiniaoProduct[]> ReadWeekendAsync(ZiniaoStore store,PriceInput input,CancellationToken ct)=>ReadAsync(store,input,ct);
     Task<decimal?> PreviewNetAsync(PriceCutPlan plan,CancellationToken ct)=>Task.FromResult<decimal?>(null);
@@ -10,6 +11,8 @@ public interface IZiniaoPriceCutClient:IZiniaoReader
     Task ConfirmExitAsync(PriceCutPlan plan,CancellationToken ct)=>throw new AppException("此执行器不支持退出活动。",409);
     Task PrepareBaseAsync(PriceCutPlan plan,CancellationToken ct)=>throw new AppException("此执行器不支持改原价。",409);
     Task SubmitBaseAsync(PriceCutPlan plan,CancellationToken ct)=>throw new AppException("此执行器不支持改原价。",409);
+    Task SubmitBaseAsync(PriceCutPlan plan,CancellationToken ct,Action<string,string> accepted)=>SubmitBaseAsync(plan,ct);
+    Task WaitBaseSaveAsync(PriceCutPlan plan,CancellationToken ct)=>throw new AppException("保存批次仍需回查，禁止重发。",422);
     Task PrepareAsync(PriceCutPlan plan,CancellationToken ct);
     Task SubmitAsync(PriceCutPlan plan,CancellationToken ct);
     Task<ZiniaoProduct> VerifyAsync(PriceCutPlan plan,CancellationToken ct);
@@ -109,6 +112,7 @@ public class ZiniaoPriceCutExecutor(IZiniaoPriceCutClient client)
             if(stores.Length!=1)return Review("紫鸟店铺列表暂未返回唯一配置，下一轮重新读取，不更换店铺。",true);
             if(!stores[0].Platform.Contains("MercadoLibre",StringComparison.OrdinalIgnoreCase)||!stores[0].Platform.Contains("巴西"))return Review("紫鸟配置平台与巴西站不一致，不执行调价。");
             if(previous!=null&&stores[0].Id!=previous.Store.Id)return Review("重试店铺与原提交记录不同，需人工核对。");
+            if(allowIncrease&&allowBaseChange&&ExplicitBaseOnly(input)&&(previous==null||previous.DirectBaseOnly)&&await client.ExecuteUpSellerBaseAsync(stores[0],input,checkpoint,previous,ct) is {} upsellerResult)return upsellerResult;
             if(previous is {BaseReadbackOnly:true,ChangeBase:true,Stage:"base-save"}&&allowBaseChange&&allowIncrease)
                 return await new ZiniaoBasePriceExecutor(client).ExecuteAsync(previous,previous.Product,checkpoint,ct,true);
             var readInput=previous!=null?input with{ItemId=ExplicitBaseOnly(input)?previous.Product.ItemId:null}:input;
