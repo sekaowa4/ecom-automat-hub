@@ -5,11 +5,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Repricing.Api</AssemblyName>
     <OutputType>WinExe</OutputType>
-    <Version>0.6.0</Version>
+    <Version>0.7.0</Version>
     <DisableTransitiveFrameworkReferenceDownloads>true</DisableTransitiveFrameworkReferenceDownloads>
   </PropertyGroup>
   <ItemGroup>
-    <AssemblyMetadata Include="DisplayVersion" Value="0.06" />
+    <AssemblyMetadata Include="DisplayVersion" Value="0.07" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
     <PackageReference Include="ClosedXML" Version="0.105.0" />
     <PackageReference Include="CsvHelper" Version="33.1.0" />

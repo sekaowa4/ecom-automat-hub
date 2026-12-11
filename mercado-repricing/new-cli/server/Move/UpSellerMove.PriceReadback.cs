@@ -6,7 +6,7 @@ namespace Repricing.Move;
 
 public sealed partial class UpSellerMove
 {
-    public async Task<decimal> ReadSyncedPrice(string storeName, PriceInput input, string itemId, CancellationToken ct)
+    public async Task<(decimal Current,decimal? Base)> ReadSyncedPrice(string storeName, PriceInput input, string itemId, CancellationToken ct)
     {
         var number = Regex.Match(storeName, @"店铺\s*(\d+)\s*$").Groups[1].Value;
         var shops = (await Stores(ct)).Where(s => number != "" &&
@@ -34,6 +34,7 @@ public sealed partial class UpSellerMove
             !decimal.TryParse(Text(row, "price"), NumberStyles.Number, CultureInfo.InvariantCulture, out var price) ||
             discount < 0 || price <= 0)
             throw new AppException("UpSeller 售价字段未确认。", 422);
-        return discount > 0 ? discount : price;
+        var basePrice=Amount(row,"basePrice");
+        return (discount > 0 ? discount : price,basePrice>0?basePrice:null);
     }
 }

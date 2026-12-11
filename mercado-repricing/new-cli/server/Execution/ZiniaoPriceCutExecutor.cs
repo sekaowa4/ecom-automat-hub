@@ -15,6 +15,7 @@ public interface IZiniaoPriceCutClient:IZiniaoReader
     Task WaitBaseSaveAsync(PriceCutPlan plan,CancellationToken ct)=>throw new AppException("保存批次仍需回查，禁止重发。",422);
     Task PrepareAsync(PriceCutPlan plan,CancellationToken ct);
     Task SubmitAsync(PriceCutPlan plan,CancellationToken ct);
+    Task<ExecutionResult?> VerifyRejoinPriceAsync(PriceCutPlan plan,CancellationToken ct)=>Task.FromResult<ExecutionResult?>(null);
     Task<ZiniaoProduct> VerifyAsync(PriceCutPlan plan,CancellationToken ct);
     Task CloseEditorAsync()=>Task.CompletedTask;
 }
@@ -115,6 +116,7 @@ public class ZiniaoPriceCutExecutor(IZiniaoPriceCutClient client)
             if(allowIncrease&&allowBaseChange&&previous?.UpSellerOfferId!=null&&await client.ExecuteUpSellerBaseAsync(stores[0],previous.Input,checkpoint,previous,ct) is {} upsellerResult)return upsellerResult;
             if(previous is {BaseReadbackOnly:true,ChangeBase:true,Stage:"base-save"}&&allowBaseChange&&allowIncrease)
                 return await new ZiniaoBasePriceExecutor(client).ExecuteAsync(previous,previous.Product,checkpoint,ct,true);
+            if(allowIncrease&&previous is {Rejoin:true,Stage:"join" or "campaign-join"}&&await client.VerifyRejoinPriceAsync(previous,ct) is {} confirmedPrice)return confirmedPrice;
             var readInput=previous!=null?input with{ItemId=ExplicitBaseOnly(input)?previous.Product.ItemId:null}:input;
             ZiniaoProduct[] products;
             try

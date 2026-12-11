@@ -4,8 +4,28 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 namespace Repricing.Execution;
 
-public class NativeZiniao(IConfiguration config):IZiniaoPriceCutClient,IAsyncDisposable
+public class NativeZiniao(IConfiguration config,Repricing.Move.UpSellerMove? upSeller=null):IZiniaoPriceCutClient,IAsyncDisposable
 {
+    public async Task<ExecutionResult?> VerifyRejoinPriceAsync(PriceCutPlan plan,CancellationToken ct)
+    {
+        if(upSeller==null)return null;
+        using var timing=Track("UpSeller重报价格回读");
+        ExecutionResult Review(string message)=>new(RowStatus.NeedsReview,"退出后重报提价",message,"upseller-rejoin-review");
+        try
+        {
+            var (current,basePrice)=await upSeller.ReadSyncedPrice(plan.Store.Name,plan.Input,plan.Product.ItemId,ct);
+            if(current!=plan.Input.TargetPrice||basePrice!=plan.BasePrice)
+                return Review($"重报已提交，UpSeller 同步售价 {current:0.00} BRL 或原价与预期不符，保留提交记录。");
+            var observed=new PriceObservation(plan.Store.Id,plan.Product.ItemId,plan.Product.Title,plan.Product.BasePriceText,current,0,[],DateTimeOffset.UtcNow)
+                {ReadbackNote="UpSeller 同步核对商品售价和原价。"};
+            return new(RowStatus.Succeeded,"退出后重报提价",$"UpSeller 已同步确认生效售价 {current:0.00} BRL、原价 {basePrice:0.00} BRL。","upseller-rejoin-verified",observed);
+        }
+        catch(OperationCanceledException) when(ct.IsCancellationRequested){throw;}
+        catch(Exception e) when(e is AppException or HttpRequestException or OperationCanceledException or JsonException or InvalidOperationException or IOException)
+        {
+            return Review("重报已提交，UpSeller 同步价格暂未确认，保留提交记录。");
+        }
+    }
     public async Task<ExecutionResult?> ExecuteUpSellerBaseAsync(ZiniaoStore store,PriceInput input,Action<PriceCutPlan> checkpoint,PriceCutPlan? previous,CancellationToken ct){
         using var timing=Track("UpSeller原价完整流程");
         using var dashboard=new Repricing.Dashboard.UpSellerDashboard(config,protection:Microsoft.AspNetCore.DataProtection.DataProtectionProvider.Create("MercadoRepricingNew"));

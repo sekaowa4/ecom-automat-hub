@@ -38,6 +38,7 @@ public class OrdinaryCampaignIncreaseExecutor(IZiniaoPriceCutClient client)
    if(resuming){await Fresh();if(Reached(plan,current))return Success();if(!Offer()||ZiniaoReadOnlyExecutor.Money(Selected()[0].PriceText)!=quote||plan.Stage=="campaign-join"&&plan.OfferPrice!=quote)return Review("两次回读报名状态或报价不一致，未重复提交。");}
    var editor=plan with{Product=current,Join=true,Rejoin=false,Stage="campaign-join",Before=plan.BasePrice};
    await client.PrepareAsync(editor,ct);plan=plan with{Stage="campaign-join",OfferPrice=quote};checkpoint(plan);await client.SubmitAsync(editor,ct);
+   if(await client.VerifyRejoinPriceAsync(plan,ct) is {} synced)return synced;
    current=await client.VerifyAsync(plan,ct);return Reached(plan,current)?Success():Review("普通活动报名保存后未核验到目标价，下轮先回读。",true);
   }
   catch(VerificationRequiredException){throw;}
