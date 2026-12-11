@@ -81,6 +81,10 @@ public class JobStore
         lock(gate){using var db=Open();using var tx=db.BeginTransaction();var job=Get(db,id);
             if(job.Summary.Mode!=ExecutionMode.PriceCut||job.Summary.Status is not JobStatus.Completed and not JobStatus.Paused||ActiveId()!=null)return false;
             var events=new List<string>();using(var eventCommand=Command(db,"SELECT message FROM job_events WHERE job_id=$0 ORDER BY id",id.ToString()))using(var reader=eventCommand.ExecuteReader())while(reader.Read())events.Add(reader.GetString(0));
+            bool RecoverBrowserFailure(JobRow row)=>job.Summary.MixedPrices&&row.Status==RowStatus.NeedsReview&&row.Attempts>=MaxAttempts&&
+                (row.PriceCut==null||row.PriceCut is {Rejoin:true,Stage:"exit" or "campaign-exit"})&&
+                (row.Message.Contains("紫鸟页面连接中断",StringComparison.Ordinal)||row.Message.Contains("Browser operation timed out",StringComparison.Ordinal)||
+                 row.Message.Contains("Browser automation failed",StringComparison.Ordinal)||row.Message.Contains("✓ 店铺已关闭",StringComparison.Ordinal));
             bool UnsubmittedBaseLocate(JobRow row)=>row.Checkpoint=="base-review"&&row.PriceCut==null&&row.PriceCutAttempt==0&&row.Attempts==MaxAttempts&&row.Observation is {ItemId.Length:>0}&&row.Source.Input is {ItemId:null,PromotionId:null,TargetPrice:>0}&&row.Message.StartsWith("第三种准备或记录失败，未继续提交。 原价准备等待超时，阶段：locate；",StringComparison.Ordinal);
             var rows=job.Rows.Where(r=>(r.Status==RowStatus.NeedsReview||job.Summary.Status==JobStatus.Paused&&r.Status==RowStatus.RetryPending&&r.PriceCut is {ChangeBase:true,Stage:"base-save",DiscountBase:null,BaseReadbackOnly:false})&&r.Source.Input is {} input&&(
                 job.Summary.MixedPrices&&r.PriceCut==null&&input.TargetPrice>0&&r.Checkpoint=="cut-review"&&(r.Message.StartsWith("目标价高于其中一个活动当前价；",StringComparison.Ordinal)||r.Message.StartsWith("预约普通活动提价流程尚未开放",StringComparison.Ordinal)||r.Attempts<=MaxAttempts&&input.ItemId==null&&r.Message.StartsWith("商品分组展开未响应",StringComparison.Ordinal))||
@@ -95,9 +99,9 @@ public class JobStore
                 r.Checkpoint=="cut-review"&&r.PriceCut==null&&r.Attempts<=MaxAttempts&&r.Message.Contains("未提交价格",StringComparison.Ordinal)&&r.Message.Contains("等待分组子商品展开",StringComparison.Ordinal)&&r.Source.Input!.ItemId==null)||
                 r.Checkpoint=="cut-review"&&r.Route=="自动调价"&&r.PriceCut==null&&r.Observation==null&&r.Attempts<MaxAttempts&&r.Message.StartsWith("未找到唯一可修改活动或普通活动报名入口；不参与新提案或停止现有活动。",StringComparison.Ordinal)&&input.ItemId==null&&input.PromotionId==null&&input.TargetPrice>0&&job.Summary.MixedPrices||
                 r.Checkpoint=="cut-review"&&r.Route=="自动调价"&&r.PriceCut==null&&r.Attempts<MaxAttempts&&r.Message.StartsWith("普通活动已按表格目标价预约，尚未激活",StringComparison.Ordinal)&&input.PromotionId==null&&input.TargetPrice>0&&(input.Action=="降价"||job.Summary.MixedPrices)&&(input.ItemId==null||System.Text.RegularExpressions.Regex.IsMatch(input.ItemId,@"^\d{1,30}$"))||
-                HasVerifiedOpenInterruption(job.Summary,r,input,events))).ToArray();
+                RecoverBrowserFailure(r)||HasVerifiedOpenInterruption(job.Summary,r,input,events))).ToArray();
             if(rows.Length==0)return false;
-            foreach(var row in rows)SaveRow(db,row with{Status=RowStatus.RetryPending,PriceCut=row.PriceCut is {ChangeBase:true,Stage:"base-save",DiscountBase:null} saved? saved with{BaseReadbackOnly=true}:row.PriceCut,Attempts=UnsubmittedBaseLocate(row)||row.PriceCut is {ChangeBase:true,Stage:"base-save",DiscountBase:null}?0:row.Attempts,Message=row.Message+" 已按原目标价安全重排；先回读商品和活动状态，再从原检查点续跑。"});
+            foreach(var row in rows)SaveRow(db,row with{Status=RowStatus.RetryPending,PriceCut=row.PriceCut is {ChangeBase:true,Stage:"base-save",DiscountBase:null} saved? saved with{BaseReadbackOnly=true}:RecoverBrowserFailure(row)&&row.PriceCut is {} exit?exit with{ResumeWithoutExit=true}:row.PriceCut,Attempts=RecoverBrowserFailure(row)||UnsubmittedBaseLocate(row)||row.PriceCut is {ChangeBase:true,Stage:"base-save",DiscountBase:null}?0:row.Attempts,Message=row.Message+" 已按原目标价安全重排；先回读商品和活动状态，再从原检查点续跑。"});
             SaveSummary(db,job.Summary with{Status=JobStatus.Paused});Event(db,id,$"上一批调价修复后，仅重新核对 {rows.Length} 条：单笔运费确认项、旧版活动目标冲突（新版本逐个确认活动 ID）及明确未提交的商品列表或原价定位超时项；完成项、其他待核对项及原目标价均不变。");tx.Commit();return true;
         }
     }

@@ -37,6 +37,7 @@ public class ZiniaoIncreaseExecutor(IZiniaoPriceCutClient client)
    var active=product.Promotions.Where(x=>x.Active).ToArray();
    if(active.Length>0)
    {
+    if(resuming&&plan.ResumeWithoutExit)return Review("原活动仍生效，按恢复要求保留活动，未再次退出。");
     if(resuming&&parentExit)return Review("父促销仍显示参加，保留退出检查点。",true);
     if(resuming)
     {

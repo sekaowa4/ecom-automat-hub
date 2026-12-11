@@ -396,8 +396,8 @@
   },
   {
     "path": "server/Execution/ZiniaoIncreaseExecutor.cs",
-    "bytes": 9848,
-    "sha256": "fc31c7793cf70f5c57d655b85983c44ac0ba205e888159a81c6b262786c900a6"
+    "bytes": 9976,
+    "sha256": "9c1ffd7aca58b7f358bce43ceb03c90be5611007dfb427a47c6e2b85ea5a0365"
   },
   {
     "path": "server/Execution/ZiniaoPortDiscovery.cs",
@@ -406,8 +406,8 @@
   },
   {
     "path": "server/Execution/ZiniaoPriceCutExecutor.cs",
-    "bytes": 55975,
-    "sha256": "3ed0eeb0f51a09eeed3c2ab4ec8cdf78f1b9e9123cf06b8c04f37f702dd46640"
+    "bytes": 56004,
+    "sha256": "2594ca6a75d8dc1e2a1d78f58420425f5dc1c4e41f39608bb6ff8ab32f27b86b"
   },
   {
     "path": "server/Execution/ZiniaoReadOnlyExecutor.cs",
@@ -506,8 +506,8 @@
   },
   {
     "path": "server/Storage/JobStore.cs",
-    "bytes": 51338,
-    "sha256": "534ca2be832cf32bc0d94841bf53a378ba0536502ae2189841cb6e48deb8110a"
+    "bytes": 52055,
+    "sha256": "fad4b6a46a2632990182e8f50cbdd04a09caa018ad63b99d49c23dac9d3c6272"
   },
   {
     "path": "server/appsettings.json",
