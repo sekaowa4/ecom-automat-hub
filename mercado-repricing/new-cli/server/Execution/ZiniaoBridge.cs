@@ -8,7 +8,7 @@ namespace Repricing.Execution;
 internal sealed class ZiniaoBridge(IConfiguration configuration)
 {
     Task<JsonElement> Call(CancellationToken ct,params string[] args)=>CallInput(null,ct,args);
-    async Task<JsonElement> CallInput(string? input,CancellationToken ct,params string[] args)
+    async Task<JsonElement> CallInput(string? input,CancellationToken ct,string[] args,bool allowTextSuccess=false)
     {
         var executable=configuration["Ziniao:BridgeExecutable"];
         if(string.IsNullOrEmpty(executable)||!Path.IsPathFullyQualified(executable)||!File.Exists(executable))
@@ -18,8 +18,9 @@ internal sealed class ZiniaoBridge(IConfiguration configuration)
         start.RedirectStandardInput=input!=null;
         if(input!=null)start.StandardInputEncoding=new UTF8Encoding(false);
         foreach(var arg in args)start.ArgumentList.Add(arg);
-        var output=await NativeZiniao.Run(start,TimeSpan.FromSeconds(75),ct,input,true);
+        var output=await NativeZiniao.Run(start,TimeSpan.FromSeconds(75),ct,input,true,allowTextSuccess);
         var offset=output.IndexOf('{');
+        if(offset<0&&allowTextSuccess)return JsonSerializer.SerializeToElement(new{});
         if(offset<0)throw new AppException("新版紫鸟未返回结构化结果。",409);
         using var doc=JsonDocument.Parse(output[offset..]);
         var result=doc.RootElement;
@@ -44,7 +45,7 @@ internal sealed class ZiniaoBridge(IConfiguration configuration)
         catch(AppException e) when(!ct.IsCancellationRequested&&e.Message.Contains("Browser operation timed out",StringComparison.OrdinalIgnoreCase))
         {
             // The initial read has not submitted anything. Rebuild a stale browser binding once.
-            await Call(ct,"store","close","--id",store.Id);
+            await CallInput(null,ct,["store","close","--id",store.Id],allowTextSuccess:true);
             await Call(ct,"store","open","--id",store.Id);
             binding=await Evaluate(store.Id,null,"location.href",ct);
         }

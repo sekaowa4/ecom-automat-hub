@@ -326,7 +326,7 @@ public class NativeZiniao(IConfiguration config,Repricing.Move.UpSellerMove? upS
         }
         return result.ToArray();
     }
-    internal static async Task<string> Run(ProcessStartInfo start,TimeSpan limit,CancellationToken ct,string? input=null,bool allowNonZero=false)
+    internal static async Task<string> Run(ProcessStartInfo start,TimeSpan limit,CancellationToken ct,string? input=null,bool allowNonZero=false,bool allowTextSuccess=false)
     {
         using var timeout=CancellationTokenSource.CreateLinkedTokenSource(ct);timeout.CancelAfter(limit);
         using var process=new Process{StartInfo=start};var running=false;
@@ -337,7 +337,8 @@ public class NativeZiniao(IConfiguration config,Repricing.Move.UpSellerMove? upS
             await process.WaitForExitAsync(timeout.Token);await Task.WhenAll(stdout,stderr);
             if(process.ExitCode!=0&&!allowNonZero)throw new AppException("紫鸟本地命令执行失败，请检查客户端和系统权限。",409);
             if(stdout.Result.Length>2_000_000)throw new AppException("紫鸟返回数据超出读取上限。");
-            if(allowNonZero&&string.IsNullOrWhiteSpace(stdout.Result)&&!string.IsNullOrWhiteSpace(stderr.Result))throw new AppException("新版紫鸟命令退出码 "+process.ExitCode+"："+stderr.Result[..Math.Min(240,stderr.Result.Length)],409);
+            if(allowTextSuccess&&process.ExitCode!=0&&string.IsNullOrWhiteSpace(stdout.Result))throw new AppException("紫鸟关闭店铺失败。",409);
+            if(allowNonZero&&!(allowTextSuccess&&process.ExitCode==0)&&string.IsNullOrWhiteSpace(stdout.Result)&&!string.IsNullOrWhiteSpace(stderr.Result))throw new AppException("新版紫鸟命令退出码 "+process.ExitCode+"："+stderr.Result[..Math.Min(240,stderr.Result.Length)],409);
             return stdout.Result;
         }
         catch(System.ComponentModel.Win32Exception){throw new AppException("无法运行紫鸟命令，请检查安装位置与权限。",409);}

@@ -291,8 +291,8 @@
   },
   {
     "path": "server/Execution/NativeZiniao.cs",
-    "bytes": 25549,
-    "sha256": "7a5a43b0f620fb87c7620c7db684b4a27dfb47b76d5f51bf444083de7c90bb28"
+    "bytes": 25773,
+    "sha256": "6a6baf645384335efc7968ecad95a81e4e72c20382778362a9a3332c47728e5b"
   },
   {
     "path": "server/Execution/OrdinaryCampaignIncreaseExecutor.cs",
@@ -376,8 +376,8 @@
   },
   {
     "path": "server/Execution/ZiniaoBridge.cs",
-    "bytes": 9069,
-    "sha256": "d703b31e7e2b311d67275406991066d288eb39257f7645aeea3ced91511c2931"
+    "bytes": 9228,
+    "sha256": "0e2b381d69b1524b6fd148e99fd058b3e047d35ae969a1b10700bb94b20b6fd7"
   },
   {
     "path": "server/Execution/ZiniaoDiscountBaseExecutor.cs",
@@ -506,8 +506,8 @@
   },
   {
     "path": "server/Storage/JobStore.cs",
-    "bytes": 51051,
-    "sha256": "2058ba94aed6419cf80c68de62d9586f68c7050e81e320b90e6fcd8565b90344"
+    "bytes": 51338,
+    "sha256": "534ca2be832cf32bc0d94841bf53a378ba0536502ae2189841cb6e48deb8110a"
   },
   {
     "path": "server/appsettings.json",
@@ -746,8 +746,8 @@
   },
   {
     "path": "tests/Repricing.Tests/BridgeInputTests.cs",
-    "bytes": 845,
-    "sha256": "92a67770ec2909597cc8a55c771a7e35469942da907e3e34f2a986208fa57276"
+    "bytes": 1434,
+    "sha256": "d1b6ed2476181771f2a600b7d460dd441c4807070396857e67dd6353eb1f450f"
   },
   {
     "path": "tests/Repricing.Tests/CampaignTransitionTests.cs",
