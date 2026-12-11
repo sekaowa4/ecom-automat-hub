@@ -34,7 +34,8 @@ public sealed partial class UpSellerMove
             !decimal.TryParse(Text(row, "price"), NumberStyles.Number, CultureInfo.InvariantCulture, out var price) ||
             discount < 0 || price <= 0)
             throw new AppException("UpSeller 售价字段未确认。", 422);
-        var basePrice=Amount(row,"basePrice");
-        return (discount > 0 ? discount : price,basePrice>0?basePrice:null);
+        var originalPrice=Amount(row,"originalPrice");
+        var listPrice=originalPrice>0?originalPrice:price;
+        return (discount > 0 ? discount : price,listPrice);
     }
 }

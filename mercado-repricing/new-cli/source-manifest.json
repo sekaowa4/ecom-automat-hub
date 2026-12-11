@@ -476,8 +476,8 @@
   },
   {
     "path": "server/Move/UpSellerMove.PriceReadback.cs",
-    "bytes": 2482,
-    "sha256": "0d8be85c64b67481f41fdc5af2dc8c093ad0383f224dbc20f740cf759a455d53"
+    "bytes": 2532,
+    "sha256": "ad87012b973f691f987bb598656e9a77f8926d828bc11d35e9e98f11dac1ac8b"
   },
   {
     "path": "server/Move/UpSellerMove.cs",
