@@ -291,8 +291,8 @@
   },
   {
     "path": "server/Execution/NativeZiniao.cs",
-    "bytes": 26397,
-    "sha256": "4b9ac26d9f09b0c271b0d8bbb4b43ce5a1185d0a09f148a20400b63ca849eba1"
+    "bytes": 26277,
+    "sha256": "2d0ca06e7f06bba82f7ab6d6e4fb70ace1d7dcc92f12e443447c9b3084dbd144"
   },
   {
     "path": "server/Execution/OrdinaryCampaignIncreaseExecutor.cs",
@@ -376,8 +376,8 @@
   },
   {
     "path": "server/Execution/ZiniaoBridge.cs",
-    "bytes": 9426,
-    "sha256": "831babdcb0705fa5e56723edfaec03f680cac0a78b8a4b9b1a584d74899c6dbe"
+    "bytes": 10045,
+    "sha256": "0d927135ed18d93f1e0b043fdd6453d26ee3f10f37f7a8fc3dde3e2fe5de8fee"
   },
   {
     "path": "server/Execution/ZiniaoDiscountBaseExecutor.cs",
@@ -431,8 +431,8 @@
   },
   {
     "path": "server/Jobs/JobRunner.cs",
-    "bytes": 11047,
-    "sha256": "37e61bdbabd748f881ec58567cfaf2a9db0b7a8a980cc97ee0b78e7fd8c52674"
+    "bytes": 11138,
+    "sha256": "078554685ec6ba53116e0c3426348f5ec9134b5ee1e97fcc23c4597b430e3f49"
   },
   {
     "path": "server/Jobs/VerificationNotifier.cs",
@@ -476,8 +476,8 @@
   },
   {
     "path": "server/Move/UpSellerMove.PriceReadback.cs",
-    "bytes": 2848,
-    "sha256": "db99b84b4ca09569fc70a7343117ee57785a0cfe88a7dbbe8c0e411136e9b5f7"
+    "bytes": 4082,
+    "sha256": "e77320a2620f80da5c50c5f417e2ae1a64a22d37520e6e7cb962925359397470"
   },
   {
     "path": "server/Move/UpSellerMove.cs",

@@ -13,17 +13,7 @@ public class NativeZiniao(IConfiguration config,Repricing.Move.UpSellerMove? upS
         ExecutionResult Review(string message)=>new(RowStatus.NeedsReview,"退出后重报提价",message,"upseller-rejoin-review");
         try
         {
-            // A completed product sync can still precede publication of the activity price.
-            using var verification=CancellationTokenSource.CreateLinkedTokenSource(ct);
-            verification.CancelAfter(TimeSpan.FromSeconds(90));
-            decimal current=0;
-            decimal? basePrice=null;
-            for(var attempt=1;attempt<=3;attempt++)
-            {
-                (current,basePrice)=await upSeller.ReadSyncedPrice(plan.Store.Name,plan.Input,plan.Product.ItemId,verification.Token);
-                if(current==plan.Input.TargetPrice&&basePrice==plan.BasePrice)break;
-                if(attempt<3)await Task.Delay(TimeSpan.FromSeconds(4*attempt),verification.Token);
-            }
+            var (current,basePrice)=await upSeller.ConfirmSyncedPrice(plan.Store.Name,plan.Input,plan.Product.ItemId,plan.Input.TargetPrice,plan.BasePrice,ct);
             if(current!=plan.Input.TargetPrice||basePrice!=plan.BasePrice)
                 return Review($"重报已提交，UpSeller 多次同步后售价 {current:0.00} BRL 或原价 {basePrice:0.00} BRL 与预期不符，保留提交记录。");
             var observed=new PriceObservation(plan.Store.Id,plan.Product.ItemId,plan.Product.Title,plan.Product.BasePriceText,current,0,[],DateTimeOffset.UtcNow)
@@ -84,7 +74,18 @@ public class NativeZiniao(IConfiguration config,Repricing.Move.UpSellerMove? upS
         verifiedPlanningRead=null;
         using var timing=Track("促销读取");
         await EnsureSessionAsync(store,ct);
-        try{return await session!.ReadAsync(input,ct,expandMorePromotions:true);}catch(VerificationRequiredException){throw;}catch{await CloseAsync();throw;}
+        try
+        {
+            try{return await session!.ReadAsync(input,ct,expandMorePromotions:true);}
+            catch(AppException e) when(!ct.IsCancellationRequested&&Bridge is {} bridge&&ZiniaoBridge.IsReadConnectionFailure(e))
+            {
+                await CloseAsync();
+                await bridge.CloseStoreAsync(store,ct);
+                await EnsureSessionAsync(store,ct);
+                return await session!.ReadAsync(input,ct,expandMorePromotions:true);
+            }
+        }
+        catch(VerificationRequiredException){throw;}catch{await CloseAsync();throw;}
     }
     public async Task<ZiniaoProduct[]> ReadForPlanningAsync(ZiniaoStore store,PriceInput input,CancellationToken ct)
     {

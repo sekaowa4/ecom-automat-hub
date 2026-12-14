@@ -111,14 +111,14 @@ public class JobRunner(JobStore store,IPriceExecutor executor,ZiniaoReadOnlyExec
             var input=row.Source.Input!;
             var stores=await ZiniaoReadOnlyExecutor.FindStoresAsync(ziniao,observed.StoreId,ct);
             if(stores.Length!=1)return Review("平台已处理，UpSeller 回读未能绑定店铺。");
-            var (actual,_)=await upSeller!.ReadSyncedPrice(stores[0].Name,input,observed.ItemId,ct);
+            var (actual,_)=await upSeller!.ConfirmSyncedPrice(stores[0].Name,input,observed.ItemId,expected,null,ct);
             if(actual!=expected)return Review($"平台已处理，UpSeller 同步售价 {actual:0.00} BRL，与后台读数 {expected:0.00} BRL 不一致。");
             return result with {Checkpoint="upseller-price-verified",Message=result.Message+$" UpSeller 同步售价为 {actual:0.00} BRL。"};
         }
         catch(OperationCanceledException) when(ct.IsCancellationRequested){throw;}
         catch(Exception e) when(e is AppException or HttpRequestException or OperationCanceledException or System.Text.Json.JsonException or InvalidOperationException or IOException)
         {
-            return Review("平台已处理，UpSeller 同步回读未确认，请核对价格。");
+            return Review("平台已处理，UpSeller 同步回读未确认。"+(e is AppException {Status:422 or 502 or 503 or 504}?e.Message:$"（{e.GetType().Name}）"));
         }
         finally { store.AddEvent(id,$"UpSeller 同步回读耗时 {timer.ElapsedMilliseconds}ms"); }
     }

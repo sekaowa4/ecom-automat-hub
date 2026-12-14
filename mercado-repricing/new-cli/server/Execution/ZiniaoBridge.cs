@@ -37,6 +37,13 @@ internal sealed class ZiniaoBridge(IConfiguration configuration)
             row.GetProperty("platformName").GetString()??"")).ToArray();
     }
 
+    internal static bool IsReadConnectionFailure(AppException e)=>e.Message.Contains("Browser operation timed out",StringComparison.OrdinalIgnoreCase)||
+        e.Message.Contains("等待紫鸟浏览器 Bridge 返回超时",StringComparison.Ordinal)||
+        e.Message.Contains("BRIDGE_REQUEST_TIMEOUT",StringComparison.Ordinal)||
+        e.Message.StartsWith("紫鸟页面连接中断，尚未确认出现验证页",StringComparison.Ordinal);
+    internal Task<JsonElement> CloseStoreAsync(ZiniaoStore store,CancellationToken ct)=>
+        CallInput(null,ct,["store","close","--id",store.Id],allowTextSuccess:true);
+
     public async Task<ReadOnlyCdp.Session> OpenAsync(ZiniaoStore store,CancellationToken ct)
     {
         JsonElement binding;
