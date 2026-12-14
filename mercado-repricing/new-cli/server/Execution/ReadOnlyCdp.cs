@@ -108,14 +108,29 @@ public sealed class ReadOnlyCdp: IAsyncDisposable
                 loader=navigation.TryGetProperty("loaderId",out var l)?l.GetString():null;
                 if(loader==null||loader==previousLoader)await PageCommand("Page.reload",new{ignoreCache=true},ct);
             }
-            bool expanded=false,morePromotionsExpanded=false;int groupCount=0,errorReloads=0,poll=0;long lastExpand=0,groupHandlerWaitStarted=0;
+            bool expanded=false,morePromotionsExpanded=false;int groupCount=0,errorReloads=0,poll=0;long lastExpand=0,lastExpandRetry=0,groupHandlerWaitStarted=0,bridgeStarted=Environment.TickCount64;
             Task Poll()=>Task.Delay(ExecutionTiming.ReadPollDelay(poll++),ct);
             while(true)
             {
+                JsonElement value,frame;
+                if(this.page.bridge!=null)
+                {
+                    value=await EvaluateAfterVerification(SnapshotScript,ct);
+                    frame=value;
+                    var document=value.GetProperty("loaderId").GetString();
+                    var url=value.GetProperty("url").GetString();
+                    if(navigationPending&&(document==previousLoader||url!=currentUrl)){await Poll();continue;}
+                    navigationPending=false;
+                    if(document!=loader){loader=document;expanded=false;morePromotionsExpanded=false;groupCount=0;}
+                    if(!value.GetProperty("ready").GetBoolean()&&Environment.TickCount64-bridgeStarted>=45000)
+                        throw new AppException("促销页面45秒未返回可读结果；未提交价格。",409);
+                }
+                else
+                {
                 // Loader guards stop the previous SKU's document being mistaken for a freshly read result.
                 var tree=await PageCommand("Page.getFrameTree",new{},ct);
                 if(await WaitAutomaticVerificationAsync(ct,tree)){tree=await PageCommand("Page.getFrameTree",new{},ct);loader=tree.GetProperty("frameTree").GetProperty("frame").GetProperty("loaderId").GetString();}
-                var frame=tree.GetProperty("frameTree").GetProperty("frame");
+                frame=tree.GetProperty("frameTree").GetProperty("frame");
                 // A same-URL navigation can still expose the previous document until commit.
                 if(navigationPending&&(frame.GetProperty("loaderId").GetString()==previousLoader||frame.GetProperty("url").GetString()!=currentUrl)){await Poll();continue;}
                 navigationPending=false;
@@ -126,7 +141,8 @@ public sealed class ReadOnlyCdp: IAsyncDisposable
                     loader=frame.GetProperty("loaderId").GetString();expanded=false;morePromotionsExpanded=false;groupCount=0;
                 }
                 // This frame was just checked above; retain the post-evaluation verification guard.
-                var value=await EvaluateAfterVerification(SnapshotScript,ct);
+                value=await EvaluateAfterVerification(SnapshotScript,ct);
+                }
                 if(reuse&&value.TryGetProperty("editorOpen",out var editing)&&editing.GetBoolean())throw new AppException("核验页面仍有编辑框，结果未知；未重放提交。",409);
                 var href=value.GetProperty("url").GetString()??"";
                 if(href!="about:blank"&&!href.StartsWith("https://vendedores.mercadolivre.com.br/anuncios/lista/promos",StringComparison.Ordinal))throw new AppException("店铺页面跳转至登录或其他页面，请在紫鸟确认登录后继续。",409);
@@ -167,7 +183,7 @@ public sealed class ReadOnlyCdp: IAsyncDisposable
                         }
                         if(Environment.TickCount64-lastExpand<(this.page.bridge!=null?45000:ExecutionTiming.GroupExpansionWait.TotalMilliseconds))
                         {
-                            if(fullSubsidyScan||this.page.bridge!=null){await Evaluate(ExpandScript,ct);}
+                            if(fullSubsidyScan||this.page.bridge!=null&&Environment.TickCount64-lastExpandRetry>=5000){lastExpandRetry=Environment.TickCount64;await Evaluate(ExpandScript,ct);}
                             await Poll();continue;
                         }
                         if(!fullSubsidyScan)throw new AppException("商品分组展开未响应：无法读取对应 SKU 的子商品；未提交价格。",409);
@@ -672,7 +688,7 @@ public sealed class ReadOnlyCdp: IAsyncDisposable
       const match=quantity.match(/\d[\d.,]*/);const total=match?Number(match[0].replace(/[.,]/g,'')):null;
       const groups=[...document.querySelectorAll('.sc-list-row-group')].filter(g=>g.querySelector('.sc-list-row-group__aside:not(.sc-list-row-group__aside--no-chevron)'));
       const completeGroup=g=>{const children=[...g.querySelectorAll('.sc-list-family-row .sc-list-row')];return children.length>0&&children.every(r=>text(r.querySelector('.sc-list-description__id'))&&text(r.querySelector('.sc-list-description__price-text'))&&r.querySelector('button[data-testid^="cdp--promotion-box-button--"]'));};
-      return {url:location.href,pageError:rows.length===0&&/Hubo un error accediendo a esta p[aá]gina|Erro ao acessar esta p[aá]gina|访问此页面时出错/i.test(text(document.body)),ready:document.readyState!=='loading'&&total!==null&&(rows.length>0||total===0),incomplete:total!==null&&total>rows.length,expandedGroups:groups.filter(completeGroup).length,
+      return {url:location.href,loaderId:String(performance.timeOrigin),pageError:rows.length===0&&/Hubo un error accediendo a esta p[aá]gina|Erro ao acessar esta p[aá]gina|访问此页面时出错/i.test(text(document.body)),ready:document.readyState!=='loading'&&total!==null&&(rows.length>0||total===0),incomplete:total!==null&&total>rows.length,expandedGroups:groups.filter(completeGroup).length,
         singleGroupId:groups.length===1?(/^#?(\d+)$/.exec(text(groups[0].querySelector(".sc-list-description__id")))?.[1]||null):null,expandableGroups:groups.length,groupHandlersPending:groups.filter(g=>{if(!g.querySelector('.sc-list-row-group__aside .sc-ui-chevron--down'))return false;const button=g.querySelector('.sc-list-row-group__aside [role="button"]');return !button||!Object.keys(button).some(key=>key.startsWith('__reactProps$')&&typeof button[key]?.onClick==='function');}).length,editorOpen:!!document.querySelector('.promotion-modal-cdp2026,.sc-list-prompt-modal'),
         products:rows.filter(row=>!groups.some(g=>g.contains(row)&&!row.closest('.sc-list-family-row'))).map(row=>({
           incompleteGroup:groups.some(g=>g.contains(row)&&!completeGroup(g)),

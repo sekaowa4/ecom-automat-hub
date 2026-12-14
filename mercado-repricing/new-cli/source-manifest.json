@@ -326,8 +326,8 @@
   },
   {
     "path": "server/Execution/ReadOnlyCdp.cs",
-    "bytes": 64397,
-    "sha256": "21d10abf873fc723180da58f317690b88e3cc6e9e8b64e8b6037f47fef90432e"
+    "bytes": 65500,
+    "sha256": "67fa570700aacf49c2e32fea3df46363fe216bc731589bbaa108c7bf458c8a09"
   },
   {
     "path": "server/Execution/SimulationExecutor.cs",
@@ -376,8 +376,8 @@
   },
   {
     "path": "server/Execution/ZiniaoBridge.cs",
-    "bytes": 9228,
-    "sha256": "0e2b381d69b1524b6fd148e99fd058b3e047d35ae969a1b10700bb94b20b6fd7"
+    "bytes": 9426,
+    "sha256": "831babdcb0705fa5e56723edfaec03f680cac0a78b8a4b9b1a584d74899c6dbe"
   },
   {
     "path": "server/Execution/ZiniaoDiscountBaseExecutor.cs",
