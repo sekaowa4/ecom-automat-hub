@@ -291,8 +291,8 @@
   },
   {
     "path": "server/Execution/NativeZiniao.cs",
-    "bytes": 25773,
-    "sha256": "6a6baf645384335efc7968ecad95a81e4e72c20382778362a9a3332c47728e5b"
+    "bytes": 26397,
+    "sha256": "4b9ac26d9f09b0c271b0d8bbb4b43ce5a1185d0a09f148a20400b63ca849eba1"
   },
   {
     "path": "server/Execution/OrdinaryCampaignIncreaseExecutor.cs",
