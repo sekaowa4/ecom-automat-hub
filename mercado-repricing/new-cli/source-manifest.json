@@ -1436,8 +1436,8 @@
   },
   {
     "path": "web/src/pages/Workbench.tsx",
-    "bytes": 20594,
-    "sha256": "d91d7cda8a72e28af63ffd79fdd7d58bef788f1f152d2e6d681106af8e609a1e"
+    "bytes": 20898,
+    "sha256": "5583415be0707cb3c435b9520c4cb8d165d26ea0ff940955a3f8b81195bff855"
   },
   {
     "path": "web/src/skins.css",
