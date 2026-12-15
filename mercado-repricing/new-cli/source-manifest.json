@@ -341,8 +341,8 @@
   },
   {
     "path": "server/Execution/StoreReview.cs",
-    "bytes": 4409,
-    "sha256": "e1fb4ff352fcc970cdaaeee38f44c3ddf93f2e4feba8b5a9d2b0bea94ac3ae7e"
+    "bytes": 4626,
+    "sha256": "0d0e4722cbd5e908eb29a6c3aa99df8ccbd341817a2406a4f6cd60193c84ef4f"
   },
   {
     "path": "server/Execution/SubsidyEligibility.cs",
@@ -436,8 +436,8 @@
   },
   {
     "path": "server/Jobs/JobRunner.cs",
-    "bytes": 12468,
-    "sha256": "5cea1f0b5ffd14d4407965ae60074bb7113d5b7e8a449d90a246cabaf8c14923"
+    "bytes": 12517,
+    "sha256": "65bd442ac6dacca9964296d1a07c4d17f6853e23772f8b1c4fe8bfe02eca3db5"
   },
   {
     "path": "server/Jobs/VerificationNotifier.cs",
@@ -956,8 +956,8 @@
   },
   {
     "path": "tests/Repricing.Tests/StoreReviewTests.cs",
-    "bytes": 1796,
-    "sha256": "8521b8199eef14be43a1863c56f9a5dcd5dad01f367ff497f6ad8da931ba5a4b"
+    "bytes": 2464,
+    "sha256": "dc3c894a96b3bd60309f92fea8afa09b713168652c5a00ed85784fe268b3e4ff"
   },
   {
     "path": "tests/Repricing.Tests/UpSellerBasePriceTests.cs",

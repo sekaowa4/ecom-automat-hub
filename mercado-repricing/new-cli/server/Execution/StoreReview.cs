@@ -2,6 +2,9 @@ namespace Repricing.Execution;
 
 public static class StoreReview
 {
+    public static bool RequiresCampaignCheck(PriceCutPlan? plan,decimal actual,decimal expected)=>
+        actual!=expected || plan is {Stage:"scheduled-edit" or "ordinary-report"} && actual!=plan.Input.TargetPrice;
+
     public static async Task<ExecutionResult> ReadAsync(IZiniaoReader reader,ExecutionResult review,
         PriceCutPlan plan,CancellationToken ct)
     {

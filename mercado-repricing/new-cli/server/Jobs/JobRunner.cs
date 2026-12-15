@@ -131,9 +131,9 @@ public class JobRunner(JobStore store,IPriceExecutor executor,ZiniaoReadOnlyExec
                 storeName=stores[0].Name;
             }
             var (actual,_)=await upSeller!.ConfirmSyncedPrice(storeName,input,observed.ItemId,expected,null,ct);
-            if(actual!=expected)
+            if(StoreReview.RequiresCampaignCheck(saved,actual,expected))
             {
-                var review=Review($"UpSeller 同步售价 {actual:0.00} BRL，后台读数 {expected:0.00} BRL。");
+                var review=Review($"UpSeller 同步售价 {actual:0.00} BRL，表格目标 {input.TargetPrice:0.00} BRL。");
                 return await CheckStore(review);
             }
             return result with {Checkpoint="upseller-price-verified",Message=result.Message+$" UpSeller 同步售价为 {actual:0.00} BRL。"};

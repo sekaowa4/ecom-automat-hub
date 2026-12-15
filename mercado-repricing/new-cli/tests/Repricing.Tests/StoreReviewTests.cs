@@ -22,6 +22,19 @@ public class StoreReviewTests
     }
 
     [Fact]
+    public void MatchingCurrentSubsidyPriceStillRequiresNetComparison()
+    {
+        var scheduled=Plan with {Stage="scheduled-edit"};
+        Assert.True(StoreReview.RequiresCampaignCheck(scheduled,72m,72m));
+        var current=Original with {Promotions=[new("C-1","Promo","已预约","R$ 80,00",false,NetAmountText:"R$ 60,00"),
+            new("P-2","Other","Active","R$ 72,00",true,NetAmountText:"R$ 62,00")]};
+        var result=StoreReview.Compare(Review,scheduled,[current]);
+        Assert.Equal("subsidy-income-kept",result.Checkpoint);
+        Assert.Equal(RowStatus.Skipped,result.Status);
+        Assert.Contains("2.00",result.Message);
+    }
+
+    [Fact]
     public void ScheduledOfferDoesNotConfirmEffectivePrice()
     {
         var current=Original with {Promotions=[new("C-1","Promo","已预约","R$ 80,00",false),
