@@ -4,7 +4,7 @@ public record RawCell(string Text, bool IsFormula, bool IsNumeric, string? Displ
 public record RawRow(int SourceRow, Dictionary<string, RawCell> Cells);
 public record ImportSheet(string Name, string[] Headers, RawRow[] Rows);
 public record ColumnMapping(string Store="", string Sku="", string TargetPrice="", string? Site=null, string? ItemId=null, string? VariationId=null, string? PromotionId=null, string? BasePrice=null, string? AllowExit=null, string? AllowBaseChange=null, string? Note=null, string? Action=null);
-public record ValidateImportRequest(string Sheet, ColumnMapping Mapping, string? DefaultSite, bool AllStores=false, string? SelectedStoreId=null);
+public record ValidateImportRequest(string Sheet, ColumnMapping Mapping, string? DefaultSite, bool AllStores=false, string? SelectedStoreId=null, string[]? SelectedStoreIds=null);
 public record PriceInput(string Store, string Site, string Currency, string Sku, string? ItemId, string? VariationId, string? PromotionId, decimal TargetPrice, decimal? BasePrice, bool AllowExit, bool AllowBaseChange, string? Note, string? Action=null, string? StoreName=null);
 public record ValidatedRow(int SourceRow, string Sheet, Dictionary<string,string> Original, PriceInput? Input, string[] Errors, Dictionary<string,string>? Mapped=null);
 public record ValidationResult(Guid ValidationId, Guid ImportId, ValidatedRow[] Rows, ZiniaoStore[]? Stores=null, string[]? Warnings=null);

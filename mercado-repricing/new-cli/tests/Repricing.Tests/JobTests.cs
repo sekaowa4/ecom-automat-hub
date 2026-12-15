@@ -7,7 +7,7 @@ public class JobTests : IDisposable
     [Theory] [InlineData(75,false,null,false,"活动内降价")] [InlineData(90,true,null,false,"退出后重新报名")] [InlineData(110,false,120,true,"修改基础售价")]
     public async Task ThreeRoutesAreExplicitlySimulated(int target,bool exit,int? basePrice,bool change,string route){var r=await new SimulationExecutor(0).ExecuteAsync(StorageTests.Input(target,exit,basePrice,change),default);Assert.Equal(RowStatus.Simulated,r.Status);Assert.Equal(route,r.Route);Assert.Contains("模拟",r.Message);}
     [Fact]
-    public void TwoDifferentStoreBatchesRunAndVerifyIndependently()
+    public void ThreeDifferentStoreBatchesRunAndVerifyIndependently()
     {
         var store=new JobStore(directory);
         JobDetail Create(string id)
@@ -22,7 +22,8 @@ public class JobTests : IDisposable
         Assert.True(store.TryStart(first.Summary.Id));
         Assert.False(store.TryStart(duplicate.Summary.Id));
         Assert.True(store.TryStart(second.Summary.Id));
-        Assert.False(store.TryStart(Create("103").Summary.Id));
+        Assert.True(store.TryStart(Create("103").Summary.Id));
+        Assert.False(store.TryStart(Create("104").Summary.Id));
         var firstRow=store.ClaimNext(first.Summary.Id)!;
         Assert.Null(store.ClaimNext(first.Summary.Id));
         store.WaitForVerification(first.Summary.Id,firstRow.Id,"verify");

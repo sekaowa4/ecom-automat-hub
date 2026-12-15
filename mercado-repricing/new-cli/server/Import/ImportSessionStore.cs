@@ -20,7 +20,15 @@ public class ImportSessionStore(PriceValidator validator)
                 var mercado=(stores??[]).Where(s=>s.Platform.Contains("MercadoLibre",StringComparison.OrdinalIgnoreCase)).ToArray();
                 scope=mercado.Where(s=>s.Platform.Contains("巴西")).GroupBy(s=>s.Id).Select(g=>g.First()).ToArray();
                 warnings=mercado.Where(s=>!s.Platform.Contains("巴西")).Select(s=>$"{s.Name}：当前不支持此站点，未纳入任务").ToArray();
-                if(request.SelectedStoreId!=null)
+                if(request.SelectedStoreIds is {} ids)
+                {
+                    if(request.SelectedStoreId!=null||ids.Length is <1 or >3||ids.Distinct().Count()!=ids.Length)
+                        throw new AppException("请选择一到三家不同的店铺。",409);
+                    scope=scope.Where(s=>ids.Contains(s.Id)).ToArray();
+                    if(scope.Length!=ids.Length)throw new AppException("部分店铺已不可用，请刷新店铺列表后重新选择。",409);
+                    warnings=[];
+                }
+                else if(request.SelectedStoreId!=null)
                 {
                     scope=scope.Where(s=>s.Id==request.SelectedStoreId).ToArray();
                     if(scope.Length!=1)throw new AppException("所选店铺已不可用或不支持当前站点，请刷新店铺列表后重新选择。",409);

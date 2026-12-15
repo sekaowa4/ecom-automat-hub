@@ -151,8 +151,8 @@
   },
   {
     "path": "server/Api/JobEndpoints.cs",
-    "bytes": 6358,
-    "sha256": "3d2f49fb332e5a1c6c7f678a1e4c5a557e3a5d24d32681a4b258371e3c5b313e"
+    "bytes": 6435,
+    "sha256": "c250a3c7143b012c77d25c0a49b800869550a86945d8760c31c35bb7dc14f1f9"
   },
   {
     "path": "server/Api/LabelEndpoints.cs",
@@ -181,8 +181,8 @@
   },
   {
     "path": "server/Contracts.cs",
-    "bytes": 4598,
-    "sha256": "a8e441db358fbfcc1e71ccefcf8bc60b1dc959844d352d4b12208017421255f2"
+    "bytes": 4631,
+    "sha256": "c7da7c99247db163cdf73181ca77d9f6847e02f72f268d435e42004f399d276a"
   },
   {
     "path": "server/Dashboard/DashboardBatches.cs",
@@ -421,8 +421,8 @@
   },
   {
     "path": "server/Import/ImportSessionStore.cs",
-    "bytes": 3729,
-    "sha256": "680697308eabdc01ab820247c2cccc1dcd64d0dda995146cfffec4c0cbacfed7"
+    "bytes": 4285,
+    "sha256": "8736d33ca3fa8c7b3f72c046e1a24ea8b819cb905f18bb32d482a1937a83e32d"
   },
   {
     "path": "server/Import/PriceValidator.cs",
@@ -436,8 +436,8 @@
   },
   {
     "path": "server/Jobs/JobRunner.cs",
-    "bytes": 12517,
-    "sha256": "65bd442ac6dacca9964296d1a07c4d17f6853e23772f8b1c4fe8bfe02eca3db5"
+    "bytes": 12506,
+    "sha256": "673a660c6cad216592dd020f0e804d1625b880fb8571fe7446db6fb5cee6551b"
   },
   {
     "path": "server/Jobs/VerificationNotifier.cs",
@@ -511,8 +511,8 @@
   },
   {
     "path": "server/Storage/JobStore.cs",
-    "bytes": 52817,
-    "sha256": "97e9c362a397eb11979094bb89c46332146ca52f1dd3be738dc70082aa5c3dce"
+    "bytes": 52981,
+    "sha256": "91d0310c169785007f13e121c9fd1a79fdb148a62f8b98915380d58d6a74d9f3"
   },
   {
     "path": "server/appsettings.json",
@@ -846,8 +846,8 @@
   },
   {
     "path": "tests/Repricing.Tests/JobTests.cs",
-    "bytes": 3907,
-    "sha256": "bb3f53261d92f9f31d8b763df8b28997e00632de044c7ba0178c32797d167e0d"
+    "bytes": 3972,
+    "sha256": "c2317d0f2ec2cffb5824b53f193c69ae99a8f6ba95941f07648dc585b5bf99b9"
   },
   {
     "path": "tests/Repricing.Tests/LabelTests.cs",
@@ -1281,8 +1281,8 @@
   },
   {
     "path": "web/src/components/JobProgress.tsx",
-    "bytes": 5567,
-    "sha256": "3bf778305596a6b4b9c08312efecf0ac6f37f22852c1d2cf40ac77225cf127d7"
+    "bytes": 5655,
+    "sha256": "435abc6b248a99c06e9f07e2ddfdc2aec98311d9777e0171ce302c4efa189ecf"
   },
   {
     "path": "web/src/components/MercadoLogo.tsx",
@@ -1436,8 +1436,8 @@
   },
   {
     "path": "web/src/pages/Workbench.tsx",
-    "bytes": 18620,
-    "sha256": "d61ed8d48412758b0a0b3bc7a21673f16076376d8d05a870af7680c8751cc24d"
+    "bytes": 20594,
+    "sha256": "d91d7cda8a72e28af63ffd79fdd7d58bef788f1f152d2e6d681106af8e609a1e"
   },
   {
     "path": "web/src/skins.css",

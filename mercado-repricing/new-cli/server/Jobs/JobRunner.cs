@@ -37,10 +37,10 @@ public class JobRunner(JobStore store,IPriceExecutor executor,ZiniaoReadOnlyExec
         lock(executionGate)
         {
             if(subsidyRunning||stopping.Count!=0||!idleCleanup.IsCompleted||inFlight.Count!=0||store.ActiveId()!=null)
-                throw new AppException("请先等待当前批次完成或暂停，再启动双店并行。",409);
+                throw new AppException("请先等待当前批次完成或暂停，再启动多店并行。",409);
             if(jobs.Any(job=>store.Get(job.Summary.Id).Summary.Status!=JobStatus.Ready))
                 throw new AppException("该检查结果已创建任务，请到任务记录查看。",409);
-            if(jobs.Length!=2||!store.TryStartStoreBatches(jobs[0].Summary.Id,jobs[1].Summary.Id))throw new AppException("未能启动双店批次，请查看任务记录。",409);
+            if(!store.TryStartStoreBatches(jobs.Select(job=>job.Summary.Id).ToArray()))throw new AppException("未能启动多店批次，请查看任务记录。",409);
         }
     }
     public bool RetryReviews(Guid id){lock(executionGate)return !subsidyRunning&&inFlight.Count==0&&idleCleanup.IsCompleted&&(store.RetryWeekendReviews(id)||store.RetryPriceCutReviews(id));}

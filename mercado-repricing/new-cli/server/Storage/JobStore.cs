@@ -42,6 +42,7 @@ public class JobStore
             for(var i=0;i<inputs.Length;i++){var child=row with{Id=i==0?row.Id:Guid.NewGuid(),Source=row.Source with{Input=inputs[i] with{AllowExit=source.AllowExit}},Status=RowStatus.Pending,Attempts=0,Message=campaignSplit?$"精确商品 {inputs[i].ItemId} 的普通活动 {inputs[i].PromotionId}，独立执行与核验。":$"精确 SKU 对应商品 {inputs[i].ItemId}，独立执行与核验。",Checkpoint=campaignSplit?"cut-split-campaign":"cut-split-item",Observation=null};if(i==0)SaveRow(db,child);else Run(db,"INSERT INTO job_rows VALUES($0,$1,$2,$3)",child.Id.ToString(),id.ToString(),ordinal++,JsonSerializer.Serialize(child));}
             SaveSummary(db,job.Summary with{Total=job.Summary.Total+inputs.Length-1});Event(db,id,campaignSplit?$"{source.Sku} · 商品 {inputs[0].ItemId} 拆分为 {inputs.Length} 个明确普通活动：{string.Join("、",campaignIds)}；各活动独立保存与回读。":$"{source.Sku} · 拆分为 {inputs.Length} 个精确匹配商品：{string.Join("、",inputs.Select(x=>x.ItemId))}；各商品独立保存与核验。");tx.Commit();}
     }
+    public JobSummary[] ListActive(){lock(gate){using var db=Open();return ActiveIds(db).Select(id=>Get(db,id).Summary).ToArray();}}
     public JobSummary[] List(){lock(gate){using var db=Open();using var c=Command(db,"SELECT id FROM jobs ORDER BY rowid DESC");using var r=c.ExecuteReader();var ids=new List<Guid>();while(r.Read())ids.Add(Guid.Parse(r.GetString(0)));r.Close();return ids.Select(id=>Get(db,id).Summary).ToArray();}}
     public JobDetail Create(ValidationSnapshot validation,ExecutionMode mode,bool mixedPrices=false,bool basePrices=false,bool subsidyExits=false,bool incomePriority=false)
     {
@@ -57,8 +58,8 @@ public class JobStore
     public JobDetail[] CreatePriceCutStoreBatches(ValidationSnapshot validation, bool mixedPrices, bool basePrices, bool subsidyExits)
     {
         var groups=validation.Rows.Where(row=>row.Input!=null).GroupBy(row=>row.Input!.Store).ToArray();
-        if(groups.Length!=2||groups.Any(group=>!System.Text.RegularExpressions.Regex.IsMatch(group.Key,@"^[1-9][0-9]{0,29}$")))
-            throw new AppException("双店并行需要两家已解析为紫鸟店铺 ID 的店铺。",409);
+        if(groups.Length is <2 or >3||groups.Any(group=>!System.Text.RegularExpressions.Regex.IsMatch(group.Key,@"^[1-9][0-9]{0,29}$")))
+            throw new AppException("并行调价需要两到三家已解析为紫鸟店铺 ID 的店铺。",409);
         var invalid=validation.Rows.Where(row=>row.Input==null);
         return groups.Select((group,index)=>{
             var key=System.Text.Encoding.UTF8.GetBytes($"{validation.Id:N}:{group.Key}");
@@ -137,9 +138,9 @@ public class JobStore
     {
         lock(gate){using var db=Open();using var tx=db.BeginTransaction();var started=TryStart(db,id);if(started)tx.Commit();return started;}
     }
-    public bool TryStartStoreBatches(Guid first,Guid second)
+    public bool TryStartStoreBatches(params Guid[] ids)
     {
-        lock(gate){using var db=Open();using var tx=db.BeginTransaction();if(ActiveIds(db).Length!=0||!TryStart(db,first)||!TryStart(db,second))return false;tx.Commit();return true;}
+        lock(gate){using var db=Open();using var tx=db.BeginTransaction();if(ids.Length is <2 or >3||ActiveIds(db).Length!=0||!ids.All(id=>TryStart(db,id)))return false;tx.Commit();return true;}
     }
     bool TryStart(SqliteConnection db,Guid id)
     {
@@ -173,8 +174,8 @@ public class JobStore
     {
         var active=ActiveIds(db).Where(id=>id!=job.Summary.Id).ToArray();
         if(active.Length==0)return true;
-        if(active.Length>=2||ParallelStore(job) is not {} target)return false;
-        return ParallelStore(Get(db,active[0])) is {} existing&&existing!=target;
+        if(active.Length>=3||ParallelStore(job) is not {} target)return false;
+        return active.All(id=>ParallelStore(Get(db,id)) is {} existing&&existing!=target);
     }
     static Guid[] ActiveIds(SqliteConnection db)
     {

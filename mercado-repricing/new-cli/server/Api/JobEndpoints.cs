@@ -6,6 +6,7 @@ public static class JobEndpoints
 {
     public static void MapJobs(this WebApplication app)
     {
+        app.MapGet("/api/jobs/active",(JobStore store)=>store.ListActive());
         app.MapGet("/api/jobs",(JobStore store)=>store.List());
         app.MapPost("/api/jobs/{id:guid}/retry-reviews",(Guid id,JobRunner runner)=>{if(!runner.RetryReviews(id))throw new AppException("当前批次没有可安全恢复的待核对行，或另一批任务正在执行。",409);return Results.Ok();});
         app.MapGet("/api/verification",(JobStore store)=>Results.Json(store.CurrentVerification()));
