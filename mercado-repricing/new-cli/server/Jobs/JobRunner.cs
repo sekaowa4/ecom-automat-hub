@@ -100,8 +100,15 @@ public class JobRunner(JobStore store,IPriceExecutor executor,ZiniaoReadOnlyExec
         }
     }
 
-    async Task<ExecutionResult> ConfirmUpSellerPrice(Guid id, JobRow row, ExecutionResult result, CancellationToken ct)
+    async Task<ExecutionResult> ConfirmUpSellerPrice(Guid id, JobRow row, ExecutionResult result, IZiniaoReader client, CancellationToken ct)
     {
+        var saved=store.Get(id).Rows.Single(r=>r.Id==row.Id).PriceCut;
+        async Task<ExecutionResult> CheckStore(ExecutionResult review)
+        {
+            if(saved==null)return review;
+            store.SaveReadback(id,row.Id,review);
+            return await StoreReview.ReadAsync(client,review,saved,ct);
+        }
         var timer=System.Diagnostics.Stopwatch.StartNew();
         ExecutionResult Review(string message)=>result with {Status=RowStatus.NeedsReview,Checkpoint="upseller-price-review",Message=message,Retryable=false};
         try
@@ -109,9 +116,13 @@ public class JobRunner(JobStore store,IPriceExecutor executor,ZiniaoReadOnlyExec
             if(result.Observation is not {CurrentPrice: decimal expected} observed)
                 return Review("平台已处理，缺少可比较的当前售价，UpSeller 回读待核对。");
             var input=row.Source.Input!;
-            var saved=row.PriceCut;
+            if(saved is {Stage:"price"} && row.Checkpoint=="upseller-price-review")
+                expected=input.TargetPrice;
+            if(saved!=null && (saved.Input.Sku!=input.Sku || saved.Store.Id!=observed.StoreId ||
+                saved.Product.ItemId!=observed.ItemId || saved.Input.TargetPrice!=input.TargetPrice))
+                return Review("提交记录与回读商品不一致。");
             string storeName;
-            if(saved!=null && saved.Store.Id==observed.StoreId && saved.Product.ItemId==observed.ItemId && saved.Input.Sku==input.Sku)
+            if(saved!=null)
                 storeName=saved.Store.Name;
             else
             {
@@ -120,20 +131,27 @@ public class JobRunner(JobStore store,IPriceExecutor executor,ZiniaoReadOnlyExec
                 storeName=stores[0].Name;
             }
             var (actual,_)=await upSeller!.ConfirmSyncedPrice(storeName,input,observed.ItemId,expected,null,ct);
-            if(actual!=expected)return Review($"平台已处理，UpSeller 同步售价 {actual:0.00} BRL，与后台读数 {expected:0.00} BRL 不一致。");
+            if(actual!=expected)
+            {
+                var review=Review($"UpSeller 同步售价 {actual:0.00} BRL，后台读数 {expected:0.00} BRL。");
+                return await CheckStore(review);
+            }
             return result with {Checkpoint="upseller-price-verified",Message=result.Message+$" UpSeller 同步售价为 {actual:0.00} BRL。"};
         }
+        catch(VerificationRequiredException){throw;}
         catch(OperationCanceledException) when(ct.IsCancellationRequested){throw;}
         catch(Exception e) when(e is AppException or HttpRequestException or OperationCanceledException or System.Text.Json.JsonException or InvalidOperationException or IOException)
         {
-            return Review("平台已处理，UpSeller 同步回读未确认。"+(e is AppException {Status:422 or 502 or 503 or 504}?e.Message:$"（{e.GetType().Name}）")) with {RetryReason=Repricing.Move.UpSellerMove.PriceRetryReason(e)};
+            var review=Review("平台已处理，UpSeller 同步回读未确认。"+(e is AppException {Status:422 or 502 or 503 or 504}?e.Message:$"（{e.GetType().Name}）")) with {RetryReason=Repricing.Move.UpSellerMove.PriceRetryReason(e)};
+            return saved!=null && e is AppException {Status:422} && e.Message.Contains("商品未唯一匹配")
+                ? await CheckStore(review) : review;
         }
         finally { store.AddEvent(id,$"UpSeller 同步回读耗时 {timer.ElapsedMilliseconds}ms"); }
     }
 
     async Task ExecuteRowAsync(Guid id,JobRow row,Work work,IZiniaoReader client,ZiniaoPriceCutExecutor cutter,CancellationToken stoppingToken)
     {
-                    try{client.SetExecutionReporter(metric=>store.AddEvent(id,$"{row.Source.Input?.Sku} · 耗时 · {metric.Stage} · {metric.ElapsedMs}ms · CDP {metric.Commands}次 · 整页跳转 {metric.Navigations}次"));client.SetVerificationReporter(update=>store.RecordVerification(id,row.Id,update));var job=store.Get(id);var summary=job.Summary;var mode=summary.Mode;var result=row.Checkpoint=="upseller-price-review"?new ExecutionResult(RowStatus.Succeeded,row.Route,"重新核对已提交价格。",row.Checkpoint,row.Observation):mode==ExecutionMode.WeekendEnrollment?await new WeekendEnrollmentExecutor((IZiniaoPriceCutClient)client).ExecuteAsync(row.Source.Input!,summary.Weekend??throw new AppException("周末任务缺少已冻结日期。",409),plan=>store.SavePriceCutPlan(id,row.Id,plan),work.Cancellation.Token,row.PriceCut,job.Rows.Where(r=>r.Source.Input!=null).Select(r=>r.Source.Input!).ToArray()):mode==ExecutionMode.PriceCut?await cutter.ExecuteAsync(summary.SubsidyExits?row.Source.Input! with{AllowExit=true}:row.Source.Input!,plan=>store.SavePriceCutPlan(id,row.Id,plan),work.Cancellation.Token,row.PriceCut,summary.MixedPrices,summary.BasePrices,job.Rows.Where(r=>r.Source.Input!=null).Select(r=>r.Source.Input!).ToArray(),incomePriority:summary.IncomePriority):await (mode==ExecutionMode.Simulation?executor:(IPriceExecutor)reader).ExecuteAsync(row.Source.Input!,work.Cancellation.Token);if(client is NativeZiniao&&upSeller!=null&&result.Status==RowStatus.Succeeded&&result.Checkpoint is not ("upseller-base-verified" or "upseller-rejoin-verified")&&mode is (ExecutionMode.PriceCut or ExecutionMode.WeekendEnrollment))result=await ConfirmUpSellerPrice(id,row,result,work.Cancellation.Token);if(result.SplitInputs is {} inputs)store.SplitPriceCutRow(id,row.Id,inputs);else store.UpdateRow(id,row.Id,result);}
+                    try{client.SetExecutionReporter(metric=>store.AddEvent(id,$"{row.Source.Input?.Sku} · 耗时 · {metric.Stage} · {metric.ElapsedMs}ms · CDP {metric.Commands}次 · 整页跳转 {metric.Navigations}次"));client.SetVerificationReporter(update=>store.RecordVerification(id,row.Id,update));var job=store.Get(id);var summary=job.Summary;var mode=summary.Mode;var result=row.Checkpoint=="upseller-price-review"?new ExecutionResult(RowStatus.Succeeded,row.Route,"重新核对已提交价格。",row.Checkpoint,row.Observation):mode==ExecutionMode.WeekendEnrollment?await new WeekendEnrollmentExecutor((IZiniaoPriceCutClient)client).ExecuteAsync(row.Source.Input!,summary.Weekend??throw new AppException("周末任务缺少已冻结日期。",409),plan=>store.SavePriceCutPlan(id,row.Id,plan),work.Cancellation.Token,row.PriceCut,job.Rows.Where(r=>r.Source.Input!=null).Select(r=>r.Source.Input!).ToArray()):mode==ExecutionMode.PriceCut?await cutter.ExecuteAsync(summary.SubsidyExits?row.Source.Input! with{AllowExit=true}:row.Source.Input!,plan=>store.SavePriceCutPlan(id,row.Id,plan),work.Cancellation.Token,row.PriceCut,summary.MixedPrices,summary.BasePrices,job.Rows.Where(r=>r.Source.Input!=null).Select(r=>r.Source.Input!).ToArray(),incomePriority:summary.IncomePriority):await (mode==ExecutionMode.Simulation?executor:(IPriceExecutor)reader).ExecuteAsync(row.Source.Input!,work.Cancellation.Token);if(client is NativeZiniao&&upSeller!=null&&result.Status==RowStatus.Succeeded&&result.Checkpoint is not ("upseller-base-verified" or "upseller-rejoin-verified" or "store-price-verified")&&mode is (ExecutionMode.PriceCut or ExecutionMode.WeekendEnrollment))result=await ConfirmUpSellerPrice(id,row,result,client,work.Cancellation.Token);if(result.SplitInputs is {} inputs)store.SplitPriceCutRow(id,row.Id,inputs);else store.UpdateRow(id,row.Id,result);}
                     catch(OperationCanceledException)when(work.Cancellation.IsCancellationRequested&&!stoppingToken.IsCancellationRequested){}
                     catch(VerificationRequiredException e){store.WaitForVerification(id,row.Id,e.Message);}
                     catch(AppException e){logger.LogWarning(e,"任务校验未通过，SKU {Sku}",row.Source.Input?.Sku);store.UpdateRow(id,row.Id,new(RowStatus.NeedsReview,"执行校验",e.Message,"guard-review",RetryReason:TransientRetry.FromException(e)));}

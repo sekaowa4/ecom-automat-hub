@@ -99,12 +99,26 @@ internal sealed class ZiniaoBridge(IConfiguration configuration)
                 if(!Uri.TryCreate(url,UriKind.Absolute,out var uri)||uri.Scheme!="https"||
                     uri.Host is not ("vendedores.mercadolivre.com.br" or "www.mercadolivre.com.br"))
                     throw new AppException("新版紫鸟仅允许导航至已确认的美客多站点。",422);
-                try{await Call(ct,"page","visit","--store-id",store,"--target-id",tab,"--url",url,"--wait-until","domcontentloaded","--timeout","20000");}
+                // Some CLI versions acknowledge a visit on stderr only. Verify the bound tab itself.
+                try
+                {
+                    await CallInput(null,ct,["page","visit","--store-id",store,"--target-id",tab,
+                        "--url",url,"--wait-until","domcontentloaded","--timeout","20000"],allowTextSuccess:true);
+                }
                 catch(AppException)when(!ct.IsCancellationRequested)
                 {
-                    if((await Frame()).GetProperty("url").GetString()!=url)throw;
+                    var recovered=await Frame();
+                    if(recovered.GetProperty("url").GetString()!=url)throw;
+                    return JsonSerializer.SerializeToElement(new{loaderId=recovered.GetProperty("loaderId").GetString()});
                 }
                 var frame=await Frame();
+                if(frame.GetProperty("url").GetString()!=url)
+                {
+                    await Task.Delay(700,ct);
+                    frame=await Frame();
+                    if(frame.GetProperty("url").GetString()!=url)
+                        throw new AppException("紫鸟页面导航失败，当前标签未到达请求地址。",409);
+                }
                 return JsonSerializer.SerializeToElement(new{loaderId=frame.GetProperty("loaderId").GetString()});
             case "Input.dispatchMouseEvent":
                 if(args.GetProperty("type").GetString()!="mouseReleased")return JsonSerializer.SerializeToElement(new{});

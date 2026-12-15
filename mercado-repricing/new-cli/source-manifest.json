@@ -291,8 +291,8 @@
   },
   {
     "path": "server/Execution/NativeZiniao.cs",
-    "bytes": 26344,
-    "sha256": "bc0874e7da035f33ee3a988eee4738805517c7bd9d8fe0d2fcbed1a5ea2e8b4f"
+    "bytes": 27149,
+    "sha256": "55196965c796e53cb9c11fe7cdae34cdad949c666507e77d050861e51ea019be"
   },
   {
     "path": "server/Execution/OrdinaryCampaignIncreaseExecutor.cs",
@@ -340,6 +340,11 @@
     "sha256": "6c89bd7490bac3852258d98a3bea0692015247ce94d108832c9d30468f3aa94f"
   },
   {
+    "path": "server/Execution/StoreReview.cs",
+    "bytes": 3494,
+    "sha256": "1f65605cd77e467b1b373dfd4e47d93b9b4424b8c19f5248e3ea16e245cfd41d"
+  },
+  {
     "path": "server/Execution/SubsidyEligibility.cs",
     "bytes": 1934,
     "sha256": "e413e34a37471451d4e981d34a6d27f05122ded70426da1105be5c8e89022833"
@@ -376,8 +381,8 @@
   },
   {
     "path": "server/Execution/ZiniaoBridge.cs",
-    "bytes": 10045,
-    "sha256": "0d927135ed18d93f1e0b043fdd6453d26ee3f10f37f7a8fc3dde3e2fe5de8fee"
+    "bytes": 10797,
+    "sha256": "4e485964bcb29cd88172276b65a35b5681d78d38806ec13f2548fb9102586f8c"
   },
   {
     "path": "server/Execution/ZiniaoDiscountBaseExecutor.cs",
@@ -431,8 +436,8 @@
   },
   {
     "path": "server/Jobs/JobRunner.cs",
-    "bytes": 11540,
-    "sha256": "b983e2612d3a4ea69d82d3a6fbb887577d717064ccb256de97efc442d96a3ebc"
+    "bytes": 12468,
+    "sha256": "5cea1f0b5ffd14d4407965ae60074bb7113d5b7e8a449d90a246cabaf8c14923"
   },
   {
     "path": "server/Jobs/VerificationNotifier.cs",
@@ -506,8 +511,8 @@
   },
   {
     "path": "server/Storage/JobStore.cs",
-    "bytes": 52204,
-    "sha256": "07ce13aced2ba4aa95ab8308f6923647b15bfdf6a77e1aa2fa201d6b68a0a99c"
+    "bytes": 52817,
+    "sha256": "97e9c362a397eb11979094bb89c46332146ca52f1dd3be738dc70082aa5c3dce"
   },
   {
     "path": "server/appsettings.json",
@@ -948,6 +953,11 @@
     "path": "tests/Repricing.Tests/StorageTests.cs",
     "bytes": 12658,
     "sha256": "9bab737ee55bb1ab8966db316582cb1100c3765189fd4aeaf650b0592119725b"
+  },
+  {
+    "path": "tests/Repricing.Tests/StoreReviewTests.cs",
+    "bytes": 1796,
+    "sha256": "8521b8199eef14be43a1863c56f9a5dcd5dad01f367ff497f6ad8da931ba5a4b"
   },
   {
     "path": "tests/Repricing.Tests/UpSellerBasePriceTests.cs",

@@ -245,12 +245,23 @@ public class JobStore
         return siblings.All(s=>rows.Any(r=>r.Sku==s))&&rows.Select(r=>r.TargetPrice).Distinct().Count()==1;
     }
     public VerificationNotice? CurrentVerification(){lock(gate){using var db=Open();using var c=Command(db,"SELECT payload FROM jobs WHERE status IN ('AwaitingVerification','Verifying') LIMIT 1");return c.ExecuteScalar() is string s?Read<JobSummary>(s).Verification:null;}}
+    public void SaveReadback(Guid id,Guid rowId,ExecutionResult review)
+    {
+        lock(gate)
+        {
+            using var db=Open();
+            var row=Get(db,id).Rows.Single(r=>r.Id==rowId);
+            if(row.Status!=RowStatus.Running)throw new AppException("任务状态已变化。",409);
+            SaveRow(db,row with {Checkpoint=review.Checkpoint,Observation=review.Observation,
+                Route=review.Route,Message=review.Message+" 正在店铺只读复核。"});
+        }
+    }
     public void WaitForVerification(Guid id,Guid rowId,string message)
     {
         lock(gate){using var db=Open();var job=Get(db,id);var row=job.Rows.Single(r=>r.Id==rowId);
             if(job.Summary.Status is not JobStatus.Running and not JobStatus.Pausing and not JobStatus.Verifying||row.Status!=RowStatus.Running)throw new AppException("任务状态已变化，不能进入验证等待。",409);
             var input=row.Source.Input!;var notice=new VerificationNotice(Guid.NewGuid(),id,rowId,input.Store,input.StoreName??input.Store,input.Sku,message,DateTimeOffset.UtcNow);
-            using var tx=db.BeginTransaction();SaveRow(db,row with{Status=RowStatus.AwaitingVerification,Checkpoint="verification-wait",Message=message});SaveSummary(db,job.Summary with{Status=JobStatus.AwaitingVerification,Verification=notice});Event(db,id,$"{input.Sku} · 需要人工验证，已暂停整批，点击继续前不再操作店铺。");tx.Commit();}
+            using var tx=db.BeginTransaction();SaveRow(db,row with{Status=RowStatus.AwaitingVerification,Checkpoint=row.Checkpoint=="upseller-price-review"?row.Checkpoint:"verification-wait",Message=message});SaveSummary(db,job.Summary with{Status=JobStatus.AwaitingVerification,Verification=notice});Event(db,id,$"{input.Sku} · 需要人工验证，已暂停整批，点击继续前不再操作店铺。");tx.Commit();}
     }
     public bool ContinueAfterVerification(Guid id,Guid requestId)
     {
@@ -258,7 +269,7 @@ public class JobStore
             if(notice==null||notice.Automatic||notice.RequestId!=requestId||job.Summary.Status is not JobStatus.AwaitingVerification and not JobStatus.Paused)return false;
             if(!CanRunAlongside(db,job))return false;
             var row=job.Rows.Single(r=>r.Id==notice.RowId);if(row.Status!=RowStatus.AwaitingVerification)return false;
-            using var tx=db.BeginTransaction();SaveRow(db,row with{Status=RowStatus.Pending,Checkpoint="verification-resume",Message="已请求继续，先核验验证状态和原提交结果。"});SaveSummary(db,job.Summary with{Status=JobStatus.Running,Verification=null});Event(db,id,$"{notice.Sku} · 人工点击继续；先重新读取验证状态及商品，不盲目重复提交。");tx.Commit();return true;}
+            using var tx=db.BeginTransaction();SaveRow(db,row with{Status=RowStatus.Pending,Checkpoint=row.Checkpoint=="upseller-price-review"?row.Checkpoint:"verification-resume",Message="已请求继续，先核验验证状态和原提交结果。"});SaveSummary(db,job.Summary with{Status=JobStatus.Running,Verification=null});Event(db,id,$"{notice.Sku} · 人工点击继续；先重新读取验证状态及商品，不盲目重复提交。");tx.Commit();return true;}
     }
     public void SavePriceCutPlan(Guid id,Guid rowId,Execution.PriceCutPlan plan)
     {

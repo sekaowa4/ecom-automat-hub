@@ -15,21 +15,30 @@ public class NativeZiniao(IConfiguration config,Repricing.Move.UpSellerMove? upS
         {
             var (current,basePrice)=await upSeller.ConfirmSyncedPrice(plan.Store.Name,plan.Input,plan.Product.ItemId,plan.Input.TargetPrice,plan.BasePrice,ct);
             if(current!=plan.Input.TargetPrice||basePrice!=plan.BasePrice)
-                return Review($"重报已提交，UpSeller 多次同步后售价 {current:0.00} BRL 或原价 {basePrice:0.00} BRL 与预期不符，保留提交记录。");
+                return await StoreReview.ReadAsync(this,Review($"重报已提交，UpSeller 多次同步后售价 {current:0.00} BRL 或原价 {basePrice:0.00} BRL 与预期不符，保留提交记录。"),plan,ct);
             var observed=new PriceObservation(plan.Store.Id,plan.Product.ItemId,plan.Product.Title,plan.Product.BasePriceText,current,0,[],DateTimeOffset.UtcNow)
                 {ReadbackNote="UpSeller 同步核对商品售价和原价。"};
             return new(RowStatus.Succeeded,"退出后重报提价",$"UpSeller 已同步确认生效售价 {current:0.00} BRL、原价 {basePrice:0.00} BRL。","upseller-rejoin-verified",observed);
         }
+        catch(VerificationRequiredException){throw;}
         catch(OperationCanceledException) when(ct.IsCancellationRequested){throw;}
         catch(Exception e) when(e is AppException or HttpRequestException or OperationCanceledException or JsonException or InvalidOperationException or IOException)
         {
-            return Review("重报已提交，UpSeller 同步价格暂未确认，保留提交记录。"+(e is AppException {Status:422 or 502 or 503 or 504}?e.Message:$"（{e.GetType().Name}）")) with {RetryReason=Repricing.Move.UpSellerMove.PriceRetryReason(e)};
+            var review=Review("重报已提交，UpSeller 同步价格暂未确认，保留提交记录。"+(e is AppException {Status:422 or 502 or 503 or 504}?e.Message:$"（{e.GetType().Name}）")) with {RetryReason=Repricing.Move.UpSellerMove.PriceRetryReason(e)};
+            return e is AppException {Status:422} && e.Message.Contains("商品未唯一匹配")
+                ? await StoreReview.ReadAsync(this,review,plan,ct) : review;
         }
     }
     public async Task<ExecutionResult?> ExecuteUpSellerBaseAsync(ZiniaoStore store,PriceInput input,Action<PriceCutPlan> checkpoint,PriceCutPlan? previous,CancellationToken ct){
         using var timing=Track("UpSeller原价完整流程");
         if(upSeller==null)return null;
-        return await upSeller.ExecuteBasePrice(store,input,checkpoint,previous,ct,executionReporter);
+        var saved=previous;
+        var result=await upSeller.ExecuteBasePrice(store,input,plan=>{checkpoint(plan);saved=plan;},previous,ct,executionReporter);
+        if(result.Status!=RowStatus.NeedsReview || result.RetryReason!=null || input.ItemId==null)return result;
+        if(saved==null && !result.Message.Contains("未唯一匹配"))return result;
+        var binding=saved??new PriceCutPlan(store,input,new(input.ItemId,input.Sku,"","",[]),"",0,0,ChangeBase:true);
+        var detail=await StoreReview.ReadAsync(this,result,binding,ct);
+        return saved==null ? detail with {Retryable=false,RetryReason=null} : detail;
     }
     Action<VerificationUpdate>? verificationReporter;
     Action<ExecutionMetric>? executionReporter;
