@@ -12,6 +12,21 @@ public class NetworkRetryTests:IDisposable
         using(var db=new Microsoft.Data.Sqlite.SqliteConnection("Data Source="+Path.Combine(dir,"tasks.db")+";Pooling=False")){db.Open();using var c=db.CreateCommand();c.CommandText="UPDATE job_rows SET payload=json_set(payload,'$.Attempts',208) WHERE id=$id";c.Parameters.AddWithValue("$id",row.Id.ToString());c.ExecuteNonQuery();}
         Assert.Null(s.ClaimNext(j.Summary.Id));var saved=s.Get(j.Summary.Id);Assert.Equal(JobStatus.Completed,saved.Summary.Status);Assert.Equal(RowStatus.NeedsReview,saved.Rows.Single().Status);Assert.Equal(208,saved.Rows.Single().Attempts);Assert.Null(saved.Rows.Single().RetryAfter);
     }
+    [Theory]
+    [InlineData("upseller-price-review")]
+    [InlineData("upseller-rejoin-review")]
+    [InlineData("upseller-base-review")]
+    public void ClaimPreservesUpSellerRecovery(string checkpoint)
+    {
+        var clock=new Clock();
+        var store=new JobStore(dir,clock);
+        var id=store.Create(StorageTests.Snapshot(1),ExecutionMode.PriceCut).Summary.Id;
+        Assert.True(store.TryStart(id));
+        var row=store.ClaimNext(id)!;
+        store.UpdateRow(id,row.Id,new(RowStatus.NeedsReview,"回读","连接失败",checkpoint,RetryReason:"连接失败"));
+        clock.Now=clock.Now.AddMinutes(1);
+        Assert.Equal(checkpoint,store.ClaimNext(id)!.Checkpoint);
+    }
     sealed class Clock:TimeProvider{public DateTimeOffset Now=new(2026,10,31,0,0,0,TimeSpan.Zero);public override DateTimeOffset GetUtcNow()=>Now;}
     [Theory]
     [InlineData("读取 SKU-1 超时：加载搜索结果；未提交价格。")]

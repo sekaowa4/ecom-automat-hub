@@ -202,7 +202,9 @@ public class JobStore
                 SaveSummary(db,job.Summary with{Round=round});Event(db,id,$"第 {round} 轮开始，仅重试 {due.Length} 项未成功记录；已完成项不重复执行。");next=due[0];
             }
             if(next==null){SaveSummary(db,job.Summary with{Status=JobStatus.Completed});Event(db,id,"批次已结束，请查看逐行结果。");tx.Commit();return null;}
-            var attempt=next.Checkpoint=="verification-resume"&&next.PriceCutAttempt<next.Attempts?next.Attempts:next.Attempts+1;var label=job.Summary.Mode switch{ExecutionMode.Simulation=>"模拟",ExecutionMode.PriceCut=>"实际调价",ExecutionMode.WeekendEnrollment=>"周末活动报名",_=>"只读核对"};var running=next with{Status=RowStatus.Running,Attempts=attempt,Checkpoint=job.Summary.Mode==ExecutionMode.PriceCut?"cut-started":"read-or-simulation-started",Message=$"正在{label}，第 {attempt} 次尝试"};SaveRow(db,running);Event(db,id,$"第 {next.Source.SourceRow} 行 · {next.Source.Input!.Sku} · 开始{label}，第 {running.Attempts} 次尝试");tx.Commit();return running;
+            var attempt=next.Checkpoint=="verification-resume"&&next.PriceCutAttempt<next.Attempts?next.Attempts:next.Attempts+1;var label=job.Summary.Mode switch{ExecutionMode.Simulation=>"模拟",ExecutionMode.PriceCut=>"实际调价",ExecutionMode.WeekendEnrollment=>"周末活动报名",_=>"只读核对"};var running=next with{Status=RowStatus.Running,Attempts=attempt,Checkpoint=next.Checkpoint is "upseller-price-review" or "upseller-rejoin-review" or "upseller-base-review"
+                ? next.Checkpoint
+                : job.Summary.Mode==ExecutionMode.PriceCut?"cut-started":"read-or-simulation-started",Message=$"正在{label}，第 {attempt} 次尝试"};SaveRow(db,running);Event(db,id,$"第 {next.Source.SourceRow} 行 · {next.Source.Input!.Sku} · 开始{label}，第 {running.Attempts} 次尝试");tx.Commit();return running;
         }
     }
     public void UpdateRow(Guid jobId,Guid rowId,ExecutionResult result)

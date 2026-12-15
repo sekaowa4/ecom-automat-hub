@@ -109,6 +109,15 @@ public class ZiniaoPriceCutExecutor(IZiniaoPriceCutClient client)
         if(input.TargetPrice<=0||decimal.Round(input.TargetPrice,2)!=input.TargetPrice)return Review("目标价必须大于零且最多两位小数。");
         try
         {
+            // Submitted UpSeller checkpoints already bind the store and item. Recovery is read-only.
+            if(allowIncrease && previous!=null && previous.Input.Store==input.Store && client is NativeZiniao)
+            {
+                if(previous is {Rejoin:true,Stage:"join" or "campaign-join"})
+                    return await client.VerifyRejoinPriceAsync(previous,ct) ?? Review("UpSeller 回读不可用，保留重报记录。");
+                if(allowBaseChange && previous is {UpSellerOfferId:not null,Stage:"base-save"})
+                    return await client.ExecuteUpSellerBaseAsync(previous.Store,previous.Input,checkpoint,previous,ct)
+                        ?? Review("UpSeller 回读不可用，保留原价记录。");
+            }
             var stores=await ZiniaoReadOnlyExecutor.FindStoresAsync(client,input.Store,ct);
             if(stores.Length!=1)return Review("紫鸟店铺列表暂未返回唯一配置，下一轮重新读取，不更换店铺。",true);
             if(!stores[0].Platform.Contains("MercadoLibre",StringComparison.OrdinalIgnoreCase)||!stores[0].Platform.Contains("巴西"))return Review("紫鸟配置平台与巴西站不一致，不执行调价。");

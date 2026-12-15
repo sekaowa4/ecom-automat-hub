@@ -109,16 +109,24 @@ public class JobRunner(JobStore store,IPriceExecutor executor,ZiniaoReadOnlyExec
             if(result.Observation is not {CurrentPrice: decimal expected} observed)
                 return Review("平台已处理，缺少可比较的当前售价，UpSeller 回读待核对。");
             var input=row.Source.Input!;
-            var stores=await ZiniaoReadOnlyExecutor.FindStoresAsync(ziniao,observed.StoreId,ct);
-            if(stores.Length!=1)return Review("平台已处理，UpSeller 回读未能绑定店铺。");
-            var (actual,_)=await upSeller!.ConfirmSyncedPrice(stores[0].Name,input,observed.ItemId,expected,null,ct);
+            var saved=row.PriceCut;
+            string storeName;
+            if(saved!=null && saved.Store.Id==observed.StoreId && saved.Product.ItemId==observed.ItemId && saved.Input.Sku==input.Sku)
+                storeName=saved.Store.Name;
+            else
+            {
+                var stores=await ZiniaoReadOnlyExecutor.FindStoresAsync(ziniao,observed.StoreId,ct);
+                if(stores.Length!=1)return Review("平台已处理，UpSeller 回读未能绑定店铺。");
+                storeName=stores[0].Name;
+            }
+            var (actual,_)=await upSeller!.ConfirmSyncedPrice(storeName,input,observed.ItemId,expected,null,ct);
             if(actual!=expected)return Review($"平台已处理，UpSeller 同步售价 {actual:0.00} BRL，与后台读数 {expected:0.00} BRL 不一致。");
             return result with {Checkpoint="upseller-price-verified",Message=result.Message+$" UpSeller 同步售价为 {actual:0.00} BRL。"};
         }
         catch(OperationCanceledException) when(ct.IsCancellationRequested){throw;}
         catch(Exception e) when(e is AppException or HttpRequestException or OperationCanceledException or System.Text.Json.JsonException or InvalidOperationException or IOException)
         {
-            return Review("平台已处理，UpSeller 同步回读未确认。"+(e is AppException {Status:422 or 502 or 503 or 504}?e.Message:$"（{e.GetType().Name}）"));
+            return Review("平台已处理，UpSeller 同步回读未确认。"+(e is AppException {Status:422 or 502 or 503 or 504}?e.Message:$"（{e.GetType().Name}）")) with {RetryReason=Repricing.Move.UpSellerMove.PriceRetryReason(e)};
         }
         finally { store.AddEvent(id,$"UpSeller 同步回读耗时 {timer.ElapsedMilliseconds}ms"); }
     }

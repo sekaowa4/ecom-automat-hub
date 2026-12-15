@@ -46,12 +46,13 @@ public sealed partial class UpSellerMove {
     try{await Timed("UpSeller原价保存",async()=>{await Call("/api/mercado/product/edit-online-price",new{type=0,idList=new[]{id},value=input.TargetPrice},ct:ct);return true;});}
     catch(Exception e)when(e is AppException or HttpRequestException or TaskCanceledException){if(ct.IsCancellationRequested)throw;/* The checkpoint prevents replay; sync establishes the outcome. */}
    }
-   for(var n=0;n<2;n++){
+   // A fresh preflight sync at the target already supplies the first confirmation.
+   for(var n=unchanged?1:0;n<2;n++){
     current=await SyncRead();if(Amount(current,"price")!=input.TargetPrice||BasePriceRules(current)!=rules||!BaseTierAmountsMatch(current))return Review("同步后目标原价、其他价格规则或批发价计算未确认，保留检查点，不重复保存。");
    }
    var observation=new PriceObservation(store.Id,input.ItemId.Replace("MLB","",StringComparison.OrdinalIgnoreCase),Text(current,"title"),"R$ "+input.TargetPrice.ToString("0.00",CultureInfo.GetCultureInfo("pt-BR")),input.TargetPrice,0,[],DateTimeOffset.UtcNow){ReadbackNote="UpSeller两次独立同步任务均成功后，精确核验店铺、SKU、商品ID、原价、无折扣及其他价格字段。"};
    return new(attempted?RowStatus.Succeeded:RowStatus.Skipped,"UpSeller修改原价",attempted?"原价已通过两次同步回读确认为目标价；未重复提交。":"原价已是目标价，两次同步回读确认，无需重复保存。","upseller-base-verified",observation);
   }catch(OperationCanceledException)when(ct.IsCancellationRequested){throw;}
-  catch(Exception e)when(e is AppException or HttpRequestException or OperationCanceledException or System.Text.Json.JsonException or InvalidOperationException){return Review((attempted?"已记录提交，先同步回读，禁止重复保存。 ":"未提交价格。 ")+(e is AppException?e.Message:"UpSeller连接或响应未确认。"));}
+  catch(Exception e)when(e is AppException or HttpRequestException or OperationCanceledException or System.Text.Json.JsonException or InvalidOperationException){return Review((attempted?"已记录提交，先同步回读，禁止重复保存。 ":"未提交价格。 ")+(e is AppException?e.Message:"UpSeller连接或响应未确认。")) with {RetryReason=PriceRetryReason(e)};}
  }
 }

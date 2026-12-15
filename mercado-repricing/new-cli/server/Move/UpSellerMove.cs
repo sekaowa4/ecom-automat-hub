@@ -21,7 +21,11 @@ public sealed partial class UpSellerMove(UpSellerDashboard dashboard,IConfigurat
   catch(HttpRequestException e){throw new AppException($"UpSeller {path.Split('?')[0]} 连接失败（{e.HttpRequestError}）。",503);}
   catch(OperationCanceledException) when(!ct.IsCancellationRequested){throw new AppException($"UpSeller {path.Split('?')[0]} 请求超时。",504);}
   using var res=response;
-  if(!res.IsSuccessStatusCode)throw new AppException($"UpSeller {path.Split('?')[0]} 返回 HTTP {(int)res.StatusCode}。",502);
+  if(!res.IsSuccessStatusCode){
+   var status=(int)res.StatusCode;
+   var failure=status switch {408 or 504=>504,429 or 500 or 502 or 503=>503,_=>502};
+   throw new AppException($"UpSeller {path.Split('?')[0]} 返回 HTTP {status}。",failure);
+  }
   JsonNode node;
   try{node=JsonNode.Parse(await res.Content.ReadAsStringAsync(ct))??throw new AppException($"UpSeller {path.Split('?')[0]} 返回空响应。",502);}
   catch(System.Text.Json.JsonException){throw new AppException($"UpSeller {path.Split('?')[0]} 返回非 JSON 响应。",502);}

@@ -6,19 +6,21 @@ namespace Repricing.Move;
 
 public sealed partial class UpSellerMove
 {
-    internal static bool IsPriceConnectionFailure(AppException e)=>e.Status is 503 or 504;
+    internal static string? PriceRetryReason(Exception error)=>error switch
+    {
+        AppException {Status:504} or OperationCanceledException => "请求超时",
+        AppException {Status:503} or HttpRequestException => "连接失败",
+        _ => null
+    };
+
     public async Task<(decimal Current,decimal? Base)> ConfirmSyncedPrice(string storeName, PriceInput input, string itemId, decimal expected, decimal? expectedBase, CancellationToken ct)
     {
         using var limit=CancellationTokenSource.CreateLinkedTokenSource(ct);
         limit.CancelAfter(TimeSpan.FromSeconds(90));
         for(var attempt=1;;attempt++)
         {
-            try
-            {
-                var price=await ReadSyncedPrice(storeName,input,itemId,limit.Token);
-                if(attempt==3||price.Current==expected&&(expectedBase==null||price.Base==expectedBase))return price;
-            }
-            catch(AppException e) when(attempt<3&&IsPriceConnectionFailure(e)&&!limit.IsCancellationRequested){}
+            var price=await ReadSyncedPrice(storeName,input,itemId,limit.Token);
+            if(attempt==3||price.Current==expected&&(expectedBase==null||price.Base==expectedBase))return price;
             await Task.Delay(TimeSpan.FromSeconds(4*attempt),limit.Token);
         }
     }
@@ -26,15 +28,7 @@ public sealed partial class UpSellerMove
     async Task<string> ResolvePriceShop(string storeName, CancellationToken ct)
     {
         var number = Regex.Match(storeName, @"店铺\s*(\d+)(?:\s*[-－]\s*子账号)?\s*$").Groups[1].Value;
-        JsonArray list;
-        for(var attempt=1;;attempt++)
-        {
-            try{list=await Stores(ct);break;}
-            catch(AppException e) when(attempt<3&&IsPriceConnectionFailure(e)&&!ct.IsCancellationRequested)
-            {
-                await Task.Delay(TimeSpan.FromSeconds(attempt*2),ct);
-            }
-        }
+        var list=await Stores(ct);
         var shops = list.Where(s => number != "" &&
             Regex.Match(Text(s, "name"), @"店铺\s*(\d+)\s*$").Groups[1].Value == number).ToArray();
         if (shops.Length != 1) throw new AppException($"UpSeller 店铺匹配到 {shops.Length} 家，需唯一匹配。", 422);

@@ -291,8 +291,8 @@
   },
   {
     "path": "server/Execution/NativeZiniao.cs",
-    "bytes": 26277,
-    "sha256": "2d0ca06e7f06bba82f7ab6d6e4fb70ace1d7dcc92f12e443447c9b3084dbd144"
+    "bytes": 26344,
+    "sha256": "bc0874e7da035f33ee3a988eee4738805517c7bd9d8fe0d2fcbed1a5ea2e8b4f"
   },
   {
     "path": "server/Execution/OrdinaryCampaignIncreaseExecutor.cs",
@@ -406,8 +406,8 @@
   },
   {
     "path": "server/Execution/ZiniaoPriceCutExecutor.cs",
-    "bytes": 56004,
-    "sha256": "2594ca6a75d8dc1e2a1d78f58420425f5dc1c4e41f39608bb6ff8ab32f27b86b"
+    "bytes": 56764,
+    "sha256": "feed0f4f0b2d1e3b7150427e50b9ecb64913b63dea4f88b2ae58970dd30d3bd0"
   },
   {
     "path": "server/Execution/ZiniaoReadOnlyExecutor.cs",
@@ -431,8 +431,8 @@
   },
   {
     "path": "server/Jobs/JobRunner.cs",
-    "bytes": 11138,
-    "sha256": "078554685ec6ba53116e0c3426348f5ec9134b5ee1e97fcc23c4597b430e3f49"
+    "bytes": 11540,
+    "sha256": "b983e2612d3a4ea69d82d3a6fbb887577d717064ccb256de97efc442d96a3ebc"
   },
   {
     "path": "server/Jobs/VerificationNotifier.cs",
@@ -456,8 +456,8 @@
   },
   {
     "path": "server/Move/UpSellerMove.BasePrice.cs",
-    "bytes": 7124,
-    "sha256": "3ffce93f51baaecdb031c2a2c5c96b3fb923ea7a105d89f49707659bb2c51136"
+    "bytes": 7259,
+    "sha256": "6bdcdf636bcc2eb9dcca234e1138f6c09bb76e1f4d7eebade67e9ae40781472a"
   },
   {
     "path": "server/Move/UpSellerMove.DirectPrice.cs",
@@ -476,13 +476,13 @@
   },
   {
     "path": "server/Move/UpSellerMove.PriceReadback.cs",
-    "bytes": 4082,
-    "sha256": "e77320a2620f80da5c50c5f417e2ae1a64a22d37520e6e7cb962925359397470"
+    "bytes": 3795,
+    "sha256": "8b1c1f93d484faaad7b6a80570b5cd491dc636b9e4d4765854b2a3089333ff20"
   },
   {
     "path": "server/Move/UpSellerMove.cs",
-    "bytes": 34405,
-    "sha256": "71146b2b6c874920227371946a8bab000ef76010103b4123ec32fdbf56176cd3"
+    "bytes": 34525,
+    "sha256": "ce635c5389dcdc089c6751af7300c6c5ad7ef70dfed38781e01d0402ee1a21d3"
   },
   {
     "path": "server/Move/Welcomes.cs",
@@ -506,8 +506,8 @@
   },
   {
     "path": "server/Storage/JobStore.cs",
-    "bytes": 52055,
-    "sha256": "fad4b6a46a2632990182e8f50cbdd04a09caa018ad63b99d49c23dac9d3c6272"
+    "bytes": 52204,
+    "sha256": "07ce13aced2ba4aa95ab8308f6923647b15bfdf6a77e1aa2fa201d6b68a0a99c"
   },
   {
     "path": "server/appsettings.json",
@@ -891,8 +891,8 @@
   },
   {
     "path": "tests/Repricing.Tests/NetworkRetryTests.cs",
-    "bytes": 9599,
-    "sha256": "9e82fb9451300d9ec12b0c6b4d99af1f87ecf09c8b23c100744984f7dadb72a1"
+    "bytes": 10292,
+    "sha256": "95ca37f7a7a72a703c17e1050d91dbf0f0430574d6d14c0aee91a5b2c83ee5b2"
   },
   {
     "path": "tests/Repricing.Tests/OrderComparisonTests.cs",
@@ -951,8 +951,8 @@
   },
   {
     "path": "tests/Repricing.Tests/UpSellerBasePriceTests.cs",
-    "bytes": 6001,
-    "sha256": "803caca5046b2a557b6548f44cc9399ced190e9fb7e52f9fceb978f28541ee9b"
+    "bytes": 6461,
+    "sha256": "ad13e4b976896509ccf8dd893556d85100bd9287f9b34bdc215be5728ee28852"
   },
   {
     "path": "tests/Repricing.Tests/UpSellerMoveTests.cs",
