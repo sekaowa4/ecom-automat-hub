@@ -22,7 +22,21 @@ public sealed partial class UpSellerMove {
    if(previous!=null&&(previous.Store.Id!=store.Id||previous.Input.Sku!=input.Sku||previous.Input.TargetPrice!=input.TargetPrice||previous.Product.ItemId!=input.ItemId.Replace("MLB","",StringComparison.OrdinalIgnoreCase)))return Review("提交检查点与当前任务不一致，未提交。");
    var shop=await ResolvePriceShop(store.Name,ct);
    var rows=await Find(input.Sku,shop,"online",ct);var matched=rows.Where(r=>Text(r,"itemId")=="MLB"+input.ItemId.Replace("MLB","",StringComparison.OrdinalIgnoreCase)).ToArray();
-   if(matched.Length!=1)return Review("UpSeller店铺、SKU、商品ID未唯一匹配，未提交。");
+   if(matched.Length==1 && Text(matched[0],"productStatus")=="paused" && !attempted)
+    return new(RowStatus.Skipped,"暂停销售","UpSeller 确认该商品已暂停销售，未提交。","listing-paused");
+   if(matched.Length!=1){
+    var platformId="MLB"+input.ItemId.Replace("MLB","",StringComparison.OrdinalIgnoreCase);
+    var catalog=(await Find(input.Sku,shop,"online",ct,true)).Where(r=>Text(r,"itemId")==platformId && Text(r,"catalogListing")=="true").ToArray();
+    if(catalog.Length!=1 || attempted)return Review("UpSeller店铺、SKU、商品ID未唯一匹配，保留原记录。");
+    if(Text(catalog[0],"productStatus")=="paused")return new(RowStatus.Skipped,"暂停销售","Catalog 已暂停销售，未提交。","listing-paused");
+    var price=await ReadSyncedPrice(store.Name,input,input.ItemId,ct);
+    var seen=new PriceObservation(store.Id,platformId[3..],Text(catalog[0],"title"),"R$ "+price.Base?.ToString("0.00",CultureInfo.GetCultureInfo("pt-BR")),price.Current,input.TargetPrice-price.Current,[],DateTimeOffset.UtcNow);
+    if(price.Current==input.TargetPrice && price.Base==input.TargetPrice){
+     var confirmed=await ReadSyncedPrice(store.Name,input,input.ItemId,ct);
+     if(confirmed==price)return new(RowStatus.Skipped,"Catalog 双同步核对","Catalog 售价和原价两次同步均为目标价，未提交。","upseller-base-verified",seen);
+    }
+    return new(RowStatus.NeedsReview,"Catalog 只读核对",$"Catalog 售价 {price.Current:0.00}，原价 {price.Base:0.00}，目标 {input.TargetPrice:0.00}，未通过独立商品原价校验。","upseller-base-review",seen);
+   }
    var id=Text(matched[0],"idStr");if(id=="")return Review("商品内部ID缺失，未提交。");
    if(previous?.UpSellerOfferId!=null&&(previous.UpSellerOfferId!=id||previous.UpSellerShopId!=shop))return Review("UpSeller商品绑定与提交检查点不同，未提交。");
    async Task<JsonNode> SyncRead()=>await Timed("UpSeller同步回读",async()=>{

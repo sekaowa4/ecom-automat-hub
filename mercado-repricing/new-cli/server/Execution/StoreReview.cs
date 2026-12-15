@@ -33,6 +33,7 @@ public static class StoreReview
         if(matches.Length!=1)
             return review with {Message=review.Message+" 店铺复核未唯一匹配原商品和 SKU。"};
         var product=matches[0];
+        if(ZiniaoReadOnlyExecutor.Paused(product))return review with {Message=review.Message+" 原商品已暂停销售，停止操作。"};
         var observed=PriceReadback.Observe(plan,product);
         var active=product.Promotions.Where(p=>p.Active).ToArray();
         var live=active.Length==0?"无生效活动":string.Join("、",active.Select(p=>$"{p.Id} {p.PriceText}"));
@@ -47,6 +48,15 @@ public static class StoreReview
         var offer=selected[0];
         var state=offer.Active?"已生效":ZiniaoReadOnlyExecutor.Scheduled(offer)?"已预约":offer.Status;
         message+=$" 目标活动 {id} {state}，报价 {offer.PriceText}。";
+        if(active is [var subsidy] && !OrdinaryCampaignIncreaseExecutor.Event(subsidy) && subsidy.Id.StartsWith("P-",StringComparison.Ordinal) &&
+            id.StartsWith("C-",StringComparison.Ordinal) && ZiniaoReadOnlyExecutor.Scheduled(offer) &&
+            ZiniaoReadOnlyExecutor.Money(offer.PriceText)==plan.Input.TargetPrice &&
+            ZiniaoReadOnlyExecutor.Money(product.BasePriceText)==plan.BasePrice &&
+            !ZiniaoReadOnlyExecutor.UnderReview(product) && product.SharedSkus is not {Length:>1})
+        {
+            var comparison=ZiniaoIncomeExecutor.CompareScheduled(plan.Store,plan.Input,product,subsidy,offer)!;
+            return comparison with {Checkpoint=comparison.Status==RowStatus.Skipped?comparison.Checkpoint:review.Checkpoint};
+        }
         var failure=PriceReadback.Failure(plan,product,plan.BasePrice,id);
         if(failure!=null || !offer.Active || active.Length!=1 || observed.CurrentPrice!=plan.Input.TargetPrice ||
             ZiniaoReadOnlyExecutor.Money(offer.PriceText)!=plan.Input.TargetPrice)

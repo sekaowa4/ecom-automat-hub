@@ -41,12 +41,21 @@ public sealed partial class UpSellerMove
     {
         var shop = await ResolvePriceShop(storeName, ct);
         var platformId = "MLB" + itemId.Replace("MLB", "", StringComparison.OrdinalIgnoreCase).TrimStart('#', '-');
-        var matches = (await Find(input.Sku, shop, "online", ct)).Where(r => Text(r, "itemId") == platformId).ToArray();
+        async Task<JsonNode?[]> Lookup(bool catalog)
+        {
+            var list=await Find(input.Sku,shop,"online",ct,catalog);
+            return list.Where(r=>Text(r,"itemId")==platformId &&
+                (!catalog || Text(r,"catalogListing")=="true")).ToArray();
+        }
+        var matches=await Lookup(false);
+        var catalog=matches.Length!=1 || Text(matches[0],"idStr")=="";
+        if(catalog)matches=await Lookup(true);
         if (matches.Length != 1 || Text(matches[0], "idStr") == "")
             throw new AppException("UpSeller 商品未唯一匹配。", 422);
+        if(Text(matches[0],"productStatus")=="paused")throw new AppException("商品已暂停销售。",422);
         var offer = Text(matches[0], "idStr");
         var token = await Call("/api/mercado/product/sync", new Dictionary<string,string>
-            { ["ids"] = offer, ["syncCatalogItem"] = "false" }, true, ct);
+            { ["ids"] = offer, ["syncCatalogItem"] = catalog?"true":"false" }, true, ct);
         if (token is not JsonValue || token.ToString() == "")
             throw new AppException("UpSeller 未返回同步任务。", 422);
         var done = await Poll(token.ToString(), ct);
@@ -54,7 +63,11 @@ public sealed partial class UpSellerMove
             done["successList"] is not JsonArray { Count: 1 } success ||
             Text(success[0], "id") != offer || Text(success[0], "code") != "0")
             throw new AppException("UpSeller 未确认商品同步成功。", 422);
-        var row = await ExactOffer(input.Sku, shop, offer, platformId, ct);
+        var refreshed=await Lookup(catalog);
+        if(refreshed.Length!=1 || Text(refreshed[0],"idStr")!=offer ||
+            Text(refreshed[0],"productStatus")!="active")
+            throw new AppException("UpSeller 同步后在售商品未唯一匹配。",422);
+        var row=refreshed[0]!;
         if (Text(row, "currencyId") != input.Currency ||
             !decimal.TryParse(Text(row, "discountPrice"), NumberStyles.Number, CultureInfo.InvariantCulture, out var discount) ||
             !decimal.TryParse(Text(row, "price"), NumberStyles.Number, CultureInfo.InvariantCulture, out var price) ||

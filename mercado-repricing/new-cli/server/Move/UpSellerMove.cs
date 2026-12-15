@@ -33,10 +33,15 @@ public sealed partial class UpSellerMove(UpSellerDashboard dashboard,IConfigurat
   return node["data"]?.DeepClone()??JsonValue.Create("")!;
  }
  public async Task<JsonArray> Stores(CancellationToken ct){var d=await Call("/api/shop/platform-list",new Dictionary<string,string>(),true,ct);return d["mercado"]?.DeepClone() as JsonArray??throw new AppException("未读取到美客多店铺。",409);}
- async Task<JsonArray> Find(string sku,string shop,string state,CancellationToken ct){
+ async Task<JsonArray> Find(string sku,string shop,string state,CancellationToken ct,bool catalog=false){
   var rows=new JsonArray();int? total=null;
   for(int page=1;page<=100;page++){
-   var d=await Call("/api/mercado/user-product/index",new Dictionary<string,string>{{"searchType","5"},{"searchValue",sku},{"vagueSearchType","0"},{"shopIds",shop},{"state",state},{"pageNum",page.ToString()},{"pageSize","100"}},true,ct);
+   var fields=new Dictionary<string,string>{{"searchType","5"},{"searchValue",sku},{"vagueSearchType","0"},{"shopIds",shop},{"state",state},{"pageNum",page.ToString()},{"pageSize","100"}};
+   if(catalog){
+    fields["hasCatalogProduct"]="2";
+    fields["searchAllItemType"]="true";
+   }
+   var d=await Call(catalog?"/api/mercado/product/index":"/api/mercado/user-product/index",fields,true,ct);
    var count=(int?)d["total"]??throw new AppException("商品分页缺少总数。",409);if(total!=null&&total!=count)throw new AppException("商品分页变化，请重新核对。",409);total=count;
    var list=d["list"] as JsonArray??throw new AppException("商品列表格式异常。",409);
    foreach(var r in list){if(Text(r,"itemSku").Trim().Equals(sku,StringComparison.OrdinalIgnoreCase)&&(shop==""||Text(r,"shopId")==shop))rows.Add(r!.DeepClone());}

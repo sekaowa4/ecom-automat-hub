@@ -7,11 +7,17 @@ using Repricing.Move;
 namespace Repricing.Tests;
 public sealed class UpSellerBasePriceTests {
  sealed class Platform:HttpMessageHandler {
-  public bool Disconnect; public decimal Price=79;public int Writes,Syncs;public bool Lost,Reject,SyncFailed,Stale;public string Item="MLB456";public decimal Discount;public bool Shared,WithTiers,ChangeTierRule,BadTierAmount;
+  public bool Catalog; public bool Disconnect; public decimal Price=79;public int Writes,Syncs;public bool Lost,Reject,SyncFailed,Stale;public string Item="MLB456";public decimal Discount;public bool Shared,WithTiers,ChangeTierRule,BadTierAmount;
   protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage r,CancellationToken ct){
    JsonNode data;switch(r.RequestUri!.AbsolutePath){
     case "/api/shop/platform-list":data=JsonNode.Parse("""{"mercado":[{"id":8,"name":"Meli 店铺9"}]}""")!;break;
-    case "/api/mercado/user-product/index":data=new JsonObject{{"total",1},{"list",new JsonArray(new JsonObject{{"idStr","offer"},{"shopId",8},{"itemId",Item},{"itemSku","SKU"},{"currencyId","BRL"},{"siteId","BR"},{"productStatus","active"},{"userProductId","UP1"},{"hasVariation",Shared?1:0},{"price",Stale?79:Price},{"basePrice",Stale?79:Price},{"discountPrice",Discount},{"wholesalePriceInfoList",WithTiers?new JsonArray(new JsonObject{{"id","tier"},{"minPurchaseUnit",10},{"currencyId","BRL"},{"percentage",ChangeTierRule&&Writes>0?2:1},{"amount",BadTierAmount&&Writes>0?1:decimal.Round(Price*.99m,2,MidpointRounding.AwayFromZero)}}):null}})}};break;
+    case "/api/mercado/user-product/index" when Catalog:
+     data=JsonNode.Parse("""{"total":0,"list":[]}""")!;break;
+    case "/api/mercado/product/index":
+     if(!Catalog){data=JsonNode.Parse("""{"total":0,"list":[]}""")!;break;}
+     Assert.Contains("searchAllItemType=true",await r.Content!.ReadAsStringAsync(ct));
+     goto case "/api/mercado/user-product/index";
+    case "/api/mercado/user-product/index":data=new JsonObject{{"total",1},{"list",new JsonArray(new JsonObject{{"catalogListing",Catalog},{"idStr","offer"},{"shopId",8},{"itemId",Item},{"itemSku","SKU"},{"currencyId","BRL"},{"siteId","BR"},{"productStatus","active"},{"userProductId","UP1"},{"hasVariation",Shared?1:0},{"price",Stale?79:Price},{"basePrice",Stale?79:Price},{"discountPrice",Discount},{"wholesalePriceInfoList",WithTiers?new JsonArray(new JsonObject{{"id","tier"},{"minPurchaseUnit",10},{"currencyId","BRL"},{"percentage",ChangeTierRule&&Writes>0?2:1},{"amount",BadTierAmount&&Writes>0?1:decimal.Round(Price*.99m,2,MidpointRounding.AwayFromZero)}}):null}})}};break;
     case "/api/mercado/product/sync":
      if(Disconnect && Writes>0)throw new HttpRequestException("lost");
      Syncs++;data=JsonValue.Create("sync")!;break;
@@ -20,6 +26,15 @@ public sealed class UpSellerBasePriceTests {
     default:throw new Exception(r.RequestUri.AbsolutePath);
    }return new(HttpStatusCode.OK){Content=new StringContent(new JsonObject{{"code",0},{"data",data}}.ToJsonString())};
   }
+ }
+ [Fact] public async Task CatalogFallbackSyncsExactListingWithoutEditing(){
+  using var f=new Fixture();
+  f.P.Catalog=true;
+  f.P.Discount=65;
+  var price=await f.Move.ReadSyncedPrice("店铺9",new("store","MLB","BRL","SKU","456",null,null,65,null,false,false,null),"456",default);
+  Assert.Equal(65m,price.Current);
+  Assert.Equal(1,f.P.Syncs);
+  Assert.Equal(0,f.P.Writes);
  }
  [Fact] public async Task ConnectionLostAfterSaveQueuesReadOnlyRecovery(){
   using var fixture=new Fixture();

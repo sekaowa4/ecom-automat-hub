@@ -3,6 +3,27 @@ namespace Repricing.Execution;
 // A saved ordinary offer is the comparison source; previews never authorize a subsidy exit.
 public class ZiniaoIncomeExecutor(IZiniaoPriceCutClient client)
 {
+ public static ExecutionResult? CompareScheduled(ZiniaoStore store,PriceInput input,ZiniaoProduct product,
+     PromotionObservation subsidy,PromotionObservation ordinary,decimal? preview=null)
+ {
+  if(product.Promotions.Count(p=>p.Id==subsidy.Id)!=1 || product.Promotions.Count(p=>p.Id==ordinary.Id)!=1)
+   return new(RowStatus.NeedsReview,"补贴收益核对","活动编号重复，保留补贴。","income-review");
+  var actual=ZiniaoReadOnlyExecutor.Money(subsidy.PriceText);
+  var net=ZiniaoReadOnlyExecutor.Money(subsidy.NetAmountText??"");
+  var targetNet=preview??ZiniaoReadOnlyExecutor.Money(ordinary.NetAmountText??"");
+  var observation=new PriceObservation(store.Id,product.ItemId,product.Title,product.BasePriceText,
+      actual,input.TargetPrice-actual,product.Promotions,DateTimeOffset.UtcNow);
+  if(actual is not >0 || net is not >=0 || targetNet is not >=0 ||
+     preview==null && (!ZiniaoReadOnlyExecutor.Scheduled(ordinary)||ZiniaoReadOnlyExecutor.Money(ordinary.PriceText)!=input.TargetPrice))
+   return new(RowStatus.NeedsReview,"补贴收益核对",$"补贴 {subsidy.Id} 与普通活动 {ordinary.Id}（{ordinary.Status}）净收未完整确认，保留活动。","income-review",observation);
+  var source=preview==null?"已预约":"试算";
+  var detail=$"补贴 {subsidy.Id} 售价 {actual:0.00}，净收 {net:0.00}；普通活动 {ordinary.Id} {source}目标价 {input.TargetPrice:0.00}，净收 {targetNet:0.00} BRL。";
+  if(net>=targetNet)
+   return new(RowStatus.Skipped,"收益优先保留补贴",detail+$"保留补贴，每单多收 {net-targetNet:0.00} BRL。",
+       preview==null?"subsidy-income-kept":"subsidy-preview-kept",observation);
+  if(preview!=null)return null;
+  return new(RowStatus.NeedsReview,"普通活动已预约",detail+$"普通活动每单多收 {targetNet-net:0.00} BRL，尚未生效，未退出补贴。","income-scheduled-review",observation);
+ }
  public static bool IsIncome(PriceCutPlan p)=>p.IncomeSubsidyId!=null;
  public static bool Valid(PriceCutPlan p)
  {

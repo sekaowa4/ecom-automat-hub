@@ -5,10 +5,11 @@ public class RemainingReviewTests
     static PriceInput Input(string? promotion=null)=>new("1","MLB","BRL","SKU","123",null,promotion,80,null,true,false,null,"提价");
     sealed class Client:IZiniaoPriceCutClient
     {
-        public ZiniaoProduct Product=new("123","SKU","商品","R$ 100",[new("P-1","补贴","激活","R$ 70",true,false),new("C-1","普通一","","R$ 95",false,false,Joinable:true),new("C-2","普通二","","R$ 95",false,false,Joinable:true)]);
+        public ZiniaoProduct Product=new("123","SKU","商品","R$ 100",[new("P-1","补贴","激活","R$ 70",true,false,NetAmountText:"R$ 60"),new("C-1","普通一","","R$ 95",false,false,Joinable:true),new("C-2","普通二","","R$ 95",false,false,Joinable:true)]);
         public List<string> Calls=[];
         public Task<ZiniaoStore[]> StoresAsync(CancellationToken ct)=>Task.FromResult(new[]{new ZiniaoStore("1","店铺","MercadoLibre-巴西")});
         public Task<ZiniaoProduct[]> ReadAsync(ZiniaoStore s,PriceInput i,CancellationToken ct){Calls.Add("read");return Task.FromResult(new[]{Product});}
+        public Task<decimal?> PreviewNetAsync(PriceCutPlan p,CancellationToken ct)=>Task.FromResult<decimal?>(65m);
         public Task PrepareAsync(PriceCutPlan p,CancellationToken ct){Calls.Add("prepare:"+p.PromotionId);return Task.CompletedTask;}
         public Task SubmitAsync(PriceCutPlan p,CancellationToken ct){Calls.Add("save:"+p.PromotionId);Product=Product with{Promotions=Product.Promotions.Select(x=>x.Id==p.PromotionId?x with{PriceText="R$ 80",Status="已预约",Editable=true,Joinable=false}:x).ToArray()};return Task.CompletedTask;}
         public Task<ZiniaoProduct> VerifyAsync(PriceCutPlan p,CancellationToken ct)=>Task.FromResult(Product);

@@ -138,10 +138,17 @@ public class ZiniaoPriceCutExecutor(IZiniaoPriceCutClient client)
                 // Search by SKU when the item search only opens its group. Matching below still requires the original item ID.
                 products=await client.ReadForPlanningAsync(stores[0],readInput with{ItemId=null},ct);
             }
+            if(previous==null && products.Any(ZiniaoReadOnlyExecutor.Paused))
+            {
+                var requested=products.Where(p=>p.Sku==input.Sku && (input.ItemId==null||Id(p.ItemId)==Id(input.ItemId))).ToArray();
+                if(requested.Length>0 && requested.All(ZiniaoReadOnlyExecutor.Paused))
+                    return new(RowStatus.Skipped,"暂停销售","该商品已暂停销售，已排除。","listing-paused");
+                products=products.Where(p=>!ZiniaoReadOnlyExecutor.Paused(p)).ToArray();
+            }
             if(previous==null&&input.ItemId==null&&products.Any(p=>p.Sku==input.Sku&&p.SharedSkus is {Length:>1}))
             {
                 var managed=await client.ReadManagerAsync(stores[0],input,ct);
-                var independent=managed.Where(p=>p.Sku==input.Sku&&p.SharedSkus is not {Length:>1}&&System.Text.RegularExpressions.Regex.IsMatch(p.ItemId,@"^\d{1,30}$")&&!products.Any(old=>Id(old.ItemId)==Id(p.ItemId)&&old.Sku==input.Sku&&old.SharedSkus is not {Length:>1})).ToArray();
+                var independent=managed.Where(p=>!ZiniaoReadOnlyExecutor.Paused(p)&&p.Sku==input.Sku&&p.SharedSkus is not {Length:>1}&&System.Text.RegularExpressions.Regex.IsMatch(p.ItemId,@"^\d{1,30}$")&&!products.Any(old=>Id(old.ItemId)==Id(p.ItemId)&&old.Sku==input.Sku&&old.SharedSkus is not {Length:>1})).ToArray();
                 if(independent.Length>0)
                 {
                     var resolved=new List<ZiniaoProduct>();
@@ -187,13 +194,50 @@ public class ZiniaoPriceCutExecutor(IZiniaoPriceCutClient client)
             if(previous?.Stage=="ordinary-report")return await new OrdinaryCampaignReporter(client).ExecuteAsync(previous,checkpoint,ct,true);
             if(previous?.Stage=="scheduled-edit")return await EditScheduled(previous,product,true);
             if(previous?.Stage=="enrolled-edit")return await new EnrolledCampaignExecutor(client).ExecuteAsync(previous,product,checkpoint,ct,true);
-            // Scheduled ordinary campaigns are future prices: adjust them and the active subsidy independently.
-            if(incomePriority&&previous==null&&input.PromotionId==null&&product.Sku==input.Sku&&product.SharedSkus is not {Length:>1}&&product.Promotions.Any(p=>p.Active&&p.Id.StartsWith("P-",StringComparison.Ordinal))&&!product.Promotions.Any(p=>p.Active&&p.Id.StartsWith("C-",StringComparison.Ordinal)))
+            if(incomePriority && previous==null && product.Sku==input.Sku && product.SharedSkus is not {Length:>1} &&
+                product.Promotions.Where(p=>p.Active).ToArray() is [var subsidy] && subsidy.Id.StartsWith("P-",StringComparison.Ordinal))
             {
-                var scheduledNormals=product.Promotions.Where(p=>p.Id.StartsWith("C-",StringComparison.Ordinal)&&p.Editable&&ZiniaoReadOnlyExecutor.Scheduled(p)).ToArray();
-                var enrolled=product.Promotions.Where(p=>p.Id.StartsWith("P-",StringComparison.Ordinal)&&p.Active).Concat(scheduledNormals.Length>0?scheduledNormals:product.Promotions.Where(p=>p.Id.StartsWith("C-",StringComparison.Ordinal)&&p.Joinable&&!p.Active)).ToArray();
-                if(enrolled.Any(p=>p.Id.StartsWith("P-",StringComparison.Ordinal))&&enrolled.Any(p=>p.Id.StartsWith("C-",StringComparison.Ordinal))&&enrolled.Select(p=>p.Id).Distinct().Count()==enrolled.Length)
-                    return new(RowStatus.Skipped,"按活动拆分","补贴已激活、普通活动仅预约：分别按活动编号调价，不使用预约净收触发补贴收益保留或退出。","cut-split-campaigns",SplitInputs:enrolled.OrderBy(p=>p.Active?0:1).ThenBy(p=>p.Id).Select(p=>input with{ItemId=product.ItemId,PromotionId=p.Id}).ToArray());
+                var candidates=product.Promotions.Where(p=>p.Id.StartsWith("C-",StringComparison.Ordinal) &&
+                    (input.PromotionId==null || input.PromotionId==subsidy.Id || input.PromotionId==p.Id)).ToArray();
+                var scheduled=candidates.Where(ZiniaoReadOnlyExecutor.Scheduled).ToArray();
+                var options=scheduled.Length>0?scheduled:candidates.Where(p=>p.Joinable).ToArray();
+                var independentEvent=OrdinaryCampaignIncreaseExecutor.Event(subsidy);
+                if(input.PromotionId==null && options.Length>0 && (independentEvent || options.Length>1))
+                {
+                    var campaigns=options.Prepend(subsidy).ToArray();
+                    if(campaigns.Select(x=>x.Id).Distinct().Count()!=campaigns.Length)return Review("活动编号重复，未操作。");
+                    return new(RowStatus.Skipped,"按活动拆分","按活动编号分别核对。","cut-split-campaigns",
+                        SplitInputs:campaigns.Select(p=>input with{ItemId=product.ItemId,PromotionId=p.Id}).ToArray());
+                }
+                if(!independentEvent && options.Length>1 && (input.PromotionId!=subsidy.Id || subsidy.Editable))return Review("普通活动不唯一，未退出补贴或修改报价。");
+                if(!independentEvent && options is [var normal])
+                {
+                    if(input.Note?.Contains("保留补贴",StringComparison.Ordinal)==true)
+                        return new(RowStatus.Skipped,"按指示保留补贴","已保留补贴。","subsidy-income-kept");
+                    var ordinaryPrice=ZiniaoReadOnlyExecutor.Money(normal.PriceText);
+                    var atTarget=scheduled.Length==1 && ordinaryPrice==input.TargetPrice;
+                    decimal? preview=null;
+                    if(!atTarget)
+                    {
+                        if(input.PromotionId==subsidy.Id && !subsidy.Editable)
+                            return new(RowStatus.Skipped,"补贴无改价入口","补贴只支持停止参与，保留补贴。","subsidy-no-price-entry",
+                                new(stores[0].Id,product.ItemId,product.Title,product.BasePriceText,PriceReadback.EffectivePrice(product),null,product.Promotions,DateTimeOffset.UtcNow));
+                        if(ZiniaoReadOnlyExecutor.Money(product.BasePriceText) is not decimal original ||
+                            input.TargetPrice<original*.2m || input.TargetPrice>original*.95m || (!normal.Joinable && !normal.Editable))
+                            return Review("目标价无法安全试算，保留补贴。");
+                        var probe=new PriceCutPlan(stores[0],input with {ItemId=product.ItemId,PromotionId=normal.Id},
+                            product,normal.Id,normal.Joinable?original:ordinaryPrice??0,original,Join:normal.Joinable,Stage:"income-join",
+                            IncomeSubsidyId:subsidy.Id,IncomeOrdinaryId:normal.Id);
+                        preview=await client.PreviewNetAsync(probe,ct);
+                        if(preview==null)return Review("目标价净收试算未确认，保留补贴。");
+                    }
+                    if(ZiniaoIncomeExecutor.CompareScheduled(stores[0],input,product,subsidy,normal,preview) is {} compared)
+                        return compared;
+                    if(input.PromotionId==subsidy.Id)return Review("普通活动试算收益较高，未变更指定补贴。");
+                    if(input.PromotionId==null)
+                        return new(RowStatus.Skipped,"按活动拆分","普通活动试算净收较高，绑定活动后重新核验。","cut-split-campaigns",
+                            SplitInputs:new[]{subsidy,normal}.Select(p=>input with{ItemId=product.ItemId,PromotionId=p.Id}).ToArray());
+                }
             }
             if(incomePriority&&(previous?.IncomeSubsidyId!=null||previous==null&&(input.PromotionId==null||input.PromotionId.StartsWith("C-",StringComparison.Ordinal))&&product.Promotions.Any(p=>p.Active&&p.Id.StartsWith("P-",StringComparison.Ordinal))&&product.Promotions.Any(p=>p.Active&&p.Id.StartsWith("C-",StringComparison.Ordinal))))
                 return await new ZiniaoIncomeExecutor(client).ExecuteAsync(stores[0],input,product,checkpoint,ct,previous);

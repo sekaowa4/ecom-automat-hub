@@ -326,8 +326,8 @@
   },
   {
     "path": "server/Execution/ReadOnlyCdp.cs",
-    "bytes": 65500,
-    "sha256": "67fa570700aacf49c2e32fea3df46363fe216bc731589bbaa108c7bf458c8a09"
+    "bytes": 65669,
+    "sha256": "129b858ffdf3736937cd51de38f29be7f48d19cf603c92a02958758ddeea27ea"
   },
   {
     "path": "server/Execution/SimulationExecutor.cs",
@@ -341,8 +341,8 @@
   },
   {
     "path": "server/Execution/StoreReview.cs",
-    "bytes": 3494,
-    "sha256": "1f65605cd77e467b1b373dfd4e47d93b9b4424b8c19f5248e3ea16e245cfd41d"
+    "bytes": 4409,
+    "sha256": "e1fb4ff352fcc970cdaaeee38f44c3ddf93f2e4feba8b5a9d2b0bea94ac3ae7e"
   },
   {
     "path": "server/Execution/SubsidyEligibility.cs",
@@ -396,8 +396,8 @@
   },
   {
     "path": "server/Execution/ZiniaoIncomeExecutor.cs",
-    "bytes": 15058,
-    "sha256": "83094cce7b7392bcf7f015cd91dfc36ecc682cbd39a3b89fdcea185bd5ca421d"
+    "bytes": 16966,
+    "sha256": "3b1e96f47ec9b5c6782a9454f01a57dcbe7c5330a47b5c62c35ad27a618e3bd5"
   },
   {
     "path": "server/Execution/ZiniaoIncreaseExecutor.cs",
@@ -411,13 +411,13 @@
   },
   {
     "path": "server/Execution/ZiniaoPriceCutExecutor.cs",
-    "bytes": 56764,
-    "sha256": "feed0f4f0b2d1e3b7150427e50b9ecb64913b63dea4f88b2ae58970dd30d3bd0"
+    "bytes": 59974,
+    "sha256": "b74722e5e70f0952ed4074b8de15ee4d52b4b6fa66ac140f9785c1d364f790a8"
   },
   {
     "path": "server/Execution/ZiniaoReadOnlyExecutor.cs",
-    "bytes": 6143,
-    "sha256": "07651d2995a8688b695e9c38e9e0d8444bca1abe90bc091ca34892068d149e4f"
+    "bytes": 6324,
+    "sha256": "d47203e6c8f0f2542efd379e4f89f23bda7cc35959ef72248e7b2ab195934810"
   },
   {
     "path": "server/Import/ImportSessionStore.cs",
@@ -461,8 +461,8 @@
   },
   {
     "path": "server/Move/UpSellerMove.BasePrice.cs",
-    "bytes": 7259,
-    "sha256": "6bdcdf636bcc2eb9dcca234e1138f6c09bb76e1f4d7eebade67e9ae40781472a"
+    "bytes": 8778,
+    "sha256": "b49298b33a16533d5c50431901f96301260aaa10096177b312279616b66a3f5a"
   },
   {
     "path": "server/Move/UpSellerMove.DirectPrice.cs",
@@ -481,13 +481,13 @@
   },
   {
     "path": "server/Move/UpSellerMove.PriceReadback.cs",
-    "bytes": 3795,
-    "sha256": "8b1c1f93d484faaad7b6a80570b5cd491dc636b9e4d4765854b2a3089333ff20"
+    "bytes": 4461,
+    "sha256": "44f3600f8ae8ca12629884d376671cce7bc338ca45201966fc749fc0387b9708"
   },
   {
     "path": "server/Move/UpSellerMove.cs",
-    "bytes": 34525,
-    "sha256": "ce635c5389dcdc089c6751af7300c6c5ad7ef70dfed38781e01d0402ee1a21d3"
+    "bytes": 34701,
+    "sha256": "0a9a6e668474dd87cd47b5a229d77a3e1cfa2be2cd936cc0e763aecf3f3cc77b"
   },
   {
     "path": "server/Move/Welcomes.cs",
@@ -836,8 +836,8 @@
   },
   {
     "path": "tests/Repricing.Tests/IncomePriorityTests.cs",
-    "bytes": 11924,
-    "sha256": "bd323c9bab1c07bca3580374ed7afe02e7918b5e8baeeee57b93407b249cfea4"
+    "bytes": 12521,
+    "sha256": "662af35fda7a21081196846dbddb10f43dc461da45a84ba75192f3cba0e71c06"
   },
   {
     "path": "tests/Repricing.Tests/IncreaseTests.cs",
@@ -921,8 +921,8 @@
   },
   {
     "path": "tests/Repricing.Tests/RemainingReviewTests.cs",
-    "bytes": 4277,
-    "sha256": "55a6f7479f430bd66b1d7104b486abe3b68f12c07c48a9aeb88ef886eae6f90d"
+    "bytes": 4415,
+    "sha256": "1c2ab0a98baa8c28e33e675f3ea5d6455e730443babf791ed3fa05c0f264296f"
   },
   {
     "path": "tests/Repricing.Tests/Repricing.Tests.csproj",
@@ -961,8 +961,8 @@
   },
   {
     "path": "tests/Repricing.Tests/UpSellerBasePriceTests.cs",
-    "bytes": 6461,
-    "sha256": "ad13e4b976896509ccf8dd893556d85100bd9287f9b34bdc215be5728ee28852"
+    "bytes": 7260,
+    "sha256": "3d7d67b4106053a5cc48d7e58f264c1f70397f9c96dc1ea556c2148cbdd87136"
   },
   {
     "path": "tests/Repricing.Tests/UpSellerMoveTests.cs",

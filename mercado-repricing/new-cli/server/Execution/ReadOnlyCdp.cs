@@ -695,6 +695,7 @@ public sealed class ReadOnlyCdp: IAsyncDisposable
           itemId:text(row.querySelector('.sc-list-description__id')).replace(/^#/,''),
           sku:text(row.querySelector('.sc-list-description__sku')).replace(/^SKU\s+/,''),
           title:text(row.querySelector('.sc-list-description__title')),
+          listingStatus:/(已暂停的商品信息|已暂停销售|anúncio pausado|anúncio em pausa|publicación pausada|paused listing)/i.exec(text(row))?.[0]||null,
           basePriceText:text(row.querySelector('.sc-list-description__price-text')),
           promotions:[...row.querySelectorAll('.sc-list-collapsible-row__promotion-box'),...(()=>{
             // Parent summaries describe other variants too; only child-bound campaigns authorize changes.

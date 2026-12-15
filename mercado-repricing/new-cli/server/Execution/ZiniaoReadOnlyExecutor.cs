@@ -25,6 +25,8 @@ public class ZiniaoReadOnlyExecutor(IZiniaoReader reader):IPriceExecutor
             await Task.Delay(350,ct);
         }
     }
+    public static bool Paused(ZiniaoProduct product)=>Regex.IsMatch(product.ListingStatus??"",
+        "已暂停|暂停销售|pausad[oa]|em pausa|paused",RegexOptions.IgnoreCase);
     public static bool UnderReview(ZiniaoProduct p)=>Regex.IsMatch(p.ListingStatus??"",@"(?:需)?审核未激活|审核未通过|em revis[aã]o|inativ[oa].*(marca|revis)",RegexOptions.IgnoreCase);
     public async Task<ExecutionResult> ExecuteAsync(PriceInput input,CancellationToken ct)
     {

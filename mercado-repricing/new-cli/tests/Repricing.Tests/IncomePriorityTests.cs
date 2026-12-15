@@ -23,16 +23,33 @@ public class IncomePriorityTests
   var r=await new ZiniaoPriceCutExecutor(c).ExecuteAsync(Input() with{ItemId="456",PromotionId="P-1"},_=>{},default,allowIncrease:true,allowBaseChange:true,incomePriority:true);
   Assert.Equal(RowStatus.Skipped,r.Status);Assert.False(r.Retryable);Assert.Equal("subsidy-no-price-entry",r.Checkpoint);Assert.NotNull(r.Observation);Assert.DoesNotContain("save",c.Calls);Assert.DoesNotContain("exit",c.Calls);
  }
- [Fact] public async Task ActiveSubsidyAndScheduledOrdinarySplitBothAndIgnoreNewJoinableOffer()
+ [Fact] public async Task ActiveSubsidyComparesScheduledTargetBeforeSplitting()
  {
   var c=new Client();c.Product=c.Product with{Promotions=c.Product.Promotions.Select(p=>p.Id=="P-1"?p with{Editable=true}:p with{Active=false,Status="已预约"}).Append(new PromotionObservation("C-2","可报名活动","","R$ 95",false,false,Joinable:true)).ToArray()};
-  var r=await Run(c);Assert.Equal("cut-split-campaigns",r.Checkpoint);Assert.Equal(new[]{"P-1","C-1"},r.SplitInputs!.Select(i=>i.PromotionId));Assert.DoesNotContain("preview",c.Calls);Assert.DoesNotContain("save",c.Calls);Assert.DoesNotContain("exit",c.Calls);
+  c.PreviewNet=59;var r=await Run(c);Assert.Equal("subsidy-preview-kept",r.Checkpoint);Assert.Null(r.SplitInputs);Assert.Contains("preview",c.Calls);Assert.DoesNotContain("save",c.Calls);Assert.DoesNotContain("exit",c.Calls);
  }
- [Fact] public async Task BoundScheduledCampaignUpdatesWithoutSubsidyIncomeComparison()
+ [Fact] public async Task BoundScheduledCampaignChecksNetBeforeSaving()
  {
   var c=new Client{ActivateOrdinary=false};c.Product=c.Product with{Promotions=c.Product.Promotions.Select(p=>p.Id=="C-1"?p with{Active=false,Status="已预约"}:p).ToArray()};
   var r=await new ZiniaoPriceCutExecutor(c).ExecuteAsync(Input() with{ItemId="456",PromotionId="C-1"},_=>{},default,allowIncrease:true,allowBaseChange:true,incomePriority:true);
-  Assert.Equal("cut-scheduled-verified",r.Checkpoint);Assert.Contains("save",c.Calls);Assert.DoesNotContain("preview",c.Calls);Assert.DoesNotContain("exit",c.Calls);Assert.True(c.Product.Promotions.Single(p=>p.Id=="P-1").Active);
+  Assert.Contains("preview",c.Calls);Assert.Contains("save",c.Calls);Assert.DoesNotContain("exit",c.Calls);Assert.True(c.Product.Promotions.Single(p=>p.Id=="P-1").Active);
+ }
+ [Fact] public async Task HigherNetScheduledComparisonKeepsSubsidyWithoutSubmitting()
+ {
+  var c=new Client();
+  c.Product=c.Product with{Promotions=c.Product.Promotions.Select(p=>p.Id=="C-1"?p with{Active=false,Status="已预约",PriceText="R$ 80"}:p).ToArray()};
+  var result=await Run(c);
+  Assert.Equal("subsidy-income-kept",result.Checkpoint);
+  Assert.Equal(RowStatus.Skipped,result.Status);
+  Assert.Equal(new[]{"read"},c.Calls);
+ }
+ [Fact] public async Task PausedListingIsExcludedBeforePlanning()
+ {
+  var c=new Client();
+  c.Product=c.Product with{ListingStatus="已暂停的商品信息"};
+  var result=await Run(c);
+  Assert.Equal("listing-paused",result.Checkpoint);
+  Assert.Equal(new[]{"read"},c.Calls);
  }
  [Fact] public async Task IncomeComparisonUsesActiveOrdinaryInsteadOfUnjoinedProposal()
  {
