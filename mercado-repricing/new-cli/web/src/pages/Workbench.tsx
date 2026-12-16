@@ -9,12 +9,61 @@ import ColumnMapper from '../components/ColumnMapper';
 import RowTable from '../components/RowTable';
 import JobProgress from '../components/JobProgress';
 
-export default function Workbench({jobId,onJob,weekend=false,active=true}:{jobId:string|null;onJob:(id:string|null)=>void;weekend?:boolean;active?:boolean}){
+export default function Workbench(props:{jobId:string|null;onJob:(id:string|null)=>void;weekend?:boolean;active?:boolean}){
+ const [stores,setStores]=useState<ZiniaoStore[]>([]);
+ const [selected,setSelected]=useState<string[]>([]);
+ const [current,setCurrent]=useState('');
+ const [jobs,setJobs]=useState<Record<string,string|null>>({});
+ const [error,setError]=useState('');
+ async function refreshStores(signal?:AbortSignal){
+   setError('');
+   try{
+     const list=await api<ZiniaoStore[]>('/ziniao/stores',{signal});
+     if(!signal?.aborted)setStores(list.filter(s=>s.platform.toLowerCase().includes('mercadolibre')&&s.platform.includes('巴西')));
+   }catch(e){if(!signal?.aborted)setError(message(e));}
+ }
+ useEffect(()=>{
+   if(props.weekend)return;
+   const controller=new AbortController();
+   void refreshStores(controller.signal);
+   return ()=>controller.abort();
+ },[props.weekend]);
+ if(props.weekend||props.jobId)return <StoreWorkbench {...props}/>;
+ const shown=selected.includes(current)?current:selected[0];
+ return <>
+   <div className="import-controls store-controls">
+     <details className="store-picker"><summary>选择店铺（已选 {selected.length}/3）</summary>
+       <fieldset aria-label="选择店铺">{stores.map(store=>{
+         const checked=selected.includes(store.id);
+         return <label key={store.id}><input type="checkbox" checked={checked}
+           disabled={checked?!!jobs[store.id]:selected.length>=3}
+           onChange={e=>{
+             setSelected(ids=>e.target.checked?[...ids,store.id]:ids.filter(id=>id!==store.id));
+             if(e.target.checked)setCurrent(store.id);
+           }}/>{store.name}</label>;
+       })}</fieldset>
+     </details>
+     <button className="text-link" onClick={()=>void refreshStores()}>刷新店铺</button>
+     {error&&<span role="alert">{error}</span>}
+   </div>
+   {selected.length>1&&<nav className="dashboard-quick-nav" aria-label="切换调价店铺">
+     {selected.map(id=><button type="button" key={id} aria-current={shown===id?'location':undefined}
+       onClick={()=>setCurrent(id)}>{stores.find(store=>store.id===id)?.name??id}</button>)}
+   </nav>}
+   {selected.length===0&&<StoreWorkbench active={props.active} jobId={null} onJob={props.onJob} noStoreSelected/>}
+   {selected.map(id=><div key={id} hidden={shown!==id}><StoreWorkbench
+     fixedStore={stores.find(store=>store.id===id)??{id,name:id,platform:'MercadoLibre 巴西'}}
+     active={props.active&&shown===id} jobId={jobs[id]??null}
+     onJob={job=>setJobs(previous=>({...previous,[id]:job}))}/></div>)}
+ </>;
+}
+
+function StoreWorkbench({jobId,onJob,weekend=false,active=true,fixedStore,noStoreSelected=false}:{jobId:string|null;onJob:(id:string|null)=>void;weekend?:boolean;active?:boolean;fixedStore?:ZiniaoStore;noStoreSelected?:boolean}){
  const [info,setInfo]=useState<ImportInfo|null>(null);const [sheet,setSheet]=useState('');const [mapping,setMapping]=useState<ColumnMapping>({store:'',sku:'',targetPrice:''});const [site,setSite]=useState('');const [validation,setValidation]=useState<ValidationResult|null>(null);const [showMapping,setShowMapping]=useState(false);const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [job,setJob]=useState<JobDetail|null>(null);const [events,setEvents]=useState<JobEvent[]>([]);const [refresh,setRefresh]=useState(0);
  const [storeJobs,setStoreJobs]=useState<JobSummary[]>([]);
  const [batchIds,setBatchIds]=useState<string[]>([]);
  useEffect(()=>{
-   if(!active||weekend)return;
+   if(!active||weekend||fixedStore||noStoreSelected)return;
    const controller=new AbortController();
    const load=()=>void Promise.all([api<JobSummary[]>('/jobs/active',{signal:controller.signal}),...batchIds.map(id=>api<JobDetail>(`/jobs/${id}`,{signal:controller.signal}).then(item=>[item.summary]))]).then(groups=>[...new Map(groups.flat().map(item=>[item.id,item])).values()])
      .then(jobs=>{if(!controller.signal.aborted)setStoreJobs(jobs);}).catch(()=>{});
@@ -33,13 +82,13 @@ export default function Workbench({jobId,onJob,weekend=false,active=true}:{jobId
  const templateUrl=weekend?'/api/template/weekend':'/api/template';
  const actual=mode==='PriceCut'||mode==='WeekendEnrollment';
  const allStores=!mapping.store;
- const [stores,setStores]=useState<ZiniaoStore[]>([]);const [selectedStore,setSelectedStore]=useState('');const [storesLoading,setStoresLoading]=useState(true);const [storeError,setStoreError]=useState('');
+ const [stores,setStores]=useState<ZiniaoStore[]>(fixedStore?[fixedStore]:[]);const [selectedStore,setSelectedStore]=useState(fixedStore?.id??'');const [storesLoading,setStoresLoading]=useState(!fixedStore);const [storeError,setStoreError]=useState('');
  async function loadStores(signal?:AbortSignal){
   setStoresLoading(true);setStoreError('');setValidation(null);setConfirmedValidation(null);
   try{const list=(await api<ZiniaoStore[]>('/ziniao/stores',{signal})).filter(s=>s.platform.toLowerCase().includes('mercadolibre')&&s.platform.includes('巴西'));if(signal?.aborted)return;setStores(list);setSelectedStore(old=>old==='all'?old:old.split(',').filter(id=>list.some(s=>s.id===id)).join(','));if(!list.length)setStoreError('未找到支持的美客多巴西店铺，请检查紫鸟连接。');}
   catch(e){if(!signal?.aborted){setStores([]);setSelectedStore('');setStoreError(message(e));}}finally{if(!signal?.aborted)setStoresLoading(false);}
  }
- useEffect(()=>{const controller=new AbortController();void loadStores(controller.signal);return()=>controller.abort();},[]);
+ useEffect(()=>{if(fixedStore||noStoreSelected)return;const controller=new AbortController();void loadStores(controller.signal);return()=>controller.abort();},[]);
  const selectedIds=selectedStore.split(',').filter(Boolean);
  function selectStores(value:string){
    setSelectedStore(value);
@@ -56,13 +105,13 @@ export default function Workbench({jobId,onJob,weekend=false,active=true}:{jobId
   void poll();return()=>{controller.abort();clearTimeout(timeout);};
  },[jobId,refresh,active]);
  async function upload(file:File){setError('');setBusy(true);setValidation(null);try{if(!/\.(csv|xlsx)$/i.test(file.name))throw Error('请选择 .xlsx 或 UTF-8 CSV 文件。');if(file.size>10*1024*1024)throw Error('文件不能超过 10 MB。');const form=new FormData();form.append('file',file);const result=await api<ImportInfo>('/imports',{method:'POST',body:form});setInfo(result);setSheet(result.sheets[0].name);setMapping(mappingForMode(result.sheets[0].suggestedMapping));setSite('');setShowMapping(!result.sheets[0].suggestedMapping.sku||!result.sheets[0].suggestedMapping.targetPrice);if(!weekend&&!result.sheets[0].suggestedMapping.store)setMode('ReadOnly');}catch(e){setError(message(e));}finally{setBusy(false);}}
- async function check(){if(!info)return;setBusy(true);setError('');try{const selection=selectionRef.current;const result=await post<ValidationResult>(`/imports/${info.importId}/validate`,{sheet,mapping,defaultSite:site||null,allStores,selectedStoreId:weekend&&allStores&&selectedStore!=='all'?selectedStore:null,selectedStoreIds:!weekend&&allStores&&selectedStore!=='all'?selectedStore.split(','):null});if(!invalidateValidationOnChange(selection,selectionRef.current))setValidation(result);}catch(e){setError(message(e));}finally{setBusy(false);}}
+ async function check(){if(!info)return;if(noStoreSelected){setError("请先选择店铺。");return;}if(fixedStore&&!allStores){setError('请使用四列调价模板，店铺由当前标签指定。');return;}setBusy(true);setError('');try{const selection=selectionRef.current;const result=await post<ValidationResult>(`/imports/${info.importId}/validate`,{sheet,mapping,defaultSite:site||null,allStores,selectedStoreId:weekend&&allStores&&selectedStore!=='all'?selectedStore:null,selectedStoreIds:!weekend&&allStores&&selectedStore!=='all'?selectedStore.split(','):null});if(!invalidateValidationOnChange(selection,selectionRef.current))setValidation(result);}catch(e){setError(message(e));}finally{setBusy(false);}}
  async function start(parallel=false){if(!validation)return;setBusy(true);setError('');try{const payload={validationId:validation.validationId,mode,expectedWeekendStart:weekend?weekendPeriod?.start:null,confirmPriceCuts:actual&&confirmedValidation===validation.validationId,confirmMixedPrices:mode==='PriceCut'&&confirmedValidation===validation.validationId,confirmBasePrices:mode==='PriceCut'&&confirmedValidation===validation.validationId,confirmSubsidyExits:mode==='PriceCut'&&confirmedValidation===validation.validationId};const batch=parallel?await post<JobDetail[]>('/jobs/parallel-stores',payload):[await post<JobDetail>('/jobs',payload)];const created=batch[0];setBatchIds(parallel?batch.map(item=>item.summary.id):[]);setJob(created);onJob(created.summary.id);if(!parallel)await post(`/jobs/${created.summary.id}/start`);setRefresh(v=>v+1);}catch(e){setError(message(e));}finally{setBusy(false);}}
  async function action(action:'start'|'pause'|'stop'|'verification/continue'){if(!jobId)return;setBusy(true);setError('');try{await post(`/jobs/${jobId}/${action}`,action==='verification/continue'?{requestId:job?.summary.verification?.requestId}:undefined);setRefresh(v=>v+1);}catch(e){setError(message(e));}finally{setBusy(false);}}
  function reset(){onJob(null);setInfo(null);setValidation(null);setError('');}
  const step=jobId?3:info?2:1;const valid=validation?.rows.filter(r=>r.input).length??0;
  const currentSheet=info?.sheets.find(s=>s.name===sheet);
- return <><header className="page-header workbench-header"><div><h1>{weekend?'周末活动报名':'日常调价'}</h1><p>{weekend?'上传 SKU 与报名价格，自动匹配本周末普通活动。':'上传今日价格表，自动判断降价、提价或修改商品原价。'}</p></div>{jobId||weekend?<span className="mode-badge">{job?modeLabels[job.summary.mode]:weekend?'周末活动报名':'读取任务…'}</span>:<label className="execution-mode">执行方式 <select className="button" aria-label="执行方式" value={mode} disabled={busy} onChange={e=>{setMode(e.target.value as 'Simulation'|'ReadOnly'|'PriceCut'|'WeekendEnrollment');setConfirmedValidation(null);}}><option value="Simulation">模拟流程</option><option value="ReadOnly">读取真实店铺（不改价）</option><option value="PriceCut">实际调价（会保存价格）</option></select></label>}</header>{!weekend&&switchable.length>0?<nav className="dashboard-quick-nav" aria-label="切换调价店铺">{switchable.map(item=><button key={item.id} type="button" aria-current={item.id===jobId?"location":undefined} disabled={busy} onClick={()=>onJob(item.id)}>{item.storeNames?.join("、")||item.fileName} · {item.finished}/{item.total}{item.status==="Completed"?" · 已结束":item.status==="Paused"?" · 已暂停":""}</button>)}</nav>:null}{!jobId&&(!info||allStores)&&<div className="import-controls store-controls">{weekend?<label><Store size={18} aria-hidden="true"/>选择店铺<select aria-label="选择店铺" value={selectedStore} disabled={busy||storesLoading} onChange={e=>selectStores(e.target.value)}><option value="">请选择店铺</option>{stores.length>0&&<option value="all">全部支持店铺（{stores.length} 家）</option>}{stores.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>:<details className="store-picker"><summary>选择店铺（已选 {selectedIds.length}/3）</summary><fieldset disabled={busy||storesLoading} aria-label="选择店铺">{stores.map(store=>{
+ return <><header className="page-header workbench-header"><div><h1>{weekend?'周末活动报名':'日常调价'}</h1><p>{weekend?'上传 SKU 与报名价格，自动匹配本周末普通活动。':'上传今日价格表，自动判断降价、提价或修改商品原价。'}</p></div>{jobId||weekend?<span className="mode-badge">{job?modeLabels[job.summary.mode]:weekend?'周末活动报名':'读取任务…'}</span>:<label className="execution-mode">执行方式 <select className="button" aria-label="执行方式" value={mode} disabled={busy} onChange={e=>{setMode(e.target.value as 'Simulation'|'ReadOnly'|'PriceCut'|'WeekendEnrollment');setConfirmedValidation(null);}}><option value="Simulation">模拟流程</option><option value="ReadOnly">读取真实店铺（不改价）</option><option value="PriceCut">实际调价（会保存价格）</option></select></label>}</header>{!fixedStore&&!weekend&&switchable.length>0?<nav className="dashboard-quick-nav" aria-label="切换调价店铺">{switchable.map(item=><button key={item.id} type="button" aria-current={item.id===jobId?"location":undefined} disabled={busy} onClick={()=>onJob(item.id)}>{item.storeNames?.join("、")||item.fileName} · {item.finished}/{item.total}{item.status==="Completed"?" · 已结束":item.status==="Paused"?" · 已暂停":""}</button>)}</nav>:null}{!noStoreSelected&&!fixedStore&&!jobId&&(!info||allStores)&&<div className="import-controls store-controls">{weekend?<label><Store size={18} aria-hidden="true"/>选择店铺<select aria-label="选择店铺" value={selectedStore} disabled={busy||storesLoading} onChange={e=>selectStores(e.target.value)}><option value="">请选择店铺</option>{stores.length>0&&<option value="all">全部支持店铺（{stores.length} 家）</option>}{stores.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>:<details className="store-picker"><summary>选择店铺（已选 {selectedIds.length}/3）</summary><fieldset disabled={busy||storesLoading} aria-label="选择店铺">{stores.map(store=>{
  const checked=selectedIds.includes(store.id);
  return <label key={store.id} ><input type="checkbox" checked={checked} disabled={!checked&&selectedIds.length>=3} onChange={e=>selectStores((e.target.checked?[...selectedIds,store.id]:selectedIds.filter(id=>id!==store.id)).join(','))}/>{store.name}</label>;
 })}</fieldset></details>}<button className="text-link" disabled={busy||storesLoading} onClick={()=>void loadStores()}><RefreshCw size={17} className={storesLoading?'spin':''} aria-hidden="true"/>{storesLoading?'读取中…':'刷新店铺'}</button>{storeError&&<span role="alert" className="orange-text">{storeError}</span>}</div>}<ol className="steps" aria-label="调价步骤">{[weekend?'上传报名表':'上传价格表','检查数据','执行结果'].map((label,i)=><li key={label} className={i+1===step?'current':i+1<step?'done':''}><span>{i+1<step?<CheckCheck size={18}/>:i+1}</span><strong>{label}</strong></li>)}</ol><div className="notice"><Info size={19}/><div><strong>{(job?.summary.mode??mode)==='WeekendEnrollment'?'实际周末活动报名：只保存本周末活动的报名价格。':(job?.summary.mode??mode)==='PriceCut'?'实际调价：会修改真实店铺的价格和活动。':(job?.summary.mode??mode)==='ReadOnly'?'只读取真实价格，不修改店铺。':'模拟执行不会操作真实店铺。'}</strong><span>{(job?.summary.mode??mode)==='WeekendEnrollment'?' 上传产品、SKU、报名价格，无需调价动作和活动选择。':(job?.summary.mode??mode)==='PriceCut'?' 按各店实时活动价判断升降，无需拆表；提价退出后重报原活动，降价直接修改，无活动时可报名普通活动。折扣不足5%或目标高于原价时，退出活动后将原价改为目标价；折扣超过80%时，降低原价至目标价的4倍，再设置目标活动价，最终折扣75%；身份不明确、审核或平台限制仍待核对；临时失败先处理后重试；网络或页面卡顿重试（30秒至5分钟间隔）；状态待确认先回读再安全续跑；每项最多6次尝试（含首次），达到上限转待核对；保存结果未知时先核验，禁止盲目重复保存。':(job?.summary.mode??mode)==='ReadOnly'?' 读数来自所选紫鸟配置，平台卖家账号未独立核验。缺少商品 ID 时列为待核对；不保存价格、不退出或报名活动。':' 当前模拟商品基础价 100，促销价 80，活动范围 20–95。'}</span></div></div>{weekend&&<div className="notice"><Info size={19}/><div><strong>本批周末活动：{job?.summary.weekend?.label??weekendPeriod?.label??'正在识别日期…'}</strong><p>按北京时间本周五至周日识别；仅报名日期一致的唯一普通活动，不选择补贴或新提案，不改原价、不退出其他活动。激活或预约价格核验后即完成报名。</p></div></div>}{job?.summary.mode==='PriceCut'&&!job.summary.basePrices&&<div className="notice">这是升级前创建的任务，保留原操作范围，不自动改原价；如需三种调价，请重新上传新建任务。</div>}{error&&<div className="error-banner" role="alert">{error}<button onClick={()=>setError('')} aria-label="关闭错误"><X size={18} aria-hidden="true"/></button></div>}
