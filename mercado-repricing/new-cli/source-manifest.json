@@ -1356,8 +1356,8 @@
   },
   {
     "path": "web/src/dashboard.css",
-    "bytes": 36079,
-    "sha256": "346a33eea9a5d2eb0ff46972bf9860b32dbc566ac22f5dc228256e1eaaa67fa8"
+    "bytes": 36456,
+    "sha256": "024db5e5e905d20d8f41eb9202618c2a167b6e59793c62e8fe2918e50cb52ef9"
   },
   {
     "path": "web/src/dashboard.test.ts",
