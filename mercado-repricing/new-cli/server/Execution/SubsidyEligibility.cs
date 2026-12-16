@@ -29,7 +29,7 @@ public static class SubsidyEligibility
                 continue;
 
             if(ZiniaoReadOnlyExecutor.Money(offer.PriceText) is decimal price&&price>0&&price<currentPrice&&
-                ZiniaoReadOnlyExecutor.Money(offer.NetAmountText??"") is decimal net&&net>=0&&currentNet-net<=3m)
+                ZiniaoReadOnlyExecutor.Money(offer.NetAmountText??"") is decimal net&&net>=0&&net>=currentNet*0.98m)
                 candidates.Add(new(product.Sku,product.ItemId,offer.Id,offer.Name,currentPrice,price,currentNet,net));
         }
         return candidates.ToArray();

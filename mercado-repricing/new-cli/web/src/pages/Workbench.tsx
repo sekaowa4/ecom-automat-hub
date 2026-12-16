@@ -12,6 +12,7 @@ import JobProgress from '../components/JobProgress';
 export default function Workbench(props:{jobId:string|null;onJob:(id:string|null)=>void;weekend?:boolean;active?:boolean}){
  const [stores,setStores]=useState<ZiniaoStore[]>([]);
  const [selected,setSelected]=useState<string[]>([]);
+ const [batchId,setBatchId]=useState(()=>crypto.randomUUID());
  const [current,setCurrent]=useState('');
  const [jobs,setJobs]=useState<Record<string,string|null>>({});
  const [error,setError]=useState('');
@@ -38,6 +39,7 @@ export default function Workbench(props:{jobId:string|null;onJob:(id:string|null
          return <label key={store.id}><input type="checkbox" checked={checked}
            disabled={checked?!!jobs[store.id]:selected.length>=3}
            onChange={e=>{
+             if(!selected.length)setBatchId(crypto.randomUUID());
              setSelected(ids=>e.target.checked?[...ids,store.id]:ids.filter(id=>id!==store.id));
              if(e.target.checked)setCurrent(store.id);
            }}/>{store.name}</label>;
@@ -53,12 +55,12 @@ export default function Workbench(props:{jobId:string|null;onJob:(id:string|null
    {selected.length===0&&<StoreWorkbench active={props.active} jobId={null} onJob={props.onJob} noStoreSelected/>}
    {selected.map(id=><div key={id} hidden={shown!==id}><StoreWorkbench
      fixedStore={stores.find(store=>store.id===id)??{id,name:id,platform:'MercadoLibre 巴西'}}
-     active={props.active&&shown===id} jobId={jobs[id]??null}
+     batchId={batchId} active={props.active&&shown===id} jobId={jobs[id]??null}
      onJob={job=>setJobs(previous=>({...previous,[id]:job}))}/></div>)}
  </>;
 }
 
-function StoreWorkbench({jobId,onJob,weekend=false,active=true,fixedStore,noStoreSelected=false}:{jobId:string|null;onJob:(id:string|null)=>void;weekend?:boolean;active?:boolean;fixedStore?:ZiniaoStore;noStoreSelected?:boolean}){
+function StoreWorkbench({jobId,onJob,weekend=false,active=true,fixedStore,noStoreSelected=false,batchId}:{jobId:string|null;onJob:(id:string|null)=>void;weekend?:boolean;active?:boolean;fixedStore?:ZiniaoStore;noStoreSelected?:boolean;batchId?:string}){
  const [info,setInfo]=useState<ImportInfo|null>(null);const [sheet,setSheet]=useState('');const [mapping,setMapping]=useState<ColumnMapping>({store:'',sku:'',targetPrice:''});const [site,setSite]=useState('');const [validation,setValidation]=useState<ValidationResult|null>(null);const [showMapping,setShowMapping]=useState(false);const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [job,setJob]=useState<JobDetail|null>(null);const [events,setEvents]=useState<JobEvent[]>([]);const [refresh,setRefresh]=useState(0);
  const [storeJobs,setStoreJobs]=useState<JobSummary[]>([]);
  const [batchIds,setBatchIds]=useState<string[]>([]);
@@ -106,7 +108,7 @@ function StoreWorkbench({jobId,onJob,weekend=false,active=true,fixedStore,noStor
  },[jobId,refresh,active]);
  async function upload(file:File){setError('');setBusy(true);setValidation(null);try{if(!/\.(csv|xlsx)$/i.test(file.name))throw Error('请选择 .xlsx 或 UTF-8 CSV 文件。');if(file.size>10*1024*1024)throw Error('文件不能超过 10 MB。');const form=new FormData();form.append('file',file);const result=await api<ImportInfo>('/imports',{method:'POST',body:form});setInfo(result);setSheet(result.sheets[0].name);setMapping(mappingForMode(result.sheets[0].suggestedMapping));setSite('');setShowMapping(!result.sheets[0].suggestedMapping.sku||!result.sheets[0].suggestedMapping.targetPrice);if(!weekend&&!result.sheets[0].suggestedMapping.store)setMode('ReadOnly');}catch(e){setError(message(e));}finally{setBusy(false);}}
  async function check(){if(!info)return;if(noStoreSelected){setError("请先选择店铺。");return;}if(fixedStore&&!allStores){setError('请使用四列调价模板，店铺由当前标签指定。');return;}setBusy(true);setError('');try{const selection=selectionRef.current;const result=await post<ValidationResult>(`/imports/${info.importId}/validate`,{sheet,mapping,defaultSite:site||null,allStores,selectedStoreId:weekend&&allStores&&selectedStore!=='all'?selectedStore:null,selectedStoreIds:!weekend&&allStores&&selectedStore!=='all'?selectedStore.split(','):null});if(!invalidateValidationOnChange(selection,selectionRef.current))setValidation(result);}catch(e){setError(message(e));}finally{setBusy(false);}}
- async function start(parallel=false){if(!validation)return;setBusy(true);setError('');try{const payload={validationId:validation.validationId,mode,expectedWeekendStart:weekend?weekendPeriod?.start:null,confirmPriceCuts:actual&&confirmedValidation===validation.validationId,confirmMixedPrices:mode==='PriceCut'&&confirmedValidation===validation.validationId,confirmBasePrices:mode==='PriceCut'&&confirmedValidation===validation.validationId,confirmSubsidyExits:mode==='PriceCut'&&confirmedValidation===validation.validationId};const batch=parallel?await post<JobDetail[]>('/jobs/parallel-stores',payload):[await post<JobDetail>('/jobs',payload)];const created=batch[0];setBatchIds(parallel?batch.map(item=>item.summary.id):[]);setJob(created);onJob(created.summary.id);if(!parallel)await post(`/jobs/${created.summary.id}/start`);setRefresh(v=>v+1);}catch(e){setError(message(e));}finally{setBusy(false);}}
+ async function start(parallel=false){if(!validation)return;setBusy(true);setError('');try{const payload={batchId,validationId:validation.validationId,mode,expectedWeekendStart:weekend?weekendPeriod?.start:null,confirmPriceCuts:actual&&confirmedValidation===validation.validationId,confirmMixedPrices:mode==='PriceCut'&&confirmedValidation===validation.validationId,confirmBasePrices:mode==='PriceCut'&&confirmedValidation===validation.validationId,confirmSubsidyExits:mode==='PriceCut'&&confirmedValidation===validation.validationId};const batch=parallel?await post<JobDetail[]>('/jobs/parallel-stores',payload):[await post<JobDetail>('/jobs',payload)];const created=batch[0];setBatchIds(parallel?batch.map(item=>item.summary.id):[]);setJob(created);onJob(created.summary.id);if(!parallel)await post(`/jobs/${created.summary.id}/start`);setRefresh(v=>v+1);}catch(e){setError(message(e));}finally{setBusy(false);}}
  async function action(action:'start'|'pause'|'stop'|'verification/continue'){if(!jobId)return;setBusy(true);setError('');try{await post(`/jobs/${jobId}/${action}`,action==='verification/continue'?{requestId:job?.summary.verification?.requestId}:undefined);setRefresh(v=>v+1);}catch(e){setError(message(e));}finally{setBusy(false);}}
  function reset(){onJob(null);setInfo(null);setValidation(null);setError('');}
  const step=jobId?3:info?2:1;const valid=validation?.rows.filter(r=>r.input).length??0;

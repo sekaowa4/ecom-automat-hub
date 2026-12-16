@@ -10,13 +10,13 @@ public record ValidatedRow(int SourceRow, string Sheet, Dictionary<string,string
 public record ValidationResult(Guid ValidationId, Guid ImportId, ValidatedRow[] Rows, ZiniaoStore[]? Stores=null, string[]? Warnings=null);
 public record ValidationSnapshot(Guid Id, string FileName, ValidatedRow[] Rows, byte[]? SourceFile=null);
 public record ImportSession(Guid Id, string FileName, ImportSheet[] Sheets, DateTimeOffset CreatedAt, byte[]? SourceFile=null);
-public record CreateJobRequest(Guid ValidationId, ExecutionMode Mode, bool ConfirmPriceCuts=false,bool ConfirmMixedPrices=false,bool ConfirmBasePrices=false,bool ConfirmSubsidyExits=false,DateOnly? ExpectedWeekendStart=null);
+public record CreateJobRequest(Guid ValidationId, ExecutionMode Mode, bool ConfirmPriceCuts=false,bool ConfirmMixedPrices=false,bool ConfirmBasePrices=false,bool ConfirmSubsidyExits=false,DateOnly? ExpectedWeekendStart=null,Guid? BatchId=null);
 public enum ExecutionMode { Simulation, Live, ReadOnly, PriceCut, WeekendEnrollment }
 public enum JobStatus { Ready, Running, Pausing, Paused, Completed, Interrupted, AwaitingVerification, Verifying }
 public enum RowStatus { Invalid, Pending, Running, Simulated, Succeeded, Skipped, Failed, NeedsReview, Inspected, RetryPending, AwaitingVerification }
 public record VerificationNotice(Guid RequestId,Guid JobId,Guid RowId,string StoreId,string StoreName,string Sku,string Message,DateTimeOffset RequestedAt,bool Automatic=false);
 public record ContinueVerificationRequest(Guid RequestId);
-public record JobSummary(Guid Id, string FileName, ExecutionMode Mode, JobStatus Status, DateTimeOffset CreatedAt, int Total, int Finished, int Round=1,bool MixedPrices=false,bool BasePrices=false,VerificationNotice? Verification=null,bool SubsidyExits=false,bool IncomePriority=false,string[]? StoreNames=null,bool HasSourceFile=false, WeekendPeriod? Weekend=null);
+public record JobSummary(Guid Id, string FileName, ExecutionMode Mode, JobStatus Status, DateTimeOffset CreatedAt, int Total, int Finished, int Round=1,bool MixedPrices=false,bool BasePrices=false,VerificationNotice? Verification=null,bool SubsidyExits=false,bool IncomePriority=false,string[]? StoreNames=null,bool HasSourceFile=false, WeekendPeriod? Weekend=null,Guid? BatchId=null);
 public record WeekendPeriod(DateOnly Start,DateOnly End){public string Label=>$"{Start:M.d}-{End:M.d}";}
 public record VerificationUpdate(string Phase,string Operation,string Message);
 public record JobRow(Guid Id, ValidatedRow Source, RowStatus Status, string Route, string Message, string Checkpoint, PriceObservation? Observation=null, Execution.PriceCutPlan? PriceCut=null, int Attempts=0, int PriceCutAttempt=0,string? RetryReason=null,DateTimeOffset? RetryAfter=null);

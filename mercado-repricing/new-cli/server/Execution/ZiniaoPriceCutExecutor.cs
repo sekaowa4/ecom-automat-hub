@@ -164,7 +164,7 @@ public class ZiniaoPriceCutExecutor(IZiniaoPriceCutClient client)
                     products=products.Where(p=>!resolvedIds.Contains(Id(p.ItemId))).Concat(resolved).ToArray();
                 }
             }
-            if(products.Length==0)return previous==null?new(RowStatus.Skipped,"活动内降价","该店铺未找到此 SKU，已跳过。","cut-sku-missing"):Review("原提交商品暂未读取到，保存结果仍未知，下轮继续核对。",true);
+            if(products.Length==0)return previous==null?Review("促销页没有返回可定位的商品，未提交价格；下轮重新读取确认。",true):Review("原提交商品暂未读取到，保存结果仍未知，下轮继续核对。",true);
             ZiniaoProduct[] Matches(ZiniaoProduct[] list)=>list.Where(p=>(p.Sku==input.Sku||input.ItemId!=null&&string.IsNullOrEmpty(p.Sku))&&(input.ItemId==null||Id(p.ItemId)==Id(input.ItemId))).ToArray();
             var matches=Matches(products);
             if(matches.Length>1&&matches.Skip(1).All(p=>SameProduct(matches[0],p)))matches=[matches[0]];

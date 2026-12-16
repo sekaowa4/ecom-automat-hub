@@ -44,7 +44,7 @@ export default function Subsidies({batchId,active,onBatch}:{batchId:string;activ
   const result=row.result==='待执行'?'待执行':row.result==='执行中'?'执行中':row.result.startsWith('待重试：')?'待重试':row.result==='报名已核验'||row.result==='报名成功'?'报名成功':'待核对';
   return row.candidate.sku.toLowerCase().includes(skuFilter.trim().toLowerCase())&&(resultFilter==='全部执行结果'||result===resultFilter);
  });
- return <><header className="page-header"><div><h1>补贴活动报名</h1><p>扫描指定店铺。补贴售价更低、每单净收最多少 R$3,00 时自动报名。</p></div></header>
+ return <><header className="page-header"><div><h1>补贴活动报名</h1><p>扫描指定店铺。补贴售价更低、每单净收比当前最多低 2% 时自动报名。</p></div></header>
  <section className="table-panel"><div className="table-toolbar">
   <label>店铺 <select value={storeId} disabled={busy} onChange={e=>setStoreId(e.target.value)}><option value="">请选择店铺</option>{stores.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
   <button className="button primary" disabled={!storeId||busy||batch?.status==='执行中'} onClick={()=>void run()}>{busy?'正在扫描及报名…':'筛查并报名'}</button>

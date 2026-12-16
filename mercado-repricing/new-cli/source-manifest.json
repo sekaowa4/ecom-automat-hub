@@ -151,8 +151,8 @@
   },
   {
     "path": "server/Api/JobEndpoints.cs",
-    "bytes": 6435,
-    "sha256": "c250a3c7143b012c77d25c0a49b800869550a86945d8760c31c35bb7dc14f1f9"
+    "bytes": 6459,
+    "sha256": "2dce6a4ef4c3269be97ffbde9a92d0c582dedd8239aff54ea137784e7c1ce84b"
   },
   {
     "path": "server/Api/LabelEndpoints.cs",
@@ -181,8 +181,8 @@
   },
   {
     "path": "server/Contracts.cs",
-    "bytes": 4631,
-    "sha256": "c7da7c99247db163cdf73181ca77d9f6847e02f72f268d435e42004f399d276a"
+    "bytes": 4669,
+    "sha256": "aadbaded93ffe4eb2036fd4ca76ffd92212b5cfb4fa9ee90d03718be38d28fe7"
   },
   {
     "path": "server/Dashboard/DashboardBatches.cs",
@@ -346,8 +346,8 @@
   },
   {
     "path": "server/Execution/SubsidyEligibility.cs",
-    "bytes": 1934,
-    "sha256": "e413e34a37471451d4e981d34a6d27f05122ded70426da1105be5c8e89022833"
+    "bytes": 1937,
+    "sha256": "10412098b48601a63cbf5304c0d7f6c06a03d09c941bc7458e380b53d4b7f60a"
   },
   {
     "path": "server/Execution/SubsidyEnrollmentExecutor.cs",
@@ -411,8 +411,8 @@
   },
   {
     "path": "server/Execution/ZiniaoPriceCutExecutor.cs",
-    "bytes": 59974,
-    "sha256": "b74722e5e70f0952ed4074b8de15ee4d52b4b6fa66ac140f9785c1d364f790a8"
+    "bytes": 59975,
+    "sha256": "b067be7685bfa8aabe2b5ef347c96d87c3d3ac1d3381a3484115fac268a32d87"
   },
   {
     "path": "server/Execution/ZiniaoReadOnlyExecutor.cs",
@@ -511,8 +511,8 @@
   },
   {
     "path": "server/Storage/JobStore.cs",
-    "bytes": 52981,
-    "sha256": "91d0310c169785007f13e121c9fd1a79fdb148a62f8b98915380d58d6a74d9f3"
+    "bytes": 53016,
+    "sha256": "c216d86bbc3ee248d79b12e97429802fdc5c5e4c36c5f676f63f7ca05aeb8271"
   },
   {
     "path": "server/appsettings.json",
@@ -1216,8 +1216,8 @@
   },
   {
     "path": "web/src/api/types.ts",
-    "bytes": 3602,
-    "sha256": "9d0f52f0e1ad1fcd07dfcb0a43a0a01d306750c811b5a1f6becb2fb5aa835dd3"
+    "bytes": 3623,
+    "sha256": "74224e9919995c6274a9d7a8f565831b7dda3028570ec022f9eeaa8b6cc4f9b3"
   },
   {
     "path": "web/src/components/AnimatedNumber.tsx",
@@ -1411,8 +1411,8 @@
   },
   {
     "path": "web/src/pages/History.tsx",
-    "bytes": 3395,
-    "sha256": "039d05ef7d029ab8a2084504e9e3356092573859a3c67c427295aa8921f9ca46"
+    "bytes": 4345,
+    "sha256": "dad7db37c45a110ade8ba2b4617df60f90aa788e2f251f1916f971155311c310"
   },
   {
     "path": "web/src/pages/Labels.tsx",
@@ -1426,8 +1426,8 @@
   },
   {
     "path": "web/src/pages/Subsidies.tsx",
-    "bytes": 6072,
-    "sha256": "a97afe1d8c3d9b6fae3b66e542ee40ed4e81699b0d31aa4ddf302a71e34edd35"
+    "bytes": 6077,
+    "sha256": "f2dce904434eeee62225feedc5492ab08d0fa15c3e004af866a151ded49485f9"
   },
   {
     "path": "web/src/pages/UpSellerMove.tsx",
@@ -1436,8 +1436,8 @@
   },
   {
     "path": "web/src/pages/Workbench.tsx",
-    "bytes": 23879,
-    "sha256": "c47ad664a0076a86b96d81fe21881fe8a0dae4dd8d1d27d97cf7a935d19a2688"
+    "bytes": 24058,
+    "sha256": "bb3900ed63916a5cbea808d24f3d8b7a32d31eded8f6777e5a621a0d423749b5"
   },
   {
     "path": "web/src/skins.css",
