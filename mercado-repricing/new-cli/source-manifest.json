@@ -1356,8 +1356,8 @@
   },
   {
     "path": "web/src/dashboard.css",
-    "bytes": 35580,
-    "sha256": "b6038a3aa2d515b29d5aa3235632b82c10440c0adddbfa3f5dbdf53f17d0d7b5"
+    "bytes": 36079,
+    "sha256": "346a33eea9a5d2eb0ff46972bf9860b32dbc566ac22f5dc228256e1eaaa67fa8"
   },
   {
     "path": "web/src/dashboard.test.ts",
@@ -1436,8 +1436,8 @@
   },
   {
     "path": "web/src/pages/Workbench.tsx",
-    "bytes": 20898,
-    "sha256": "5583415be0707cb3c435b9520c4cb8d165d26ea0ff940955a3f8b81195bff855"
+    "bytes": 20895,
+    "sha256": "3cee6785f48f4c0fd04653c98d4240995075bbe9826a76479afa814160147066"
   },
   {
     "path": "web/src/skins.css",

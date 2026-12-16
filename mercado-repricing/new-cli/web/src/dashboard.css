@@ -99,3 +99,5 @@
 .sku-change-table small{display:block;margin-top:3px;font-size:.83em;line-height:1.4}
 .sku-change-meta{color:var(--sku-change-muted)}
 .dashboard-sku-changes :is(button,select,input):focus-visible{outline:2px solid var(--sku-change-accent);outline-offset:3px}
+
+.store-picker{position:relative;min-width:240px}.store-picker summary{cursor:pointer;padding:10px 12px;border:1px solid #324762;border-radius:8px;background:#101a2c}.store-picker fieldset{position:absolute;z-index:5;inset-inline:0;margin:4px 0 0;padding:6px;border:1px solid #324762;border-radius:8px;background:#101a2c;max-height:280px;overflow:auto}.store-controls .store-picker label{display:flex;align-items:center;gap:8px;padding:6px;cursor:pointer}.store-picker input{width:auto;min-width:0}
