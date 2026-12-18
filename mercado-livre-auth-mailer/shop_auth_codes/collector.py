@@ -325,6 +325,7 @@ class ZiniaoAgentCollector:
                 "timeout",
                 "timed out",
                 "temporarily unavailable",
+                "econnrefused",
             )
         )
 
