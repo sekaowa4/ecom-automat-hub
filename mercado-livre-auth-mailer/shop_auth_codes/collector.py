@@ -201,6 +201,7 @@ class ZiniaoAgentCollector:
                     except Exception as exc:
                         if (
                             "Launch failed (errorCode: 50001)" in str(exc)
+                            or "Open flow check failed (backend store/launch data): 网络异常，请稍后重试" in str(exc)
                             or "net::err_proxy_connection_failed" in str(exc).lower()
                             or "net::err_tunnel_connection_failed" in str(exc).lower()
                         ):

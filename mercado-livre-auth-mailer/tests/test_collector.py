@@ -273,7 +273,8 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual([StoreCode(store.name, "A1B2C3D4")], result)
         self.assertEqual([("start", "child-id"), ("close", "child-id"), ("start", "main-id"), ("close", "main-id")], events)
 
-        for error in ("net::ERR_PROXY_CONNECTION_FAILED", "net::ERR_TUNNEL_CONNECTION_FAILED"):
+        for error in ("net::ERR_PROXY_CONNECTION_FAILED", "net::ERR_TUNNEL_CONNECTION_FAILED",
+                      "Open flow check failed (backend store/launch data): 网络异常，请稍后重试"):
             result, events = collect_with([CollectionError(error), "A1B2C3D4"])
             self.assertEqual([StoreCode(store.name, "A1B2C3D4")], result)
             self.assertEqual([("start", "child-id"), ("close", "child-id"),
