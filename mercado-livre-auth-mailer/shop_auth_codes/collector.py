@@ -5,6 +5,7 @@ import json
 import re
 import subprocess
 import time
+import socket
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -301,7 +302,12 @@ class ZiniaoAgentCollector:
             )
             match = re.search(r"--remote-debugging-port=(\d+)", result.stdout)
             if match:
-                return int(match.group(1))
+                port = int(match.group(1))
+                try:
+                    with socket.create_connection(("127.0.0.1", port), timeout=2):
+                        return port
+                except OSError:
+                    pass
             time.sleep(1)
         raise TimeoutError("ZiNiao debugging port timed out")
 
@@ -345,7 +351,12 @@ class ZiniaoAgentCollector:
                 f"http://127.0.0.1:{port}", timeout=self.timeout_ms
             )
             try:
-                page = browser.contexts[0].pages[0]
+                context = browser.contexts[0]
+                pages = context.pages
+                page = next(
+                    (p for p in pages if "mercadolivre.com" in (urlparse(p.url).hostname or "")),
+                    pages[0] if pages else context.new_page(),
+                )
                 try:
                     response = self._goto_until_response(page, PREFERENCES_URL)
                     if response is not None and response.status == 403:
