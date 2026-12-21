@@ -213,7 +213,7 @@ class ZiniaoAgentCollector:
                             and not self._is_transient_link_error(exc)
                         ):
                             raise CollectionError(f"Failed to collect {store.name}: {exc}") from exc
-                        print(f"{store.name}: temporary connection or page timeout; trying another account", flush=True)
+                        print(f"{store.name}: {type(exc).__name__}: {exc}; trying another account", flush=True)
                         retry_store = True
                         continue
                     finally:
