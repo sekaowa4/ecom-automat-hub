@@ -309,6 +309,8 @@ public sealed class UpSellerDashboard(IConfiguration config,HttpClient? client=n
             received+=rows.GetArrayLength();
             foreach(var row in rows.EnumerateArray())
             {
+                // UpSeller can return deleted links even with state=online.
+                if(Text(row,"productStatus")!="active")continue;
                 var sku=Text(row,"itemSku").Trim().ToUpperInvariant();
                 if(sku.Length==0||(exactSku!=null&&sku!=exactSku)||Text(row,"shopId")!=shopId||Text(row,"currencyId")!="BRL")continue;
                 decimal Price(string name)=>decimal.TryParse(Text(row,name),NumberStyles.Float,CultureInfo.InvariantCulture,out var value)?value:0;
