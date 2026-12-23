@@ -9,6 +9,15 @@ namespace Repricing.Tests;
 
 public class CdpSessionTests
 {
+    [Fact]
+    public void VideoCliPinsFileToStoreAndTab()
+    {
+        var file=Path.Combine(Path.GetTempPath(),"video sample.mp4");
+        var args=ZiniaoBridge.VideoArguments("123","tab8",file);
+        Assert.Equal(new[]{"page","upload","--store-id","123","--target-id","tab8","--selector",".upload-creator-view input[type=file]","--purpose","file","--file",file,"--timeout","45000"},args);
+        Assert.Throws<AppException>(()=>ZiniaoBridge.VideoSelection("https://www.mercadolivre.com.br/video/creator/upload?item_id=123","456",typeof(CdpSessionTests).Assembly.Location));
+    }
+
     [Theory]
     [InlineData(false,false)]
     [InlineData(true,false)]

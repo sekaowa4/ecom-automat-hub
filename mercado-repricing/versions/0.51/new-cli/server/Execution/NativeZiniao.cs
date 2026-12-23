@@ -164,7 +164,7 @@ public class NativeZiniao(IConfiguration config,Repricing.Move.UpSellerMove? upS
             return rows;
         }catch(VerificationRequiredException){throw;}catch{await CloseAsync();throw;}
     }
-    public async Task<ReadOnlyCdp.Session> VideoSessionAsync(ZiniaoStore store,CancellationToken ct){await EnsureSessionAsync(store,ct,useBridge:false);return session!;}
+    public async Task<ReadOnlyCdp.Session> VideoSessionAsync(ZiniaoStore store,CancellationToken ct){await EnsureSessionAsync(store,ct,useBridge:true);return session!;}
     async Task EnsureSessionAsync(ZiniaoStore store,CancellationToken ct,bool useBridge=true)
     {
         if(!Regex.IsMatch(store.Id,@"^\d{1,30}$"))throw new AppException("紫鸟返回的店铺 ID 格式无法识别。");
