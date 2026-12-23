@@ -47,22 +47,23 @@ internal sealed class ZiniaoBridge(IConfiguration configuration)
 
     public async Task<ReadOnlyCdp.Session> OpenAsync(ZiniaoStore store,CancellationToken ct)
     {
-        JsonElement binding;
+        JsonElement binding,opened;
         try
         {
-            await Call(ct,"store","open","--id",store.Id);
+            opened=await Call(ct,"store","open","--id",store.Id);
             binding=await Evaluate(store.Id,null,"location.href",ct);
         }
         catch(AppException e) when(!ct.IsCancellationRequested&&(e.Message.Contains("Browser operation timed out",StringComparison.OrdinalIgnoreCase)||e.Message.Contains("等待紫鸟浏览器 Bridge 返回超时",StringComparison.Ordinal)||e.Message.Contains("BRIDGE_REQUEST_TIMEOUT",StringComparison.Ordinal)))
         {
             // The initial read has not submitted anything. Rebuild a stale browser binding once.
             await CallInput(null,ct,["store","close","--id",store.Id],allowTextSuccess:true);
-            await Call(ct,"store","open","--id",store.Id);
+            opened=await Call(ct,"store","open","--id",store.Id);
             binding=await Evaluate(store.Id,null,"location.href",ct);
         }
         var target=binding.GetProperty("targetId").GetString();
         if(string.IsNullOrWhiteSpace(target))throw new AppException("未能绑定新版紫鸟店铺标签。",409);
-        return ReadOnlyCdp.OpenBridge(target,(method,args,token)=>Send(store.Id,target,method,JsonSerializer.SerializeToElement(args),token));
+        var folder=DownloadFolder(opened);
+        return ReadOnlyCdp.OpenBridge(target,(method,args,token)=>Send(store.Id,target,method,JsonSerializer.SerializeToElement(args),token,folder),RemoveStagedVideos);
     }
 
     async Task<JsonElement> Evaluate(string store,string? target,string expression,CancellationToken ct)
@@ -100,7 +101,36 @@ internal sealed class ZiniaoBridge(IConfiguration configuration)
     internal static string[] VideoArguments(string store,string tab,string file)=>
         ["page","upload","--store-id",store,"--target-id",tab,"--selector",".upload-creator-view input[type=file]","--purpose","file","--file",file,"--timeout","45000"];
 
-    async Task<JsonElement> Send(string store,string tab,string method,JsonElement args,CancellationToken ct)
+    readonly List<string> stagedVideos=[];
+    void RemoveStagedVideos()
+    {
+        foreach(var path in stagedVideos)
+            try{File.Delete(path);}catch(IOException){}catch(UnauthorizedAccessException){}
+        stagedVideos.Clear();
+    }
+
+    internal static string? DownloadFolder(JsonElement response)
+    {
+        if(response.ValueKind!=JsonValueKind.Object)return null;
+        if(response.TryGetProperty("downloadFolderPath",out var folder)&&folder.ValueKind==JsonValueKind.String)return folder.GetString();
+        return response.TryGetProperty("data",out var nested)?DownloadFolder(nested):null;
+    }
+
+    internal static void RequireAttachment(JsonElement response)
+    {
+        while(response.ValueKind==JsonValueKind.Object)
+        {
+            if(response.TryGetProperty("confirmationRequired",out var confirm)&&confirm.ValueKind==JsonValueKind.True)
+                throw new AppException("紫鸟要求确认外部文件路径，未选中文件。",409);
+            if(response.TryGetProperty("attached",out var attached)&&attached.ValueKind==JsonValueKind.True&&
+                response.TryGetProperty("stage",out var stage)&&stage.GetString() is "input_attached" or "input_consumed")return;
+            if(!response.TryGetProperty("data",out var nested))break;
+            response=nested;
+        }
+        throw new AppException("紫鸟未确认文件交付，保留记录仅回查。",409);
+    }
+
+    async Task<JsonElement> Send(string store,string tab,string method,JsonElement args,CancellationToken ct,string? folder)
     {
         async Task<JsonElement> Frame()
         {
@@ -116,7 +146,15 @@ internal sealed class ZiniaoBridge(IConfiguration configuration)
                 var state=check.GetProperty("result");
                 if(!SameDestination(expected,state.GetProperty("url").GetString())||!state.GetProperty("ready").GetBoolean())
                     throw new AppException("视频商品或变种范围已变化，未选择文件。",409);
-                return await CallInput(null,ct,VideoArguments(store,tab,args.GetProperty("file").GetString()!),allowTextSuccess:true);
+                if(string.IsNullOrWhiteSpace(folder)||!Path.IsPathFullyQualified(folder)||!Directory.Exists(folder)||folder.StartsWith(@"\"))
+                    throw new AppException("未获取当前紫鸟店铺的本地下载目录，未选文件。",409);
+                var file=args.GetProperty("file").GetString()!;
+                var staged=Path.Combine(folder,"meli-"+Guid.NewGuid().ToString("N")+Path.GetExtension(file));
+                File.Copy(file,staged,false);
+                stagedVideos.Add(staged);
+                var delivery=await CallInput(null,ct,VideoArguments(store,tab,staged));
+                RequireAttachment(delivery);
+                return delivery;
             }
             case "Page.getFrameTree":
                 return JsonSerializer.SerializeToElement(new{frameTree=new{frame=await Frame()}});

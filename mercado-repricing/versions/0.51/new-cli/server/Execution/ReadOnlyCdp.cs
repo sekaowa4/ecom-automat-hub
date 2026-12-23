@@ -668,8 +668,8 @@ public sealed partial class ReadOnlyCdp: IAsyncDisposable
             await page.DisposeAsync();await browser.DisposeAsync();
         }
     }
-    public static Session OpenBridge(string target,Func<string,object,CancellationToken,Task<JsonElement>> page)
-        =>new(new ReadOnlyCdp((method,_,_)=>Task.FromResult(JsonSerializer.SerializeToElement(new{targetInfos=Array.Empty<object>()}))),new ReadOnlyCdp(page),target);
+    public static Session OpenBridge(string target,Func<string,object,CancellationToken,Task<JsonElement>> page,Action? cleanup=null)
+        =>new(new ReadOnlyCdp((method,_,_)=>Task.FromResult(JsonSerializer.SerializeToElement(new{targetInfos=Array.Empty<object>()}))),new ReadOnlyCdp(page){onDispose=cleanup},target);
     public static async Task<Session> OpenAsync(int port,CancellationToken ct,bool videoFallback=false)
     {
         using var http=new HttpClient(new HttpClientHandler{UseProxy=false,AllowAutoRedirect=false}){Timeout=TimeSpan.FromSeconds(5)};
@@ -816,5 +816,6 @@ public sealed partial class ReadOnlyCdp: IAsyncDisposable
         })).filter((p,i,all)=>all.findIndex(x=>JSON.stringify(x)===JSON.stringify(p))===i)};
     })()
     """;
-    public ValueTask DisposeAsync(){socket.Dispose();return ValueTask.CompletedTask;}
+    Action? onDispose;
+    public ValueTask DisposeAsync(){socket.Dispose();Interlocked.Exchange(ref onDispose,null)?.Invoke();return ValueTask.CompletedTask;}
 }

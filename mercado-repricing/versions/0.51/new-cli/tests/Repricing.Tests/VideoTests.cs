@@ -10,6 +10,17 @@ namespace Repricing.Tests;
 public class VideoTests
 {
     [Fact]
+    public void CliSelectionMustShowDelivery()
+    {
+        JsonElement Reply(object value)=>JsonSerializer.SerializeToElement(value);
+        ZiniaoBridge.RequireAttachment(Reply(new{data=new{attached=true,stage="input_consumed"}}));
+        ZiniaoBridge.RequireAttachment(Reply(new{attached=true,stage="input_attached"}));
+        Assert.Throws<AppException>(()=>ZiniaoBridge.RequireAttachment(Reply(new{ok=true})));
+        Assert.Throws<AppException>(()=>ZiniaoBridge.RequireAttachment(Reply(new{data=new{confirmationRequired=true}})));
+        Assert.Throws<AppException>(()=>ZiniaoBridge.RequireAttachment(Reply(new{attached=false,stage="input_unverified"})));
+        Assert.Equal("folder",ZiniaoBridge.DownloadFolder(Reply(new{data=new{downloadFolderPath="folder"}})));
+    }
+    [Fact]
     public async Task ConfirmedEmptySkipsBeforeFileSelection()
     {
         using var fixture=new Fixture();

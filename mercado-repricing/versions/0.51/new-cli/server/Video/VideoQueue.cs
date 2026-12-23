@@ -338,7 +338,7 @@ public sealed class VideoQueue(IVideoSource source,Func<IVideoOperations> create
                                         {
                                             if(work.Pause||stoppingToken.IsCancellationRequested)throw new OperationCanceledException("上传已暂停。",stoppingToken);
                                             work.SubmissionInProgress=true;
-                                            Update(batch.Id,row,r=>r with{EmptySince=null,UploadError=false,Message="上传中，正在重新选择原文件"});
+                                            Update(batch.Id,row,r=>r with{EmptySince=null,UploadError=false,Message="已核实列表为空，正在核验原文件交付"});
                                         }
                                         return Task.CompletedTask;
                                     },ct);
@@ -438,7 +438,7 @@ public sealed class VideoQueue(IVideoSource source,Func<IVideoOperations> create
                             lock(gate){if(work.Pause)break;}
                             var uploaded=await operations.UploadAsync(plan,file,()=>
                             {
-                                lock(gate){if(work.Pause||stoppingToken.IsCancellationRequested)throw new OperationCanceledException("上传已暂停。",stoppingToken);work.SubmissionInProgress=true;Update(batch.Id,row,r=>r with{Submitted=true,Message="上传中，等待平台确认审核状态"});}
+                                lock(gate){if(work.Pause||stoppingToken.IsCancellationRequested)throw new OperationCanceledException("上传已暂停。",stoppingToken);work.SubmissionInProgress=true;Update(batch.Id,row,r=>r with{Submitted=true,Message="已记录提交检查点，正在核验选文件及平台结果"});}
                                 return Task.CompletedTask;
                             },ct);
                             // Only an independent page load can confirm the newly returned clip.
@@ -489,6 +489,7 @@ public sealed class VideoQueue(IVideoSource source,Func<IVideoOperations> create
                                     else if(count>=MaxNetworkRetries)reason+=$" 已重试 {count} 次，停止自动重试。";
                                     if(check)reason+=" 恢复后先核对原提交。";
                                 }
+                                else if(check&&e.Message.StartsWith("紫鸟")&&(e.Message.Contains("文件")||e.Message.Contains("目录")))reason=e.Message;
                                 else if(check&&e.Message!=UploadFailed)
                                     reason=e.Message=="商品视频列表未发现本次新增视频，继续回查。"?
                                         (r.EmptySince!=null&&r.Asset!=null&&r.Plan is {AllVariants:true,BeforeIds.Length:0}?"未发现新增视频，再次核实为空后自动重传。":e.Message):
