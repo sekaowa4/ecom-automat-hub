@@ -160,7 +160,8 @@ public sealed class UpSellerDashboard(IConfiguration config,HttpClient? client=n
             var shopId=Text(await Aggregate(end,end,shop,null,credential,ct),"shopId");
             if(!long.TryParse(shopId,out _))throw new AppException("未能确认 UpSeller 店铺 ID。",409);
             var current=await Variants(start,end,shop,shopId,credential,ct);
-            var previous=await Variants(previousStart,previousEnd,shop,shopId,credential,ct);
+            var previousItems=new Dictionary<string,string>();
+            var previous=await Variants(previousStart,previousEnd,shop,shopId,credential,ct,previousItems);
             var nowUnits=current.GroupBy(r=>r.Sku).ToDictionary(g=>g.Key,g=>g.Sum(r=>r.Units));
             var oldUnits=previous.GroupBy(r=>r.Sku).ToDictionary(g=>g.Key,g=>g.Sum(r=>r.Units));
             var missing=nowUnits.Where(p=>p.Value>0&&oldUnits.GetValueOrDefault(p.Key)==0).Select(p=>p.Key).ToHashSet();
@@ -177,7 +178,28 @@ public sealed class UpSellerDashboard(IConfiguration config,HttpClient? client=n
                     await SyncPricesAsync(userProducts,requested,false);
                     requested.ExceptWith(userProducts.Keys);
                     if(requested.Count>0)
-                        await SyncPricesAsync(await ReadOnlineSkuPrices(shopId,credential,ct,catalog:true),requested,true);
+                        {
+                        var catalogOffers=await ReadOnlineSkuPrices(shopId,credential,ct,catalog:true);
+                        await SyncPricesAsync(catalogOffers,requested,true);
+                        // Catalog may omit itemSku for a variation. Require a unique sales listing
+                        // and the same active offer on both sides of a confirmed sync.
+                        foreach(var sku in requested.Where(k=>!catalogOffers.ContainsKey(k)))
+                        {
+                            if(!previousItems.TryGetValue(sku,out var item)||!item.StartsWith("MLB",StringComparison.Ordinal)||item.Length<=3||!item[3..].All(char.IsAsciiDigit))continue;
+                            using var limit=CancellationTokenSource.CreateLinkedTokenSource(ct);
+                            limit.CancelAfter(TimeSpan.FromSeconds(120));
+                            try
+                            {
+                                async Task<OnlineSkuPrice?> Lookup()=> (await ReadOnlineSkuPrices(shopId,credential,limit.Token,sku,true,item)).GetValueOrDefault(sku);
+                                if(await Lookup() is not {Id.Length:>0} before)continue;
+                                var done=await SyncOnlineOffersAsync(new(){before.Id},true,credential,limit.Token);
+                                if(done.Contains(before.Id)&&await Lookup() is {} after&&after.Id==before.Id)
+                                    onlinePrices[sku]=after.Price;
+                            }
+                            catch(Exception e) when(!ct.IsCancellationRequested&&e is (AppException or HttpRequestException or OperationCanceledException or JsonException or InvalidDataException))
+                            {warnings.Add("部分 Catalog 变体未能完成同步核对。");}
+                        }
+                    }
 
                     async Task SyncPricesAsync(Dictionary<string,OnlineSkuPrice?> offers,HashSet<string> skus,bool catalog)
                     {
@@ -283,7 +305,7 @@ public sealed class UpSellerDashboard(IConfiguration config,HttpClient? client=n
         }
     }
 
-    async Task<Dictionary<string,OnlineSkuPrice?>> ReadOnlineSkuPrices(string shopId,string credential,CancellationToken ct,string? exactSku=null,bool catalog=false)
+    async Task<Dictionary<string,OnlineSkuPrice?>> ReadOnlineSkuPrices(string shopId,string credential,CancellationToken ct,string? exactSku=null,bool catalog=false,string? expectedItem=null)
     {
         const int pageSize=300;
         var prices=new Dictionary<string,OnlineSkuPrice?>();
@@ -312,6 +334,11 @@ public sealed class UpSellerDashboard(IConfiguration config,HttpClient? client=n
                 // UpSeller can return deleted links even with state=online.
                 if(Text(row,"productStatus")!="active")continue;
                 var sku=Text(row,"itemSku").Trim().ToUpperInvariant();
+                if(expectedItem!=null)
+                {
+                    if(!catalog||exactSku==null||Text(row,"itemId")!=expectedItem)continue;
+                    if(sku.Length==0)sku=exactSku;
+                }
                 if(sku.Length==0||(exactSku!=null&&sku!=exactSku)||Text(row,"shopId")!=shopId||Text(row,"currencyId")!="BRL")continue;
                 decimal Price(string name)=>decimal.TryParse(Text(row,name),NumberStyles.Float,CultureInfo.InvariantCulture,out var value)?value:0;
                 var discount=Price("discountPrice");
@@ -603,7 +630,7 @@ public sealed class UpSellerDashboard(IConfiguration config,HttpClient? client=n
         if(Text(rows[0],"currency") is not "" and not "BRL")throw new AppException("所选店铺统计币种不是 BRL。",409);
         return rows[0].Clone();
     }
-    async Task<SkuSale[]> Variants(DateOnly start,DateOnly end,DashboardShop shop,string id,string credential,CancellationToken ct)
+    async Task<SkuSale[]> Variants(DateOnly start,DateOnly end,DashboardShop shop,string id,string credential,CancellationToken ct,Dictionary<string,string>? items=null)
     {
         var result=new List<SkuSale>();var seen=new HashSet<string>();var allIdentities=new HashSet<string>();int received=0;decimal? expected=null;
         for(int page=1;page<=100;page++)
@@ -629,6 +656,11 @@ public sealed class UpSellerDashboard(IConfiguration config,HttpClient? client=n
                 if(sales==0&&orders==0&&units==0)continue;
                 if(sku==""||orders!=decimal.Truncate(orders)||units!=decimal.Truncate(units))throw new AppException("SKU 或销量字段不完整。",409);
                 var name=new[]{"productName","title","productTitle","name","variationName"}.Select(k=>Text(r,k)).FirstOrDefault(s=>s!="")??sku;
+                if(items!=null&&units>0)
+                {
+                    var item=Text(r,"productId").Trim().ToUpperInvariant();
+                    items[sku]=items.TryGetValue(sku,out var prior)&&prior!=item?"":item;
+                }
                 result.Add(new(sku,name,sales,checked((int)orders),checked((int)units),Number(r,"averagePrice")));
             }
             if(received==total)return result.ToArray();
