@@ -10,6 +10,16 @@ namespace Repricing.Tests;
 public class CdpSessionTests
 {
     [Fact]
+    public void VideoRequiresOneEligibleExactLink()
+    {
+        var row=new ZiniaoProduct("123","SKU","name","",[],ListingStatus:"Ativo");
+        var paused=row with{ItemId="456",ListingStatus="Pausado"};
+        Assert.Equal(row,ReadOnlyCdp.Session.VideoProduct([paused,row],"SKU"));
+        Assert.Throws<AppException>(()=>ReadOnlyCdp.Session.VideoProduct([paused],"SKU"));
+        Assert.Throws<AppException>(()=>ReadOnlyCdp.Session.VideoProduct([row],"OTHER"));
+        Assert.Throws<AppException>(()=>ReadOnlyCdp.Session.VideoProduct([row,row with{ItemId="789"}],"SKU"));
+    }
+    [Fact]
     public void VideoCliPinsFileToStoreAndTab()
     {
         var file=Path.Combine(Path.GetTempPath(),"video sample.mp4");

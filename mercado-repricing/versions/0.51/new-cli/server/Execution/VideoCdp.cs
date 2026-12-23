@@ -6,11 +6,20 @@ public sealed partial class ReadOnlyCdp
 {
     public sealed partial class Session
     {
+        internal static ZiniaoProduct VideoProduct(ZiniaoProduct[] rows,string sku)
+        {
+            var exact=rows.Where(p=>p.Sku==sku).ToArray();
+            if(exact.Length==0)throw new AppException($"商品管理未返回 {sku} 的精确匹配，未选择视频。",409);
+            var eligible=exact.Where(p=>!ZiniaoReadOnlyExecutor.Paused(p)&&!ZiniaoReadOnlyExecutor.UnderReview(p)).ToArray();
+            if(eligible.Length==0)throw new AppException($"匹配 {exact.Length} 条，均暂停或审核受限，未上传。",409);
+            if(eligible.Length>1)throw new AppException($"排除暂停和审核受限后仍匹配 {eligible.Length} 条，未上传。商品 ID "+string.Join("、",eligible.Take(5).Select(p=>p.ItemId)),409);
+            return eligible[0];
+        }
         internal async Task<VideoPlan> PrepareVideoAsync(ZiniaoStore store,string sku,CancellationToken ct)
         {
             var input=new PriceInput(store.Id,"MLB","BRL",sku,null,null,null,0,null,false,false,null);
             var products=await ReadManagerAsync(input,ct,pageBudget:TimeSpan.FromMinutes(4));
-            if(products.Length!=1||products[0].Sku!=sku)throw new AppException("SKU 未匹配唯一商品链接，请核对店铺与商品。",409);
+            products=[VideoProduct(products,sku)];
             var legacy=products[0].SharedSkus?.Contains(sku,StringComparer.Ordinal)==true;
             if(legacy)await ReadManagerAsync(input,ct,reuseDocument:true,pageBudget:TimeSpan.FromMinutes(4));
             var id="MLB"+products[0].ItemId.Replace("MLB","",StringComparison.OrdinalIgnoreCase);
