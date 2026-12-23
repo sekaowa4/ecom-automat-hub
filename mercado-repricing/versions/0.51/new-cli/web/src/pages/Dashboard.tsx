@@ -1,4 +1,4 @@
-import {clearSkuSnapshots,clearSnapshots,fetchSnapshot,readSnapshot} from '../api/dashboardSnapshot';
+import {clearSkuSnapshots,clearSnapshots,fetchSnapshot,readSnapshot,loadSku,skuPeriods} from '../api/dashboardSnapshot';
 import {DashboardRanking} from '../components/DashboardRanking';
 import {DashboardSkuChanges} from '../components/DashboardSkuChanges';
 import {DashboardCurrency,useDashboardCurrency} from '../components/DashboardCurrency';
@@ -82,6 +82,19 @@ export default function Dashboard({active,onSettings}:{active:boolean;onSettings
    nextPreload(n=>n+1);
   });
  },[active,shop,selectedDate,stores,updating,error,preloadRevision]);
+ useEffect(()=>{
+  if(!active||!shop||!selectedDate)return;
+  let stopped=false;
+  async function preloadSku(){
+   const ids=[shop,...stores.map(store=>store.id).filter(id=>id!==shop)];
+   for(const id of ids)for(const days of skuPeriods){
+    if(stopped)return;
+    try{await loadSku(id,selectedDate,days).full;}catch{/* Retry on demand. */}
+   }
+  }
+  void preloadSku();
+  return()=>{stopped=true;};
+ },[active,shop,selectedDate,stores,skuGeneration]);
  const rankingView=dashboardSection==='dashboard-ranking';
  const marginView=dashboardSection==='dashboard-scatter';
  const overviewView=dashboardSection==='dashboard-overview';

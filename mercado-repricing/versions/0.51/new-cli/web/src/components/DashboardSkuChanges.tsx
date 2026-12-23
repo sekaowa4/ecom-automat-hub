@@ -1,5 +1,4 @@
-import {api} from '../api/client';
-import {fetchSnapshot,readSnapshot,skuPeriods,skuSnapshotKey,skuSnapshotUrl} from '../api/dashboardSnapshot';
+import {clearSkuSnapshots,loadSku,readSnapshot,skuPeriods,skuSnapshotKey} from '../api/dashboardSnapshot';
 import {AnimatedNumber} from './AnimatedNumber';
 import {useEffect,useState,type ReactNode} from 'react';
 import {Activity,CalendarDays,Flame,Search,ShieldAlert,Sparkles,TrendingDown,Zap} from 'lucide-react';
@@ -22,17 +21,17 @@ export function DashboardSkuChanges({shop,date,navigation,animate}:{shop:string;
  const snapshotKey=skuSnapshotKey(shop,date,days);
  const key=snapshotKey;
  useEffect(()=>{
-  const controller=new AbortController();
-  const saved=readSnapshot<Comparison>(snapshotKey);
-  if(saved)return;
-  setResults(previous=>({...previous,[days]:{}}));
-  void api<Comparison>(skuSnapshotUrl(shop,date,days)+'&summary=true',{signal:controller.signal})
-   .then(data=>{if(!controller.signal.aborted)setResults(previous=>({...previous,[days]:{data,loadingReferences:true}}));})
-   .catch(()=>{})
-   .then(()=>{if(controller.signal.aborted)return;return fetchSnapshot<Comparison>(snapshotKey,skuSnapshotUrl(shop,date,days),controller.signal)
-   .then(data=>{if(!controller.signal.aborted)setResults(previous=>({...previous,[days]:{data}}));})
-   .catch(e=>{if(!controller.signal.aborted)setResults(previous=>({...previous,[days]:{data:previous[days]?.data,error:e instanceof Error?e.message:'读取失败'}}));});});
-  return()=>controller.abort();
+  let subscribed=true;
+  const task=loadSku<Comparison>(shop,date,days);
+  void task.summary.then(data=>{
+   if(subscribed&&data)setResults(previous=>({...previous,[days]:{data,loadingReferences:true}}));
+  });
+  void task.full.then(data=>{
+   if(subscribed)setResults(previous=>({...previous,[days]:{data}}));
+  }).catch(e=>{
+   if(subscribed)setResults(previous=>({...previous,[days]:{data:previous[days]?.data,error:e instanceof Error?e.message:'读取失败'}}));
+  });
+  return()=>{subscribed=false;};
  },[shop,date,days,snapshotKey,retry]);
  const comparison=results[days]?.data??readSnapshot<Comparison>(snapshotKey);
  const error=comparison?undefined:results[days]?.error;
@@ -70,7 +69,7 @@ export function DashboardSkuChanges({shop,date,navigation,animate}:{shop:string;
    <select aria-label="SKU 异动对比周期" value={days} onChange={e=>{setDays(Number(e.target.value));setLimit(15);}}>{skuPeriods.map(n=><option key={n} value={n}>{n===1?'所选日期对前一天':`近 ${n} 天对前 ${n} 天`}</option>)}</select>
   </div></header>
   {comparison&&results[days]?.loadingReferences&&<p role="status">正在同步归零商品的 UpSeller 在线价并补查历史成交价…</p>}
-  {!!comparison?.missingOnline&&<p role="alert">{comparison.missingOnline} 个归零商品未确认价格 <button className="button" onClick={()=>setRetry(n=>n+1)}>重新同步</button></p>}
+  {!!comparison?.missingOnline&&<p role="alert">{comparison.missingOnline} 个归零商品未确认价格 <button className="button" onClick={()=>{clearSkuSnapshots(shop,date,days);setRetry(n=>n+1);}}>重新同步</button></p>}
   {comparison&&results[days]?.error&&<p role="alert">参考价补查失败。 <button className="button" onClick={()=>setRetry(n=>n+1)}>重试</button></p>}
   {error?<div className="sku-p2-card ranking-empty" role="alert">{error} <button className="button" onClick={()=>setRetry(n=>n+1)}>重试</button></div>:!comparison?<div className="sku-p2-card ranking-empty" role="status">正在读取 SKU 销量对比…</div>:<>
    <div className="sku-p2-summary">
