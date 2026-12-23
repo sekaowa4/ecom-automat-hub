@@ -670,24 +670,27 @@ public sealed partial class ReadOnlyCdp: IAsyncDisposable
         string stage="读取浏览器地址";
         try
         {
-            using var version=JsonDocument.Parse(await http.GetStringAsync($"http://127.0.0.1:{port}/json/version",token));
-            stage="浏览器 WebSocket 握手";
-            try{await browser.Connect(new(version.RootElement.GetProperty("webSocketDebuggerUrl").GetString()!),token);}
-            catch(WebSocketException) when(videoFallback && browser.socket.HttpStatusCode==System.Net.HttpStatusCode.InternalServerError && !token.IsCancellationRequested)
+            if(!videoFallback)
             {
-                // Browser handshake failed before any command. Use the same store's HTTP target API.
+                using var version=JsonDocument.Parse(await http.GetStringAsync($"http://127.0.0.1:{port}/json/version",token));
+                stage="浏览器 WebSocket 握手";
+                await browser.Connect(new(version.RootElement.GetProperty("webSocketDebuggerUrl").GetString()!),token);
+            }
+            else
+            {
+                // Video needs only its own page socket, never the browser socket.
                 await browser.DisposeAsync();
                 browser=new ReadOnlyCdp(async (method,args,cancel)=>{
                     using var local=new HttpClient(new HttpClientHandler{UseProxy=false,AllowAutoRedirect=false})
                         {BaseAddress=new Uri($"http://127.0.0.1:{port}/json/")};
                     if(method=="Target.createTarget"){
-                        stage="浏览器握手 HTTP 500 后创建视频标签";
+                        stage="FIX3 创建视频标签";
                         using var response=await local.PutAsync("new?about:blank",null,cancel);
                         if(response.StatusCode!=System.Net.HttpStatusCode.OK)
                             throw new AppException($"{stage}失败 HTTP {(int)response.StatusCode}",503);
                         using var data=JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancel));
                         if(!data.RootElement.TryGetProperty("id",out var id)||string.IsNullOrWhiteSpace(id.GetString()))
-                            throw new AppException("紫鸟未返回视频标签 ID",503);
+                            throw new AppException("FIX3 紫鸟未返回视频标签 ID",503);
                         return JsonSerializer.SerializeToElement(new{targetId=id.GetString()});
                     }
                     if(method=="Target.closeTarget" && target!=null && JsonSerializer.SerializeToElement(args).GetProperty("targetId").GetString()==target){
@@ -708,7 +711,7 @@ public sealed partial class ReadOnlyCdp: IAsyncDisposable
                 using var targets=JsonDocument.Parse(await http.GetStringAsync($"http://127.0.0.1:{port}/json/list",token));
                 var info=targets.RootElement.EnumerateArray().SingleOrDefault(t=>t.GetProperty("id").GetString()==target);
                 if(info.ValueKind!=JsonValueKind.Object||!info.TryGetProperty("webSocketDebuggerUrl",out var address)||string.IsNullOrWhiteSpace(address.GetString()))continue;
-                stage="工作标签 WebSocket 握手";
+                stage=videoFallback?"工作标签 WebSocket 握手 FIX3":"工作标签 WebSocket 握手";
                 try{await page.Connect(new(address.GetString()!),token);}
                 catch(WebSocketException) when(attempt<2&&!token.IsCancellationRequested&&page.socket.HttpStatusCode is not (System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.Unauthorized))
                 {
