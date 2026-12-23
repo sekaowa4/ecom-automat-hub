@@ -181,7 +181,7 @@ public class NativeZiniao(IConfiguration config,Repricing.Move.UpSellerMove? upS
         using var started=await Cli(executable,["browser","start","--id",store.Id,"--mode","agent","--json"],ct);
         var ports=await Ports(store.Id,ct);
         if(ports.Length!=1)throw new AppException("未能唯一确定该店铺的页面控制通道，请在紫鸟中检查店铺 Agent 状态后重试。",409);
-        session=await ReadOnlyCdp.OpenAsync(ports[0],ct);session.VerificationReporter=verificationReporter;sessionStore=store.Id;
+        session=await ReadOnlyCdp.OpenAsync(ports[0],ct,videoFallback:!useBridge);session.VerificationReporter=verificationReporter;sessionStore=store.Id;
     }
     ReadOnlyCdp.Session For(PriceCutPlan plan)=>session!=null&&sessionStore==plan.Store.Id?session:throw new AppException("店铺工作标签已变化，禁止提交。",409);
     public async Task<decimal?> PreviewNetAsync(PriceCutPlan plan,CancellationToken ct){verifiedPlanningRead=null;using var timing=Track("主列净收试算");return await For(plan).PreviewNetAsync(plan,ct);}

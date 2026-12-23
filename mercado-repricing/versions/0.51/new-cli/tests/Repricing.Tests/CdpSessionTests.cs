@@ -10,16 +10,21 @@ namespace Repricing.Tests;
 public class CdpSessionTests
 {
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task HandshakeFailureReportsStageOrRecoversSameOwnedTarget(bool deny)
+    [InlineData(false,false)]
+    [InlineData(true,false)]
+    [InlineData(false,true)]
+    [InlineData(true,true)]
+    public async Task HandshakeFailureReportsStageOrRecoversSameOwnedTarget(bool deny,bool fallback)
     {
         var builder=WebApplication.CreateBuilder();builder.WebHost.UseUrls("http://127.0.0.1:0");
         await using var app=builder.Build();app.UseWebSockets();
         string origin="";int pages=0,created=0,closed=0;
         app.MapGet("/json/version",()=>new{webSocketDebuggerUrl=origin+"/browser"});
         app.MapGet("/json/list",()=>new[]{new{id="owned",webSocketDebuggerUrl=origin+"/page"}});
+        app.MapPut("/json/new",()=>{created++;return new{id="owned"};});
+        app.MapGet("/json/close/owned",()=>{closed++;return "ok";});
         app.Map("/browser",async (HttpContext c)=>{
+            if(fallback){c.Response.StatusCode=500;return;}
             using var ws=await c.WebSockets.AcceptWebSocketAsync();
             var buffer=new byte[4096];
             for(int i=0;i<2;i++){
@@ -39,10 +44,10 @@ public class CdpSessionTests
         });
         await app.StartAsync();origin=app.Urls.Single().Replace("http:","ws:");
         if(deny){
-            var error=await Assert.ThrowsAsync<AppException>(()=>ReadOnlyCdp.OpenAsync(new Uri(origin).Port,default));
+            var error=await Assert.ThrowsAsync<AppException>(()=>ReadOnlyCdp.OpenAsync(new Uri(origin).Port,default,fallback));
             Assert.Contains("工作标签",error.Message);Assert.Contains("403",error.Message);
         }else{
-            await using var session=await ReadOnlyCdp.OpenAsync(new Uri(origin).Port,default);
+            await using var session=await ReadOnlyCdp.OpenAsync(new Uri(origin).Port,default,fallback);
             Assert.False(session.RequiresReconnect);
         }
         Assert.Equal(1,created);Assert.Equal(1,closed);Assert.Equal(deny?1:2,pages);

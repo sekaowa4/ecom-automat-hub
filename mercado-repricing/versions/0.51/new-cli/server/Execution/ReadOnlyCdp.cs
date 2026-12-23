@@ -658,7 +658,7 @@ public sealed partial class ReadOnlyCdp: IAsyncDisposable
     }
     public static Session OpenBridge(string target,Func<string,object,CancellationToken,Task<JsonElement>> page)
         =>new(new ReadOnlyCdp((method,_,_)=>Task.FromResult(JsonSerializer.SerializeToElement(new{targetInfos=Array.Empty<object>()}))),new ReadOnlyCdp(page),target);
-    public static async Task<Session> OpenAsync(int port,CancellationToken ct)
+    public static async Task<Session> OpenAsync(int port,CancellationToken ct,bool videoFallback=false)
     {
         using var http=new HttpClient(new HttpClientHandler{UseProxy=false,AllowAutoRedirect=false}){Timeout=TimeSpan.FromSeconds(5)};
         using var limit=CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -672,7 +672,31 @@ public sealed partial class ReadOnlyCdp: IAsyncDisposable
         {
             using var version=JsonDocument.Parse(await http.GetStringAsync($"http://127.0.0.1:{port}/json/version",token));
             stage="浏览器 WebSocket 握手";
-            await browser.Connect(new(version.RootElement.GetProperty("webSocketDebuggerUrl").GetString()!),token);
+            try{await browser.Connect(new(version.RootElement.GetProperty("webSocketDebuggerUrl").GetString()!),token);}
+            catch(WebSocketException) when(videoFallback && browser.socket.HttpStatusCode==System.Net.HttpStatusCode.InternalServerError && !token.IsCancellationRequested)
+            {
+                // Browser handshake failed before any command. Use the same store's HTTP target API.
+                await browser.DisposeAsync();
+                browser=new ReadOnlyCdp(async (method,args,cancel)=>{
+                    using var local=new HttpClient(new HttpClientHandler{UseProxy=false,AllowAutoRedirect=false})
+                        {BaseAddress=new Uri($"http://127.0.0.1:{port}/json/")};
+                    if(method=="Target.createTarget"){
+                        stage="浏览器握手 HTTP 500 后创建视频标签";
+                        using var response=await local.PutAsync("new?about:blank",null,cancel);
+                        if(response.StatusCode!=System.Net.HttpStatusCode.OK)
+                            throw new AppException($"{stage}失败 HTTP {(int)response.StatusCode}",503);
+                        using var data=JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancel));
+                        if(!data.RootElement.TryGetProperty("id",out var id)||string.IsNullOrWhiteSpace(id.GetString()))
+                            throw new AppException("紫鸟未返回视频标签 ID",503);
+                        return JsonSerializer.SerializeToElement(new{targetId=id.GetString()});
+                    }
+                    if(method=="Target.closeTarget" && target!=null && JsonSerializer.SerializeToElement(args).GetProperty("targetId").GetString()==target){
+                        await local.GetStringAsync("close/"+Uri.EscapeDataString(target),cancel);
+                        return JsonSerializer.SerializeToElement(new{success=true});
+                    }
+                    throw new AppException("视频标签不支持此浏览器命令",409);
+                });
+            }
             stage="创建工作标签";
             var created=await browser.Send("Target.createTarget",new{url="about:blank"},token);
             target=created.GetProperty("targetId").GetString()!;
