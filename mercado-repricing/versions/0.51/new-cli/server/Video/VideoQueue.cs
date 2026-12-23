@@ -5,6 +5,7 @@ using Repricing.Execution;
 using Repricing.Jobs;
 namespace Repricing.Video;
 
+internal sealed class VideoEmptyException(string sku):AppException($"商品管理两次确认 {sku} 为零结果，已跳过。",409);
 public record VideoRow(string Sku,string Status="Pending",string Message="等待处理",VideoAsset? Asset=null,VideoPlan? Plan=null,bool Submitted=false,string? Sha256=null,VideoClip[]? Clips=null,Guid? SharedBatchId=null,string? SharedSku=null,DateTimeOffset? DownloadAfter=null,DateTimeOffset? EmptySince=null,bool UploadError=false,int NetworkRetries=0)
 {
     public bool CanRetryEmpty(DateTimeOffset now)=>Submitted&&Plan is {AllVariants:true,BeforeIds.Length:0}&&Asset!=null&&Sha256!=null&&
@@ -366,7 +367,13 @@ public sealed class VideoQueue(IVideoSource source,Func<IVideoOperations> create
                                 continue;
                             }
                             VideoSource.ParseSkus(item.Sku); // Validate legacy batches too.
-                            var plan=await operations.PrepareAsync(batch.Store,item.Sku,ct);
+                            VideoPlan plan;
+                            try{plan=await operations.PrepareAsync(batch.Store,item.Sku,ct);}
+                            catch(VideoEmptyException empty) when(!item.Submitted&&item.SharedBatchId==null)
+                            {
+                                Update(batch.Id,row,r=>r with{Status="Skipped",Message=empty.Message});
+                                continue;
+                            }
                             if(!plan.AllVariants)throw new AppException("尚未确认整个多变种商品的视频范围，未提交。",409);
                             Update(batch.Id,row,r=>r with{Plan=plan,Message="已确认同商品所有变种共用视频"});
                             GuardOlderSubmissions(batch.Store.Id,plan);

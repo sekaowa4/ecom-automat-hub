@@ -248,7 +248,7 @@ public sealed partial class ReadOnlyCdp: IAsyncDisposable
             }
             catch(OperationCanceledException)when(!caller.IsCancellationRequested){throw new AppException($"读取 {input.Sku} 超时：{stage}；未提交价格。",409);}
         }
-        public async Task<ZiniaoProduct[]> ReadManagerAsync(PriceInput input,CancellationToken ct,bool reuseDocument=false,TimeSpan? pageBudget=null)
+        public async Task<ZiniaoProduct[]> ReadManagerAsync(PriceInput input,CancellationToken ct,bool reuseDocument=false,TimeSpan? pageBudget=null,bool videoSearch=false)
         {
             operation="读取商品管理";var caller=ct;var stage="加载商品管理搜索结果";
             using var timeout=CancellationTokenSource.CreateLinkedTokenSource(ct);timeout.CancelAfter(pageBudget??ExecutionTiming.PageRead);ct=timeout.Token;
@@ -269,6 +269,7 @@ public sealed partial class ReadOnlyCdp: IAsyncDisposable
                     if(loader==null||loader==previousLoader)await PageCommand("Page.reload",new{ignoreCache=true},ct);
                 }
                 stage="独立核验商品身份";
+                var emptySeen=false;
                 var managed=await IdentityReadiness.WaitAsync(async identityCt=>
                 {
                     await WaitAutomaticVerificationAsync(identityCt);
@@ -284,6 +285,17 @@ public sealed partial class ReadOnlyCdp: IAsyncDisposable
                     }
                     if(reuse&&(await EvaluateAfterVerification(SnapshotScript,identityCt)).GetProperty("editorOpen").GetBoolean())throw new AppException("核验页面仍有编辑框，结果未知；未重放提交。",409);
                     var identity=await Identity("manager",input,null,identityCt);
+                    if(videoSearch&&!identity.GetProperty("ready").GetBoolean())
+                    {
+                        var check=await Evaluate("""
+                            (()=>document.readyState==='complete'&&location.href===EXPECTED&&
+                            !document.querySelector('.sll-list-grid-row--item,[aria-busy="true"]')&&
+                            /(?:^|\n)\s*0\s*(?:条商品信息|anúncios?|resultados?)\s*(?:\n|$)/i.test(document.body.innerText)&&
+                            /探索新结果|尝试按品牌|explore novos resultados|tente buscar/i.test(document.body.innerText))()
+                            """.Replace("EXPECTED",JsonSerializer.Serialize(currentUrl)),identityCt);
+                        if(check.GetBoolean()&&emptySeen)throw new Repricing.Video.VideoEmptyException(input.Sku);
+                        emptySeen=check.GetBoolean();
+                    }
                     return (identity.GetProperty("ready").GetBoolean(),identity);
                 },state=>state.Item1,$"SKU {input.Sku} 的商品管理页身份信息未能独立核验；未提交价格，请核对所选紫鸟配置与商品身份。",ct,pageBudget);
                 var managedValue=managed.Item2;

@@ -78,6 +78,18 @@ internal sealed class ZiniaoBridge(IConfiguration configuration)
         return page;
     }
 
+    internal static bool SameDestination(string expected,string? actual)
+    {
+        if(expected==actual)return true;
+        if(!Uri.TryCreate(expected,UriKind.Absolute,out var a)||!Uri.TryCreate(actual,UriKind.Absolute,out var b)
+            ||!a.IsDefaultPort||!b.IsDefaultPort||b.UserInfo.Length!=0)return false;
+        var left=Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(a.Query);
+        var right=Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(b.Query);
+        var id=left.GetValueOrDefault("item_id").ToString();
+        return System.Text.RegularExpressions.Regex.IsMatch(id,@"^MLB[0-9]+$")
+            &&Repricing.Video.VideoPlan.ValidUrl(expected,id)&&Repricing.Video.VideoPlan.ValidUrl(actual!,id)
+            &&left.GetValueOrDefault("user_product_id").ToString()==right.GetValueOrDefault("user_product_id").ToString();
+    }
     internal static object VideoSelection(string url,string itemId,string file)
     {
         if(!Repricing.Video.VideoPlan.ValidUrl(url,itemId)||!Path.IsPathFullyQualified(file)||!File.Exists(file)||new FileInfo(file).Length==0)
@@ -102,7 +114,7 @@ internal sealed class ZiniaoBridge(IConfiguration configuration)
                 var expected=args.GetProperty("url").GetString()!;
                 var check=await Evaluate(store,tab,"({url:location.href,ready:document.querySelectorAll('.upload-creator-view input[type=file]').length===1 && document.querySelector('#CHECKBOX_SHOW_VIDEO_IN_ALL_VARIANTS')?.checked===true})",ct);
                 var state=check.GetProperty("result");
-                if(state.GetProperty("url").GetString()!=expected||!state.GetProperty("ready").GetBoolean())
+                if(!SameDestination(expected,state.GetProperty("url").GetString())||!state.GetProperty("ready").GetBoolean())
                     throw new AppException("视频商品或变种范围已变化，未选择文件。",409);
                 return await CallInput(null,ct,VideoArguments(store,tab,args.GetProperty("file").GetString()!),allowTextSuccess:true);
             }
@@ -128,15 +140,15 @@ internal sealed class ZiniaoBridge(IConfiguration configuration)
                 catch(AppException)when(!ct.IsCancellationRequested)
                 {
                     var recovered=await Frame();
-                    if(recovered.GetProperty("url").GetString()!=url)throw;
+                    if(!SameDestination(url,recovered.GetProperty("url").GetString()))throw;
                     return JsonSerializer.SerializeToElement(new{loaderId=recovered.GetProperty("loaderId").GetString()});
                 }
                 var frame=await Frame();
-                if(frame.GetProperty("url").GetString()!=url)
+                if(!SameDestination(url,frame.GetProperty("url").GetString()))
                 {
                     await Task.Delay(700,ct);
                     frame=await Frame();
-                    if(frame.GetProperty("url").GetString()!=url)
+                    if(!SameDestination(url,frame.GetProperty("url").GetString()))
                         throw new AppException("紫鸟页面导航失败，当前标签未到达请求地址。",409);
                 }
                 return JsonSerializer.SerializeToElement(new{loaderId=frame.GetProperty("loaderId").GetString()});

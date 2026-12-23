@@ -18,7 +18,7 @@ public sealed partial class ReadOnlyCdp
         internal async Task<VideoPlan> PrepareVideoAsync(ZiniaoStore store,string sku,CancellationToken ct)
         {
             var input=new PriceInput(store.Id,"MLB","BRL",sku,null,null,null,0,null,false,false,null);
-            var products=await ReadManagerAsync(input,ct,pageBudget:TimeSpan.FromMinutes(4));
+            var products=await ReadManagerAsync(input,ct,pageBudget:TimeSpan.FromMinutes(4),videoSearch:true);
             products=[VideoProduct(products,sku)];
             var legacy=products[0].SharedSkus?.Contains(sku,StringComparer.Ordinal)==true;
             if(legacy)await ReadManagerAsync(input,ct,reuseDocument:true,pageBudget:TimeSpan.FromMinutes(4));
