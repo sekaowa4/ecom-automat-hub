@@ -28,15 +28,19 @@ export function saveSnapshot<T>(key:string,value:T){
  if(memory.size>45)memory.delete(memory.keys().next().value!);
  try{
   const prefix='meli.snapshot.v1:';
-  localStorage.removeItem(prefix+key);
+  const index='meli.snapshot.order.v1';
+  let order:string[]=[];
+  try{const parsed=JSON.parse(localStorage.getItem(index)??'[]');if(Array.isArray(parsed))order=parsed;}catch{}
+  const existing=Object.keys(localStorage).filter(k=>k.startsWith(prefix)&&k!==prefix+key);
+  const evict=[...existing.filter(k=>!order.includes(k)),...order.filter(k=>existing.includes(k))];
+  while(evict.length>=45)localStorage.removeItem(evict.shift()!);
   const json=JSON.stringify(value);
-  const evict=Object.keys(localStorage).filter(k=>k.startsWith(prefix));
+
   for(;;){
    try{localStorage.setItem(prefix+key,json);break;}
    catch(e){const oldest=evict.shift();if(!oldest)throw e;localStorage.removeItem(oldest);}
   }
-  const keys=Object.keys(localStorage).filter(name=>name.startsWith(prefix));
-  for(const name of keys.slice(0,Math.max(0,keys.length-45)))localStorage.removeItem(name);
+  localStorage.setItem(index,JSON.stringify([...evict,prefix+key]));
  }catch{/* The current session still has its in-memory data. */}
 }
 export function clearSnapshots(){
