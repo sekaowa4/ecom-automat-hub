@@ -7,7 +7,7 @@ import {CalendarDays,RefreshCw,ChartPie,Info,ShoppingCart} from 'lucide-react';
 import {api,message} from '../api/client';
 import {dashboardDataUrl,defaultReportDate,money as formatMoney,percent,type BatchMapping,type DashboardData,type DashboardShop} from '../api/dashboard';
 import {SalesTrend,CategoryDonut} from '../components/DashboardCharts';
-import {DashboardGoals,DashboardPace} from '../components/DashboardGoals';
+import {DashboardGoals,DashboardPace,GoalEditor} from '../components/DashboardGoals';
 import {FullComparison,SkuScatter} from '../components/DashboardAnalysis';
 import {ExchangeRate} from '../components/ExchangeRate';
 import {AnimatedNumber} from '../components/AnimatedNumber';
@@ -55,6 +55,9 @@ export default function Dashboard({active,onSettings}:{active:boolean;onSettings
   return()=>controller.abort();
  },[shop,selectedDate]);
  const goal=monthTarget?.date===selectedDate?monthTarget.shops.find(store=>store.id===shop):undefined;
+ const editor=goal&&<GoalEditor key={JSON.stringify([shop,selectedDate])} shop={goal} date={selectedDate} onSave={(month,value)=>{
+  if(month===selectedDate.slice(0,7))setMonthTarget(old=>old&&{...old,shops:old.shops.map(s=>s.id===value.id?value:s)});
+ }}/>;
  const updating=busy;
  useEffect(()=>{
   const running=preload.current;
@@ -107,7 +110,7 @@ export default function Dashboard({active,onSettings}:{active:boolean;onSettings
  {error&&<section className="glass-card dashboard-error" role="alert"><Info/><div><h2>暂时无法读取数据</h2><p>{error}</p><button className="button primary" onClick={onSettings}>连接设置</button><button className="button" disabled={updating||!shop} onClick={refreshBoth}>重新读取</button></div></section>}
  {!skuView&&updating&&!data&&!error&&<section className="glass-card dashboard-loading" role="status"><RefreshCw className="spin"/><h2>正在读取所选店铺的数据</h2><p>经营概览与 SKU 异动正在同步读取。</p><div className="skeleton-grid">{[0,1,2,3,4,5].map(i=><div key={i}/>)}</div></section>}
  {!data&&goal&&<section className="glass-card target-card business-goals">
-  <h2>{monthLabel}经营目标</h2>
+  <h2>{monthLabel}经营目标{editor}</h2>
   <p>GMV 目标 {goal.targetBrl!=null?`R$ ${goal.targetBrl.toLocaleString()}`:`¥${goal.targetCny.toLocaleString()}`}</p>
   <p>订单目标 {goal.targetOrders?.toLocaleString()??'—'} 单</p>
   <p>毛利率目标 {percent(goal.targetMargin)}</p>
@@ -118,7 +121,7 @@ export default function Dashboard({active,onSettings}:{active:boolean;onSettings
  {data&&overviewView&&<div className={`dashboard-grid ${busy?'refreshing':''}`} aria-busy={busy}>
   <section id="dashboard-overview" className="sales-card"><div className="sales-card-heading"><h2>所选日期销售额</h2><span>{data.reportDate.slice(5).replace('-','月')}日</span></div><div className="sales-amount">{symbol} <AnimatedNumber value={data.yesterdaySales} formatter={money} active={active}/></div><div className="sales-growth"><strong><AnimatedNumber value={data.growth} formatter={growth} active={active} delay={90}/></strong><span>较前一日</span></div><div className="sales-counts"><div><strong><AnimatedNumber value={data.yesterdayOrders} formatter={count} active={active} delay={170}/></strong><span>有效订单</span></div><div><strong><AnimatedNumber value={data.yesterdayUnits} formatter={count} active={active} delay={240}/></strong><span>件销量</span></div></div></section>
   <section className="glass-card gmv-card"><h2>{monthLabel}平台 GMV</h2><div className="gmv-amount">{symbol} <AnimatedNumber value={data.monthSales} formatter={money} active={active} delay={300}/></div><p>有效销售额 · 截至{data.monthThrough.slice(5).replace('-','月')}日</p><div className="orders-badge"><ShoppingCart size={27}/><div><strong><AnimatedNumber value={data.monthOrders} formatter={count} active={active} delay={390}/></strong><span>有效订单</span></div></div><svg className="gmv-wave" viewBox="0 0 300 120" aria-hidden="true"><path d="M0 114 Q50 108 85 72 T140 70 T205 54 T300 12" fill="none" stroke="#829bbf" strokeWidth="1"/><path d="M0 114 Q50 108 85 72 T140 70 T205 54 T300 12 V120 H0Z" fill="#7295ba12"/></svg></section>
-  <aside className="dashboard-rail"><DashboardGoals data={data} target={goal} monthLabel={monthLabel} active={active}/><DashboardPace data={data} target={goal} active={active}/><section className="glass-card rail-metric margin-card"><h2><ChartPie color="#9ab9ff"/>所选日期预估毛利率</h2><strong><AnimatedNumber value={data.margin} formatter={percent} active={active} delay={500}/></strong><p>预估毛利 <b>{symbol} <AnimatedNumber value={data.profitBrl} formatter={money} active={active} delay={560}/></b></p><small>按成交均价、利润表成本及费用规则估算</small>{data.profitIssues.length>0&&<details><summary>查看数据提示（{data.profitIssues.length}）</summary><ul>{data.profitIssues.map((x,i)=><li key={i}>{x}</li>)}</ul></details>}</section></aside>
+  <aside className="dashboard-rail"><DashboardGoals editor={editor} data={data} target={goal} monthLabel={monthLabel} active={active}/><DashboardPace data={data} target={goal} active={active}/><section className="glass-card rail-metric margin-card"><h2><ChartPie color="#9ab9ff"/>所选日期预估毛利率</h2><strong><AnimatedNumber value={data.margin} formatter={percent} active={active} delay={500}/></strong><p>预估毛利 <b>{symbol} <AnimatedNumber value={data.profitBrl} formatter={money} active={active} delay={560}/></b></p><small>按成交均价、利润表成本及费用规则估算</small>{data.profitIssues.length>0&&<details><summary>查看数据提示（{data.profitIssues.length}）</summary><ul>{data.profitIssues.map((x,i)=><li key={i}>{x}</li>)}</ul></details>}</section></aside>
   <SalesTrend data={data}/><CategoryDonut data={data}/>
 
  </div>}

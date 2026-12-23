@@ -135,7 +135,13 @@ public sealed class UpSellerDashboard(IConfiguration config,HttpClient? client=n
         message=string.Concat(message.Where(c=>!char.IsControl(c)).ToArray()).Trim();return message.Length>180?message[..180]+"…":message;
     }
     static decimal Number(JsonElement e,string name)=>e.TryGetProperty(name,out var v)&&decimal.TryParse(v.ToString(),NumberStyles.Float,CultureInfo.InvariantCulture,out var n)?n:throw new AppException("UpSeller 统计字段不完整："+name,409);
-    public DashboardShop[] Shops(DateOnly? reportDate=null)=>Shops(DirectoryPath).Select(s=>new DashboardTargets(AppDirectory).Apply(s,reportDate??Today().AddDays(-1))).ToArray();
+    DashboardTargets Targets=>new(AppDirectory,Path.GetDirectoryName(SettingsFile));
+    public DashboardShop SaveTarget(MonthlyGoal input)
+    {
+        var shop=Shops(DirectoryPath).SingleOrDefault(s=>s.Id==input.Shop)??throw new AppException("店铺不存在，请重新选择。",400);
+        return Targets.Save(shop,input);
+    }
+    public DashboardShop[] Shops(DateOnly? reportDate=null)=>Shops(DirectoryPath).Select(s=>Targets.Apply(s,reportDate??Today().AddDays(-1))).ToArray();
     DashboardShop[] Shops(string directory)
     {
         using var local=LocalConfig(directory);return ParseShops(local.RootElement);
@@ -408,7 +414,7 @@ public sealed class UpSellerDashboard(IConfiguration config,HttpClient? client=n
             var sourceDirectory=DirectoryPath;
             using var local=LocalConfig(sourceDirectory);var settings=local.RootElement;
             var today=Today();var period=DashboardPeriod.For(today,selectedDate);var reportDate=period.ReportDate;
-            var shop=new DashboardTargets(AppDirectory).Apply(ParseShops(settings).SingleOrDefault(s=>s.Id==id)??throw new AppException("所选店铺未配置 UpSeller 统计映射。",400),reportDate);
+            var shop=Targets.Apply(ParseShops(settings).SingleOrDefault(s=>s.Id==id)??throw new AppException("所选店铺未配置 UpSeller 统计映射。",400),reportDate);
             var configurationHash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(settings.GetRawText()+JsonSerializer.Serialize(shop))));
             var cacheKey=sourceDirectory+"|"+id+"|"+configurationHash+"|"+reportDate.ToString("yyyy-MM-dd");
             var profitPath=Text(settings,"profit_workbook_file");if(!Path.IsPathFullyQualified(profitPath))profitPath=Path.Combine(sourceDirectory,profitPath);
