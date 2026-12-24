@@ -53,6 +53,8 @@ public sealed partial class UpSellerMove {
     return row;
    });
    current=await SyncRead();var before=Amount(current,"price");var unchanged=before==input.TargetPrice;
+   if(!attempted&&!unchanged&&input.BasePrice is decimal expected&&input.Note?.Trim()=="仅改原价"&&before!=expected)
+    return Review($"当前原价 {before:0.00} 与回退前预期 {expected:0.00} 不符，未提交。");
    var rules=previous?.UpSellerPriceRules??BasePriceRules(current);
    if(BasePriceRules(current)!=rules||!BaseTierAmountsMatch(current))return Review("同步后其他价格规则或批发价计算不符，未继续提交。");
    if(!unchanged&&!attempted){

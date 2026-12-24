@@ -310,7 +310,7 @@ public class ZiniaoPriceCutExecutor(IZiniaoPriceCutClient client)
                 ZiniaoReadOnlyExecutor.OutOfStock(product)&&product.SharedSkus is not {Length:>1}&&
                 !product.Promotions.Any(p=>EnrolledCampaignExecutor.Enrolled(p)||p.Joinable)&&
                 ZiniaoReadOnlyExecutor.Money(product.BasePriceText) is decimal stockBase&&stockBase>0&&
-                product.ManagedPriceText==null)
+                (product.ManagedPriceText==null||ExplicitBaseOnly(input)&&ZiniaoReadOnlyExecutor.Money(product.ManagedPriceText)==stockBase))
             {
                 if(stockBase==input.TargetPrice)
                     return new(RowStatus.Skipped,"缺货商品价格已达标","当前原价已是目标价。","cut-stock-unchanged");
