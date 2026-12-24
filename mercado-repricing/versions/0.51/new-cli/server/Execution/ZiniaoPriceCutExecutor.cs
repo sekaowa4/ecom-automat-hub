@@ -127,7 +127,7 @@ public class ZiniaoPriceCutExecutor(IZiniaoPriceCutClient client)
             if(previous is {BaseReadbackOnly:true,ChangeBase:true,Stage:"base-save"}&&allowBaseChange&&allowIncrease)
                 return await new ZiniaoBasePriceExecutor(client).ExecuteAsync(previous,previous.Product,checkpoint,ct,true);
             if(allowIncrease&&previous is {Rejoin:true,Stage:"join" or "campaign-join"}&&await client.VerifyRejoinPriceAsync(previous,ct) is {} confirmedPrice)return confirmedPrice;
-            var readInput=previous!=null?input with{ItemId=ExplicitBaseOnly(input)?previous.Product.ItemId:null}:input;
+            var readInput=previous==null&&ExplicitBaseOnly(input)&&input.BasePrice!=null?input with{ItemId=null}:previous!=null?input with{ItemId=ExplicitBaseOnly(input)?previous.Product.ItemId:null}:input;
             ZiniaoProduct[] products;
             try
             {
