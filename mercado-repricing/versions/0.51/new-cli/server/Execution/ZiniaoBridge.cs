@@ -177,17 +177,25 @@ internal sealed class ZiniaoBridge(IConfiguration configuration)
                 }
                 catch(AppException)when(!ct.IsCancellationRequested)
                 {
-                    var recovered=await Frame();
-                    if(!SameDestination(url,recovered.GetProperty("url").GetString()))throw;
-                    return JsonSerializer.SerializeToElement(new{loaderId=recovered.GetProperty("loaderId").GetString()});
+                    if(uri.AbsolutePath!="/video/creator/upload"){
+                        var recovered=await Frame();
+                        if(!SameDestination(url,recovered.GetProperty("url").GetString()))throw;
+                        return JsonSerializer.SerializeToElement(new{loaderId=recovered.GetProperty("loaderId").GetString()});
+                    }
                 }
+                var video=uri.AbsolutePath=="/video/creator/upload";
+                var until=DateTimeOffset.UtcNow.AddSeconds(video?20:0);
                 var frame=await Frame();
                 if(!SameDestination(url,frame.GetProperty("url").GetString()))
                 {
-                    await Task.Delay(700,ct);
-                    frame=await Frame();
+                    do
+                    {
+                        await Task.Delay(700,ct);
+                        frame=await Frame();
+                        if(SameDestination(url,frame.GetProperty("url").GetString()))break;
+                    }while(DateTimeOffset.UtcNow<until);
                     if(!SameDestination(url,frame.GetProperty("url").GetString()))
-                        throw new AppException("紫鸟页面导航失败，当前标签未到达请求地址。",409);
+                        throw new AppException(video?"视频页跳转超时或商品 ID 不一致，未继续操作。":"紫鸟页面导航失败，当前标签未到达请求地址。",409);
                 }
                 return JsonSerializer.SerializeToElement(new{loaderId=frame.GetProperty("loaderId").GetString()});
             case "Input.dispatchMouseEvent":

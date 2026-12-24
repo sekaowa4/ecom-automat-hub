@@ -15,7 +15,11 @@ public class CdpSessionTests
         var row=new ZiniaoProduct("123","SKU","name","",[],ListingStatus:"Ativo");
         var paused=row with{ItemId="456",ListingStatus="Pausado"};
         Assert.Equal(row,ReadOnlyCdp.Session.VideoProduct([paused,row],"SKU"));
-        Assert.Throws<AppException>(()=>ReadOnlyCdp.Session.VideoProduct([paused],"SKU"));
+        Assert.Throws<Repricing.Video.VideoPausedException>(()=>ReadOnlyCdp.Session.VideoProduct([paused],"SKU"));
+        var sold=row with{ItemId="567",ListingStatus="未激活\n您已售罄"};
+        Assert.True(ReadOnlyCdp.Session.SoldOut(sold));
+        Assert.Equal(sold,ReadOnlyCdp.Session.VideoProduct([paused,sold],"SKU"));
+        Assert.Equal(row,ReadOnlyCdp.Session.VideoProduct([row,sold],"SKU"));
         Assert.Throws<AppException>(()=>ReadOnlyCdp.Session.VideoProduct([row],"OTHER"));
         Assert.Throws<AppException>(()=>ReadOnlyCdp.Session.VideoProduct([row,row with{ItemId="789"}],"SKU"));
     }

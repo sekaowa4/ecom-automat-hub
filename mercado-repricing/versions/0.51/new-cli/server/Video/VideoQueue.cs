@@ -5,6 +5,7 @@ using Repricing.Execution;
 using Repricing.Jobs;
 namespace Repricing.Video;
 
+internal sealed class VideoPausedException(string sku):AppException($"商品管理确认 {sku} 已暂停，跳过上传。",409);
 internal sealed class VideoEmptyException(string sku):AppException($"商品管理两次确认 {sku} 为零结果，已跳过。",409);
 public record VideoRow(string Sku,string Status="Pending",string Message="等待处理",VideoAsset? Asset=null,VideoPlan? Plan=null,bool Submitted=false,string? Sha256=null,VideoClip[]? Clips=null,Guid? SharedBatchId=null,string? SharedSku=null,DateTimeOffset? DownloadAfter=null,DateTimeOffset? EmptySince=null,bool UploadError=false,int NetworkRetries=0)
 {
@@ -369,7 +370,7 @@ public sealed class VideoQueue(IVideoSource source,Func<IVideoOperations> create
                             VideoSource.ParseSkus(item.Sku); // Validate legacy batches too.
                             VideoPlan plan;
                             try{plan=await operations.PrepareAsync(batch.Store,item.Sku,ct);}
-                            catch(VideoEmptyException empty) when(!item.Submitted&&item.SharedBatchId==null)
+                            catch(AppException empty) when((empty is VideoEmptyException or VideoPausedException)&&!item.Submitted&&item.SharedBatchId==null)
                             {
                                 Update(batch.Id,row,r=>r with{Status="Skipped",Message=empty.Message});
                                 continue;
@@ -532,11 +533,11 @@ public sealed class VideoQueue(IVideoSource source,Func<IVideoOperations> create
         if(added.Length==0)throw new AppException("商品视频列表未发现本次新增视频，继续回查。",409);
         if(added.Length!=1||uploaded!=null&&!uploaded.Any(c=>c.Id==added[0].Id))throw new AppException("未独立确认唯一新增视频，请人工核对。",409);
         var state=added[0].State;
-        if(!added[0].HasDecision)throw new AppException("新增视频尚无审核或发布结果，继续回查。",409);
+        if(!added[0].HasDecision&&(!plan.SoldOut||string.IsNullOrWhiteSpace(added[0].Id)||added[0].Id.StartsWith("optimistic-",StringComparison.OrdinalIgnoreCase)))throw new AppException("新增视频尚无审核或发布结果，继续回查。",409);
         state=state.Trim();
         var rejected=state.Equals("RECUSADO",StringComparison.OrdinalIgnoreCase)||state.Contains("拒绝",StringComparison.Ordinal);
         var published=state.Equals("PUBLICADO",StringComparison.OrdinalIgnoreCase)||state.Contains("已发布",StringComparison.Ordinal);
-        Update(id,row,r=>r with{Status=rejected?"Rejected":published?"Published":"Uploaded",Message=rejected?"视频已上传，但被平台拒绝":published?"视频已发布并回读核验":"视频已上传，平台状态："+state,Clips=added});
+        Update(id,row,r=>r with{Status=rejected?"Rejected":published?"Published":"Uploaded",Message=rejected?"视频已上传，但被平台拒绝":published?"视频已发布并回读核验":!added[0].HasDecision?"视频已上传并回读，售罄商品重新激活后送审。":"视频已上传，平台状态："+state,Clips=added});
         if(!plan.AllVariants)return;
         lock(gate)
         {

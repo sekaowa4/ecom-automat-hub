@@ -6,7 +6,7 @@ public record VideoClip(string Id,string State)
     [System.Text.Json.Serialization.JsonIgnore]
     public bool HasDecision=>State?.Trim().ToUpperInvariant() is "EM REVISÃO" or "EM REVISAO" or "PUBLICADO" or "RECUSADO" or "待审核" or "审核中" or "已发布" or "已拒绝" or "被拒绝";
 }
-public record VideoPlan(string ItemId,string Url,string[] BeforeIds,string? GroupId=null,bool AllVariants=false,string[]? FamilySkus=null,VideoClip[]? ExistingSharedClips=null,string? StoreGroup=null,string[]? FamilyItems=null,string[]? ShopeeSkus=null,VideoClip[]? ExistingClips=null)
+public record VideoPlan(string ItemId,string Url,string[] BeforeIds,string? GroupId=null,bool AllVariants=false,string[]? FamilySkus=null,VideoClip[]? ExistingSharedClips=null,string? StoreGroup=null,string[]? FamilyItems=null,string[]? ShopeeSkus=null,VideoClip[]? ExistingClips=null,bool SoldOut=false)
 {
     public string GroupKey=>GroupId??ItemId;
     public bool NeedsVariantLookup=>FamilySkus is not {Length:>1}&&GroupId?.StartsWith("family:",StringComparison.Ordinal)!=true&&StoreGroup?.StartsWith("family:",StringComparison.Ordinal)!=true;

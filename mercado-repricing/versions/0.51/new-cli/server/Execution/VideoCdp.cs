@@ -6,11 +6,15 @@ public sealed partial class ReadOnlyCdp
 {
     public sealed partial class Session
     {
+        internal static bool SoldOut(ZiniaoProduct p)=>System.Text.RegularExpressions.Regex.IsMatch(p.ListingStatus??"",
+            "售罄|已卖完|库存耗尽|sem estoque|estoque esgotado|esgotad[oa]|acabou o estoque",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         internal static ZiniaoProduct VideoProduct(ZiniaoProduct[] rows,string sku)
         {
             var exact=rows.Where(p=>p.Sku==sku).ToArray();
             if(exact.Length==0)throw new AppException($"商品管理未返回 {sku} 的精确匹配，未选择视频。",409);
+            if(exact.All(ZiniaoReadOnlyExecutor.Paused))throw new VideoPausedException(sku);
             var eligible=exact.Where(p=>!ZiniaoReadOnlyExecutor.Paused(p)&&!ZiniaoReadOnlyExecutor.UnderReview(p)).ToArray();
+            if(eligible.Any(p=>!SoldOut(p)))eligible=eligible.Where(p=>!SoldOut(p)).ToArray();
             if(eligible.Length==0)throw new AppException($"匹配 {exact.Length} 条，均暂停或审核受限，未上传。",409);
             if(eligible.Length>1)throw new AppException($"排除暂停和审核受限后仍匹配 {eligible.Length} 条，未上传。商品 ID "+string.Join("、",eligible.Take(5).Select(p=>p.ItemId)),409);
             return eligible[0];
@@ -78,7 +82,7 @@ public sealed partial class ReadOnlyCdp
             if(!snapshot.Select(c=>c.Id).Order().SequenceEqual(independent.Select(c=>c.Id).Order()))throw new AppException("视频列表尚未稳定，未开始上传。",409);
 
             return new(id,url,snapshot.Select(c=>c.Id).ToArray(),storeGroup,true,
-                legacy?products[0].SharedSkus:null,StoreGroup:storeGroup,ExistingClips:independent);
+                legacy?products[0].SharedSkus:null,StoreGroup:storeGroup,ExistingClips:independent,SoldOut:SoldOut(products[0]));
         }
         async Task<VideoClip[]> OpenVideoAsync(string url,string itemId,CancellationToken ct)
         {
@@ -159,7 +163,7 @@ public sealed partial class ReadOnlyCdp
                 if(state.Failed&&state.Clips.Length==0)throw new AppException(VideoQueue.UploadFailed,502);
                 if(!state.Ready)continue;
                 var added=state.Clips.Where(c=>!plan.BeforeIds.Contains(c.Id,StringComparer.Ordinal)).ToArray();
-                if(added.Length>0){if(added.All(c=>c.HasDecision))return added;continue;}
+                if(added.Length>0){if(added.All(c=>c.HasDecision||plan.SoldOut&&!string.IsNullOrWhiteSpace(c.Id)))return added;continue;}
                 if(!clicked)
                 {
                     clicked=(await Evaluate("""
