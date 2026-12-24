@@ -29,6 +29,11 @@ public class NativeZiniao(IConfiguration config,Repricing.Move.UpSellerMove? upS
                 ? await StoreReview.ReadAsync(this,review,plan,ct) : review;
         }
     }
+    public async Task<ExecutionResult?> ExecuteStockoutBaseAsync(ZiniaoStore store,PriceInput input,Action<PriceCutPlan> checkpoint,CancellationToken ct)
+    {
+        if(upSeller==null)return null;
+        return await upSeller.ExecuteBasePrice(store,input,checkpoint,null,ct,executionReporter,confirmedStockout:true);
+    }
     public async Task<ExecutionResult?> ExecuteUpSellerBaseAsync(ZiniaoStore store,PriceInput input,Action<PriceCutPlan> checkpoint,PriceCutPlan? previous,CancellationToken ct){
         using var timing=Track("UpSeller原价完整流程");
         if(upSeller==null)return null;
