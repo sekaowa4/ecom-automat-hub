@@ -131,7 +131,7 @@ public class ZiniaoPriceCutExecutor(IZiniaoPriceCutClient client)
             ZiniaoProduct[] products;
             try
             {
-                products=allowBaseChange&&ExplicitBaseOnly(input)?await client.ReadManagerAsync(stores[0],readInput,ct):previous==null?await client.ReadForPlanningAsync(stores[0],readInput,ct):await client.ReadAsync(stores[0],readInput,ct);
+                products=allowBaseChange&&ExplicitBaseOnly(input)&&input.BasePrice==null?await client.ReadManagerAsync(stores[0],readInput,ct):previous==null?await client.ReadForPlanningAsync(stores[0],readInput,ct):await client.ReadAsync(stores[0],readInput,ct);
             }
             catch(AppException e)when(previous==null&&allowBaseChange&&!ExplicitBaseOnly(input)&&readInput.ItemId!=null&&
                 (e.Message.StartsWith("商品分组展开未响应",StringComparison.Ordinal)||e.Message.StartsWith("分组展开按钮尚未加载完成",StringComparison.Ordinal)))
@@ -266,7 +266,7 @@ public class ZiniaoPriceCutExecutor(IZiniaoPriceCutClient client)
             if(previous==null&&allowIncrease&&allowBaseChange&&product.SharedSkus is not {Length:>1}&&product.Sku==input.Sku&&
                 product.Promotions.Where(p=>p.Active).ToArray() is [var soleSubsidy]&&soleSubsidy.Id.StartsWith("P-",StringComparison.Ordinal)&&
                 (input.PromotionId==null||input.PromotionId==soleSubsidy.Id)&&
-                !product.Promotions.Any(p=>p.Id.StartsWith("C-",StringComparison.Ordinal)&&(EnrolledCampaignExecutor.Enrolled(p)||p.Joinable))&&
+                !product.Promotions.Any(p=>p.Id.StartsWith("C-",StringComparison.Ordinal)&&(EnrolledCampaignExecutor.Enrolled(p)||p.Joinable&&!ExplicitBaseOnly(input)))&&
                 ZiniaoReadOnlyExecutor.Money(soleSubsidy.PriceText) is decimal subsidyBefore&&input.TargetPrice>subsidyBefore&&
                 ZiniaoReadOnlyExecutor.Money(product.BasePriceText) is decimal subsidyBase&&subsidyBase>0)
             {
