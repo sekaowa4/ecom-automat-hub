@@ -29,7 +29,24 @@ public sealed class VideoOperations(IConfiguration configuration,Repricing.Move.
     readonly NativeZiniao native=new(configuration);
     ReadOnlyCdp.Session? session;
     public Task<string[]> FindShopeeSkusAsync(string sku,CancellationToken ct)=>upSeller.FindShopeeVideoSkus(sku,ct);
-    public async Task<VideoPlan> PrepareAsync(ZiniaoStore store,string sku,CancellationToken ct)
+    internal static async Task<T> WithFreshTarget<T>(Func<Task<T>> read,Func<Task> release,CancellationToken ct)
+    {
+        for(int attempt=0;;attempt++)
+        {
+            ct.ThrowIfCancellationRequested();
+            try{return await read();}
+            catch(AppException e) when(!ct.IsCancellationRequested&&e.Message.Contains("[TARGET_NOT_FOUND]",StringComparison.OrdinalIgnoreCase))
+            {
+                await release();
+                if(attempt>=2)throw new AppException("紫鸟店铺标签已失效，两次重新绑定仍未成功 [TARGET_NOT_FOUND]。",409);
+                await Task.Delay(500*(attempt+1),ct);
+            }
+        }
+    }
+    async Task ReleaseTarget(){session=null;await native.CloseAsync();}
+    public Task<VideoPlan> PrepareAsync(ZiniaoStore store,string sku,CancellationToken ct)=>
+        WithFreshTarget(()=>ReadPlan(store,sku,ct),ReleaseTarget,ct);
+    async Task<VideoPlan> ReadPlan(ZiniaoStore store,string sku,CancellationToken ct)
     {
         VideoPlan plan;
         var stage="绑定店铺标签";
@@ -67,6 +84,7 @@ public sealed class VideoOperations(IConfiguration configuration,Repricing.Move.
         return plan;
     }
     public Task<VideoClip[]> UploadAsync(VideoPlan plan,string file,Func<Task> checkpoint,CancellationToken ct)=>(session??throw new InvalidOperationException()).UploadVideoAsync(plan,file,checkpoint,ct);
-    public async Task<VideoClip[]> CheckAsync(ZiniaoStore store,VideoPlan plan,CancellationToken ct){session=await native.VideoSessionAsync(store,ct);return await session.CheckVideoAsync(plan,ct);}
+    public Task<VideoClip[]> CheckAsync(ZiniaoStore store,VideoPlan plan,CancellationToken ct)=>
+        WithFreshTarget(async ()=>{session=await native.VideoSessionAsync(store,ct);return await session.CheckVideoAsync(plan,ct);},ReleaseTarget,ct);
     public async ValueTask DisposeAsync()=>await native.DisposeAsync();
 }

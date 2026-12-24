@@ -25,6 +25,9 @@ internal sealed class ZiniaoBridge(IConfiguration configuration)
         if(offset<0)throw new AppException("新版紫鸟未返回结构化结果。",409);
         using var doc=JsonDocument.Parse(output[offset..]);
         var result=doc.RootElement;
+        if(result.TryGetProperty("error",out var failure)&&failure.ValueKind==JsonValueKind.Object&&
+            failure.TryGetProperty("message",out var detail)&&detail.ToString().Contains("[TARGET_NOT_FOUND]",StringComparison.OrdinalIgnoreCase))
+            throw new AppException("紫鸟未找到指定标签 [TARGET_NOT_FOUND]",409);
         if(!result.TryGetProperty("ok",out var ok)||ok.ValueKind!=JsonValueKind.True)
             throw new AppException("新版紫鸟页面命令未完成（"+(result.TryGetProperty("error",out var error)&&error.TryGetProperty("type",out var kind)?kind.GetString():"unknown")+"）；先回读，不重复提交。",409);
         return result.GetProperty("data").Clone();

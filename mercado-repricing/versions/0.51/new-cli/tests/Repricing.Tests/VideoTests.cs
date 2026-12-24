@@ -10,6 +10,19 @@ namespace Repricing.Tests;
 public class VideoTests
 {
     [Fact]
+    public async Task MissingTabRebindsOnlyReads()
+    {
+        int calls=0,releases=0;
+        Task Release(){releases++;return Task.CompletedTask;}
+        Task<int> Missing()=>throw new AppException("ZClaw [TARGET_NOT_FOUND]",409);
+        Assert.Equal(42,await VideoOperations.WithFreshTarget(()=>++calls==1?Missing():Task.FromResult(42),Release,default));
+        Assert.Equal(1,releases);
+        await Assert.ThrowsAsync<AppException>(()=>VideoOperations.WithFreshTarget(Missing,Release,default));
+        Assert.Equal(4,releases);
+        await Assert.ThrowsAsync<AppException>(()=>VideoOperations.WithFreshTarget<int>(()=>throw new AppException("auth"),Release,default));
+        Assert.Equal(4,releases);
+    }
+    [Fact]
     public void CliSelectionMustShowDelivery()
     {
         JsonElement Reply(object value)=>JsonSerializer.SerializeToElement(value);
