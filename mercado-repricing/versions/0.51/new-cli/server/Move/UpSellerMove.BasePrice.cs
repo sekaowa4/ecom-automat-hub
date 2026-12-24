@@ -56,7 +56,7 @@ public sealed partial class UpSellerMove {
    var rules=previous?.UpSellerPriceRules??BasePriceRules(current);
    if(BasePriceRules(current)!=rules||!BaseTierAmountsMatch(current))return Review("同步后其他价格规则或批发价计算不符，未继续提交。");
    if(!unchanged&&!attempted){
-    var product=new ZiniaoProduct(input.ItemId.Replace("MLB","",StringComparison.OrdinalIgnoreCase),input.Sku,Text(current,"title"),"R$ "+before.ToString("0.00",CultureInfo.GetCultureInfo("pt-BR")),[]);
+    var product=new ZiniaoProduct(input.ItemId.Replace("MLB","",StringComparison.OrdinalIgnoreCase),input.Sku,Text(current,"title"),"R$ "+before.ToString("0.00",CultureInfo.GetCultureInfo("pt-BR")),[],ListingStatus:confirmedStockout?"无库存":null);
     plan=new(store,input,product,"",before,before,ChangeBase:true,Stage:"base-save",DirectBaseOnly:input.Note?.Trim().StartsWith("仅改原价",StringComparison.Ordinal)==true,UpSellerShopId:shop,UpSellerOfferId:id,UpSellerPriceRules:rules,ConfirmedStockout:confirmedStockout);
     checkpoint(plan);attempted=true;
     try{await Timed("UpSeller原价保存",async()=>{await Call("/api/mercado/product/edit-online-price",new{type=0,idList=new[]{id},value=input.TargetPrice},ct:ct);return true;});}
