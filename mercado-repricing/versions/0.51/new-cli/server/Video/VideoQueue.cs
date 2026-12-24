@@ -70,8 +70,8 @@ public sealed class VideoQueue(IVideoSource source,Func<IVideoOperations> create
         for(var i=0;i<batches.Count;i++)
         {
             var batch=batches[i];
-            if(batch.Rows.Any(r=>r.Status=="NoMaterial"))
-                batches[i]=batch with{Rows=batch.Rows.Select(r=>r.Status=="NoMaterial"?r with{Status="Failed",Message=VideoSource.MissingMaterial,Asset=null,Sha256=null}:r).ToArray()};
+            if(batch.Rows.Any(r=>IsMissingVideo(r)))
+                batches[i]=batch with{Rows=batch.Rows.Select(r=>IsMissingVideo(r)?r with{Status="Skipped",Message=VideoSource.MissingMaterial,Asset=null,Sha256=null}:r).ToArray()};
         }
         for(var i=0;i<batches.Count;i++)if(batches[i].Status is "Running" or "Pausing")batches[i]=batches[i] with{Status="Paused",Rows=batches[i].Rows.Select(r=>r.Status=="Running"?r with{Status=r.Submitted?"NeedsReview":"Pending",Message=r.Submitted?"程序中断，上传结果未知；请回查。":"程序中断，可继续。"}:r).ToArray()};
         loaded=true;
@@ -143,6 +143,9 @@ public sealed class VideoQueue(IVideoSource source,Func<IVideoOperations> create
             return updated;
         }
     }
+    static bool IsMissingVideo(VideoRow row)=>!row.Submitted&&
+        (row.Status=="NoMaterial"||row.Status=="Failed"&&row.Message==VideoSource.MissingMaterial);
+
     public void Pause(Guid id)
     {
         lock(gate)
@@ -466,7 +469,7 @@ public sealed class VideoQueue(IVideoSource source,Func<IVideoOperations> create
                         }
                         catch(AppException missing) when(missing.Message==VideoSource.MissingMaterial)
                         {
-                            Update(batch.Id,row,r=>r with{Status="Failed",Message=missing.Message,Asset=null,Sha256=null});
+                            Update(batch.Id,row,r=>r with{Status="Skipped",Message=missing.Message,Asset=null,Sha256=null});
                         }
                         catch(OperationCanceledException) when(work.Pause&&!work.SubmissionInProgress)
                         {

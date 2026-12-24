@@ -461,7 +461,7 @@ public class VideoTests
         }
         finally{await queue.StopAsync(default);}
     }
-    [Fact] public async Task MissingMaterialIsFailedAndCannotResume()
+    [Fact] public async Task MissingMaterialIsSkippedAndCannotResume()
     {
         using var fixture=new Fixture();
         fixture.Source.ExactMissingSku="SKU-A";
@@ -472,7 +472,7 @@ public class VideoTests
             var batch=await queue.StartAsync(new("123","SKU-A"),default);
             await fixture.Wait(queue,batch.Id);
             var row=queue.History().Single().Rows[0];
-            Assert.Equal("Failed",row.Status);
+            Assert.Equal("Skipped",row.Status);
             Assert.False(row.CanResume);
             var searched=fixture.Source.Finds;
             Assert.Throws<AppException>(()=>queue.Resume(batch.Id));

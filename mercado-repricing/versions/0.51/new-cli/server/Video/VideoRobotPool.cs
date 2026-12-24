@@ -76,6 +76,42 @@ public sealed class VideoRobotPool(IConfiguration configuration,ILogger<VideoRob
         }
     }
 
+    public void Select(Guid id)
+    {
+        lock(gate)
+        {
+            var index=Load().FindIndex(robot=>robot.Id==id);
+            if(index<0)throw new AppException("找不到企微机器人。",404);
+            var robot=Load()[index];
+            if(!IsAuthorized(id)||expired.Contains(id)||authorizing.Contains(id)||robot.QuotaUntil>DateTimeOffset.UtcNow)
+                throw new AppException("该机器人当前不可用。",409);
+            Load().RemoveAt(index);
+            Load().Insert(0,robot);
+            Save();
+            Interlocked.Increment(ref revision);
+        }
+    }
+
+    public async Task RemoveAsync(Guid id,CancellationToken ct)
+    {
+        await requests.WaitAsync(ct);
+        try
+        {
+            lock(gate)
+            {
+                if(authorizing.Contains(id))throw new AppException("请等待扫码授权结束后再移除。",409);
+                var index=Load().FindIndex(robot=>robot.Id==id);
+                if(index<0)throw new AppException("找不到企微机器人。",404);
+                Load().RemoveAt(index);
+                Save();
+                expired.Remove(id);
+                failed.Remove(id);
+                Interlocked.Increment(ref revision);
+            }
+        }
+        finally{requests.Release();}
+    }
+
     public void Authorize(Guid id)
     {
         lock(gate)
