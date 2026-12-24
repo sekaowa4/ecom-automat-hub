@@ -19,10 +19,17 @@ public sealed partial class ReadOnlyCdp
             if(eligible.Length>1)throw new AppException($"排除暂停和审核受限后仍匹配 {eligible.Length} 条，未上传。商品 ID "+string.Join("、",eligible.Take(5).Select(p=>p.ItemId)),409);
             return eligible[0];
         }
-        internal async Task<VideoPlan> PrepareVideoAsync(ZiniaoStore store,string sku,CancellationToken ct)
+        internal async Task<VideoPlan> PrepareVideoAsync(ZiniaoStore store,string sku,CancellationToken ct,string? link=null)
         {
             var input=new PriceInput(store.Id,"MLB","BRL",sku,null,null,null,0,null,false,false,null);
             var products=await ReadManagerAsync(input,ct,pageBudget:TimeSpan.FromMinutes(4),videoSearch:true);
+            if(link!=null)products=products.Where(p=>p.ItemId==link).ToArray();
+            else
+            {
+                var ids=products.Where(p=>p.Sku==sku&&!ZiniaoReadOnlyExecutor.Paused(p)&&!ZiniaoReadOnlyExecutor.UnderReview(p))
+                    .Select(p=>p.ItemId).Distinct().ToArray();
+                if(ids.Length>1)throw new MultipleVideoLinks(ids);
+            }
             products=[VideoProduct(products,sku)];
             var legacy=products[0].SharedSkus?.Contains(sku,StringComparer.Ordinal)==true;
             if(legacy)await ReadManagerAsync(input,ct,reuseDocument:true,pageBudget:TimeSpan.FromMinutes(4));

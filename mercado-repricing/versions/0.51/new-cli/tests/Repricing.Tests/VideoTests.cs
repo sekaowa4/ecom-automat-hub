@@ -10,6 +10,21 @@ namespace Repricing.Tests;
 public class VideoTests
 {
     [Fact]
+    public async Task MultiLinkChecksEachListingAndSkipsExisting()
+    {
+        using var fixture=new Fixture();
+        var op=fixture.Operations;
+        op.SplitLinks=true;op.UploadSucceeds=true;op.ReturnNewClip=true;
+        using var q=fixture.Queue();await q.StartAsync(default);
+        var batch=await q.StartAsync(new StartVideoRequest("123","SKU-A"),default);
+        await fixture.Wait(q,batch.Id);
+        var rows=q.History().Single().Rows;
+        Assert.Equal(3,rows.Length);Assert.Equal(2,op.Uploads);
+        Assert.Equal("Skipped",rows[1].Status);Assert.False(rows[1].Submitted);
+        Assert.Equal(2,rows.Count(r=>r.Status=="Published"));
+        await q.StopAsync(default);
+    }
+    [Fact]
     public async Task MissingTabRebindsOnlyReads()
     {
         int calls=0,releases=0;
@@ -507,7 +522,10 @@ public class VideoTests
         public int Uploads,Checks,ShopeeCalls;public bool ReturnNewClip,UploadSucceeds,SeparateFamilies,ExistingSharedClip,ShopeeGroup,ExistingVideo,ShopeeFails;
         public Task<string[]> FindShopeeSkusAsync(string sku,CancellationToken ct){ShopeeCalls++;return ShopeeFails?Task.FromException<string[]>(new AppException("UpSeller：Error.Error_failed",409)):Task.FromResult(ShopeeGroup?new[]{"SKU-A","SKU-B"}:Array.Empty<string>());}
         public Func<ZiniaoStore,CancellationToken,Task>? BeforePrepare;
-        public async Task<VideoPlan> PrepareAsync(ZiniaoStore store,string sku,CancellationToken ct){if(BeforePrepare!=null)await BeforePrepare(store,ct);var id=sku=="SKU-B"?"MLB456":"MLB123";return new VideoPlan(id,"https://www.mercadolivre.com.br/video/creator/upload?item_id="+id,ExistingVideo?["existing-clip"]:[],ShopeeGroup?"product:"+sku:SeparateFamilies?"family:"+sku:"family:one",true,ExistingSharedClips:ExistingSharedClip?[new("existing-clip","EM REVISÃO")]:null);}
+        public bool SplitLinks;
+        public Task<VideoPlan> PrepareLinkAsync(ZiniaoStore store,string sku,string link,CancellationToken ct)=>
+            Task.FromResult(new VideoPlan("MLB"+link,"https://www.mercadolivre.com.br/video/creator/upload?item_id=MLB"+link,link=="222"?["existing"]:[],"family:"+link,true));
+        public async Task<VideoPlan> PrepareAsync(ZiniaoStore store,string sku,CancellationToken ct){if(SplitLinks)throw new MultipleVideoLinks(["111","222","333"]);if(BeforePrepare!=null)await BeforePrepare(store,ct);var id=sku=="SKU-B"?"MLB456":"MLB123";return new VideoPlan(id,"https://www.mercadolivre.com.br/video/creator/upload?item_id="+id,ExistingVideo?["existing-clip"]:[],ShopeeGroup?"product:"+sku:SeparateFamilies?"family:"+sku:"family:one",true,ExistingSharedClips:ExistingSharedClip?[new("existing-clip","EM REVISÃO")]:null);}
         public bool RejectFirstSelection;
         public async Task<VideoClip[]> UploadAsync(VideoPlan plan,string file,Func<Task> checkpoint,CancellationToken ct){await checkpoint();Uploads++;if(RejectFirstSelection&&Uploads==1)throw new AppException("浏览器确认未选中文件。",422);if(!UploadSucceeds)throw new IOException("unknown save");return [new("new-clip","PUBLICADO")];}
         public Task<VideoClip[]> CheckAsync(ZiniaoStore store,VideoPlan plan,CancellationToken ct){Checks++;return Task.FromResult(ReturnNewClip?new[]{new VideoClip("new-clip","PUBLICADO")}:Array.Empty<VideoClip>());}

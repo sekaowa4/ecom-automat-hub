@@ -48,7 +48,14 @@ internal sealed class ZiniaoBridge(IConfiguration configuration)
     internal Task<JsonElement> CloseStoreAsync(ZiniaoStore store,CancellationToken ct)=>
         CallInput(null,ct,["store","close","--id",store.Id],allowTextSuccess:true);
 
+    static readonly SemaphoreSlim bindingGate=new(1,1);
     public async Task<ReadOnlyCdp.Session> OpenAsync(ZiniaoStore store,CancellationToken ct)
+    {
+        await bindingGate.WaitAsync(ct);
+        try{return await BindAsync(store,ct);}
+        finally{bindingGate.Release();}
+    }
+    async Task<ReadOnlyCdp.Session> BindAsync(ZiniaoStore store,CancellationToken ct)
     {
         JsonElement binding,opened;
         try
@@ -56,7 +63,7 @@ internal sealed class ZiniaoBridge(IConfiguration configuration)
             opened=await Call(ct,"store","open","--id",store.Id);
             binding=await Evaluate(store.Id,null,"location.href",ct);
         }
-        catch(AppException e) when(!ct.IsCancellationRequested&&(e.Message.Contains("Browser operation timed out",StringComparison.OrdinalIgnoreCase)||e.Message.Contains("等待紫鸟浏览器 Bridge 返回超时",StringComparison.Ordinal)||e.Message.Contains("BRIDGE_REQUEST_TIMEOUT",StringComparison.Ordinal)))
+        catch(AppException e) when(!ct.IsCancellationRequested&&(e.Message.Contains("[CDP_ERROR]",StringComparison.OrdinalIgnoreCase)||e.Message.Contains("Browser operation timed out",StringComparison.OrdinalIgnoreCase)||e.Message.Contains("等待紫鸟浏览器 Bridge 返回超时",StringComparison.Ordinal)||e.Message.Contains("BRIDGE_REQUEST_TIMEOUT",StringComparison.Ordinal)))
         {
             // The initial read has not submitted anything. Rebuild a stale browser binding once.
             await CallInput(null,ct,["store","close","--id",store.Id],allowTextSuccess:true);

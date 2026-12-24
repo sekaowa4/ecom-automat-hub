@@ -17,9 +17,14 @@ public record VideoPlan(string ItemId,string Url,string[] BeforeIds,string? Grou
         ||other.FamilyItems?.Contains(ItemId,StringComparer.Ordinal)==true;
     public static bool ValidUrl(string url,string itemId)=>Uri.TryCreate(url,UriKind.Absolute,out var uri)&&uri.Scheme=="https"&&uri.Host is "www.mercadolivre.com.br" or "vendedores.mercadolivre.com.br"&&uri.AbsolutePath=="/video/creator/upload"&&Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query).TryGetValue("item_id",out var id)&&id==itemId;
 }
+internal sealed class MultipleVideoLinks(string[] ids):Exception
+{
+    public string[] Ids {get;}=ids;
+}
 public interface IVideoOperations:IAsyncDisposable
 {
     Task<string[]> FindShopeeSkusAsync(string sku,CancellationToken ct)=>Task.FromResult(Array.Empty<string>());
+    Task<VideoPlan> PrepareLinkAsync(ZiniaoStore store,string sku,string link,CancellationToken ct)=>throw new NotSupportedException();
     Task<VideoPlan> PrepareAsync(ZiniaoStore store,string sku,CancellationToken ct);
     Task<VideoClip[]> UploadAsync(VideoPlan plan,string file,Func<Task> checkpoint,CancellationToken ct);
     Task<VideoClip[]> CheckAsync(ZiniaoStore store,VideoPlan plan,CancellationToken ct);
@@ -46,7 +51,9 @@ public sealed class VideoOperations(IConfiguration configuration,Repricing.Move.
     async Task ReleaseTarget(){session=null;await native.CloseAsync();}
     public Task<VideoPlan> PrepareAsync(ZiniaoStore store,string sku,CancellationToken ct)=>
         WithFreshTarget(()=>ReadPlan(store,sku,ct),ReleaseTarget,ct);
-    async Task<VideoPlan> ReadPlan(ZiniaoStore store,string sku,CancellationToken ct)
+    public Task<VideoPlan> PrepareLinkAsync(ZiniaoStore store,string sku,string link,CancellationToken ct)=>
+        WithFreshTarget(()=>ReadPlan(store,sku,ct,link),ReleaseTarget,ct);
+    async Task<VideoPlan> ReadPlan(ZiniaoStore store,string sku,CancellationToken ct,string? link=null)
     {
         VideoPlan plan;
         var stage="绑定店铺标签";
@@ -54,7 +61,7 @@ public sealed class VideoOperations(IConfiguration configuration,Repricing.Move.
         {
             session=await native.VideoSessionAsync(store,ct);
             stage="读取商品和视频入口";
-            plan=await session.PrepareVideoAsync(store,sku,ct);
+            plan=await session.PrepareVideoAsync(store,sku,ct,link);
         }
         catch(AppException e) when(!ct.IsCancellationRequested&&e.Message.Contains("[CDP_ERROR]",StringComparison.OrdinalIgnoreCase))
         {

@@ -7,7 +7,7 @@ namespace Repricing.Video;
 
 internal sealed class VideoPausedException(string sku):AppException($"商品管理确认 {sku} 已暂停，跳过上传。",409);
 internal sealed class VideoEmptyException(string sku):AppException($"商品管理两次确认 {sku} 为零结果，已跳过。",409);
-public record VideoRow(string Sku,string Status="Pending",string Message="等待处理",VideoAsset? Asset=null,VideoPlan? Plan=null,bool Submitted=false,string? Sha256=null,VideoClip[]? Clips=null,Guid? SharedBatchId=null,string? SharedSku=null,DateTimeOffset? DownloadAfter=null,DateTimeOffset? EmptySince=null,bool UploadError=false,int NetworkRetries=0)
+public record VideoRow(string Sku,string Status="Pending",string Message="等待处理",VideoAsset? Asset=null,VideoPlan? Plan=null,bool Submitted=false,string? Sha256=null,VideoClip[]? Clips=null,Guid? SharedBatchId=null,string? SharedSku=null,DateTimeOffset? DownloadAfter=null,DateTimeOffset? EmptySince=null,bool UploadError=false,int NetworkRetries=0,string? LinkId=null,string? OwnerItemId=null)
 {
     public bool CanRetryEmpty(DateTimeOffset now)=>Submitted&&Plan is {AllVariants:true,BeforeIds.Length:0}&&Asset!=null&&Sha256!=null&&
         (UploadError||EmptySince is {} first&&now-first>=TimeSpan.FromSeconds(45));
@@ -133,6 +133,7 @@ public sealed class VideoQueue(IVideoSource source,Func<IVideoOperations> create
             var batch=batches[index];
             if(retryEmpty&&retrySku==null)
                 retrySku=batch.Rows.Length==1?batch.Rows[0].Sku:throw new AppException("请选择需要重传的原提交 SKU。",409);
+            if(retrySku!=null&&batch.Rows.Count(r=>r.Sku==retrySku)>1)throw new AppException("多链接请使用继续回查，不能按 SKU 强制重传。",409);
             if(retrySku!=null&&batch.Rows.SingleOrDefault(r=>r.Sku==retrySku) is not {Status:"NeedsReview",Submitted:true,Plan:{AllVariants:true,BeforeIds.Length:0},Asset:not null,Sha256:not null})
                 throw new AppException("只能重传待核对、提交前无视频且有原素材的 SKU。",409);
             if(!batch.Rows.Any(r=>r.CanResume))throw new AppException("没有需要继续或回查的项目。",409);
@@ -180,7 +181,7 @@ public sealed class VideoQueue(IVideoSource source,Func<IVideoOperations> create
     }
     async Task ShareAsync(IVideoOperations operations,Guid batchId,int index,ZiniaoStore store,(Guid BatchId,int Index,VideoRow Row) owner,CancellationToken ct)
     {
-        Update(batchId,index,r=>r with{SharedBatchId=owner.BatchId,SharedSku=owner.Row.Sku,Asset=owner.Row.Asset,Sha256=owner.Row.Sha256,Message=$"回查与 {owner.Row.Sku} 共用的商品视频"});
+        Update(batchId,index,r=>r with{SharedBatchId=owner.BatchId,SharedSku=owner.Row.Sku,OwnerItemId=owner.Row.Plan?.ItemId,Asset=owner.Row.Asset,Sha256=owner.Row.Sha256,Message=$"回查与 {owner.Row.Sku} 共用的商品视频"});
         if(owner.Row.Status is not "Published" and not "Uploaded" and not "Rejected")
         {
             if(owner.BatchId==batchId)
@@ -355,13 +356,13 @@ public sealed class VideoQueue(IVideoSource source,Func<IVideoOperations> create
                                 lock(gate)
                                 {
                                     var previous=batches.SingleOrDefault(b=>b.Id==sharedBatch&&b.Store.Id==batch.Store.Id)??throw new AppException("共用视频的原任务不存在，请人工核对。",409);
-                                    var index=Array.FindIndex(previous.Rows,r=>r.Sku==item.SharedSku);
+                                    var index=Array.FindIndex(previous.Rows,r=>r.Sku==item.SharedSku&&r.Submitted&&(item.OwnerItemId==null||r.Plan?.ItemId==item.OwnerItemId));
                                     if(index<0||previous.Rows[index] is not {Submitted:true,Plan:{AllVariants:true}})throw new AppException("共用视频的原提交范围不明，请人工核对。",409);
                                     owner=(sharedBatch,index,previous.Rows[index]);
                                 }
                                 await ShareAsync(operations,batch.Id,row,batch.Store,owner,ct);continue;
                             }
-                            if(ConfirmedGroup(batch.Store.Id,item.Sku) is {} confirmed)
+                            if(item.LinkId==null&&ConfirmedGroup(batch.Store.Id,item.Sku) is {} confirmed)
                             {
                                 Update(batch.Id,row,r=>r with{Status="Shared",SharedSku=confirmed.OwnerSku,Clips=[confirmed.Clip],
                                     Message=$"UpSeller Shopee 父商品 {confirmed.SourceProduct} 与 {confirmed.OwnerSku} 共用已确认视频，跳过素材搜索和上传。"});
@@ -369,7 +370,20 @@ public sealed class VideoQueue(IVideoSource source,Func<IVideoOperations> create
                             }
                             VideoSource.ParseSkus(item.Sku); // Validate legacy batches too.
                             VideoPlan plan;
-                            try{plan=await operations.PrepareAsync(batch.Store,item.Sku,ct);}
+                            try{plan=item.LinkId==null?await operations.PrepareAsync(batch.Store,item.Sku,ct):await operations.PrepareLinkAsync(batch.Store,item.Sku,item.LinkId,ct);}
+                            catch(MultipleVideoLinks links) when(item.LinkId==null&&!item.Submitted)
+                            {
+                                lock(gate)
+                                {
+                                    var ix=batches.FindIndex(b=>b.Id==batch.Id);
+                                    var rows=batches[ix].Rows.ToList();
+                                    rows[row]=new VideoRow(item.Sku,LinkId:links.Ids[0]);
+                                    foreach(var link in links.Ids.Skip(1))rows.Add(new VideoRow(item.Sku,LinkId:link));
+                                    batch=batches[ix]=batches[ix] with{Rows=rows.ToArray()};
+                                    Save();
+                                }
+                                row--;continue;
+                            }
                             catch(AppException empty) when((empty is VideoEmptyException or VideoPausedException)&&!item.Submitted&&item.SharedBatchId==null)
                             {
                                 Update(batch.Id,row,r=>r with{Status="Skipped",Message=empty.Message});
@@ -406,7 +420,7 @@ public sealed class VideoQueue(IVideoSource source,Func<IVideoOperations> create
                                 {
                                     plan=plan with{ShopeeSkus=siblings};
                                     Update(batch.Id,row,r=>r with{Plan=plan});
-                                    if(SharedOwner(batch.Store.Id,plan,siblings) is {} siblingOwner)
+                                    if(item.LinkId==null&&SharedOwner(batch.Store.Id,plan,siblings) is {} siblingOwner)
                                     {
                                         await ShareAsync(operations,batch.Id,row,batch.Store,siblingOwner,ct);continue;
                                     }
@@ -467,6 +481,12 @@ public sealed class VideoQueue(IVideoSource source,Func<IVideoOperations> create
                             logger.LogWarning("视频任务 {Sku} 处理未完成：{Type}，{Reason}",item.Sku,e.GetType().Name,failure);
                             VideoRow current;
                             lock(gate)current=batches.Single(b=>b.Id==batch.Id).Rows[row];
+                            if(!current.Submitted&&failure.StartsWith("紫鸟绑定店铺标签失败 [CDP_ERROR]",StringComparison.Ordinal))
+                            {
+                                lock(gate)work.Pause=true;
+                                Update(batch.Id,row,r=>r with{Status="Pending",Message=failure+" 本店已暂停，请检查紫鸟后继续。"});
+                                break;
+                            }
                             if(e is AppException {Status:422,Message:FileSelectionRejected}&&current.Submitted&&!item.Submitted)
                             {
                                 Update(batch.Id,row,r=>r with{Submitted=false});
@@ -547,8 +567,8 @@ public sealed class VideoQueue(IVideoSource source,Func<IVideoOperations> create
                 if(batches[i].Store.Id!=ownerBatch.Store.Id)continue;
                 var rows=batches[i].Rows.Select(r=>
                 {
-                    var linked=r.SharedBatchId==id&&r.SharedSku==owner.Sku;
-                    var sameGroup=r.Plan is {AllVariants:true} sibling&&(plan.MatchesGroup(sibling)||sibling.NeedsVariantLookup&&plan.ShopeeSkus?.Contains(r.Sku,StringComparer.OrdinalIgnoreCase)==true);
+                    var linked=r.SharedBatchId==id&&r.SharedSku==owner.Sku&&(r.OwnerItemId==null||r.OwnerItemId==plan.ItemId);
+                    var sameGroup=r.Plan is {AllVariants:true} sibling&&(plan.MatchesGroup(sibling)||r.LinkId==null&&sibling.NeedsVariantLookup&&plan.ShopeeSkus?.Contains(r.Sku,StringComparer.OrdinalIgnoreCase)==true);
                     if(r.Submitted||!linked&&!sameGroup||r.Status is not ("Failed" or "NeedsReview" or "WaitingRetry" or "Pending"))return r;
                     changed=true;return r with{Status=rejected?"Rejected":"Shared",SharedBatchId=id,SharedSku=owner.Sku,Asset=owner.Asset,Sha256=owner.Sha256,Clips=added,Message=$"与 {owner.Sku} 共用同一商品的视频：{owner.Message}"};
                 }).ToArray();
