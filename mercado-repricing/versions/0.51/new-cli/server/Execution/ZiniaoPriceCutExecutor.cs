@@ -106,7 +106,7 @@ public class ZiniaoPriceCutExecutor(IZiniaoPriceCutClient client)
             input=input with{ItemId=previous.Product.ItemId,PromotionId=previous.IncomeSubsidyId!=null?input.PromotionId:previous.PromotionId};
         }
         if(allowIncrease?input.Action is not null and not "" and not "提价" and not "降价":input.Action!="降价")return Review(allowIncrease?"仅支持自动、提价或降价；第三种改原价暂不执行。":"当前实操仅支持降价；提价与改原价需人工核对。");
-        if(input.Site!="MLB"||input.Currency!="BRL"||input.VariationId!=null||input.AllowBaseChange||input.BasePrice!=null)return Review("仅支持巴西站活动调价，不修改原价或推断变体。");
+        if(input.Site!="MLB"||input.Currency!="BRL"||input.VariationId!=null||input.AllowBaseChange||input.BasePrice!=null&&!(allowIncrease&&allowBaseChange&&ExplicitBaseOnly(input)&&input.ItemId!=null))return Review("仅支持巴西站活动调价，不修改原价或推断变体。");
         if(input.TargetPrice<=0||decimal.Round(input.TargetPrice,2)!=input.TargetPrice)return Review("目标价必须大于零且最多两位小数。");
         try
         {
