@@ -60,6 +60,13 @@ public class IncomePriorityTests
   Assert.Contains("UpSeller",result.Message);
   Assert.DoesNotContain("save",c.Calls);
  }
+ [Fact] public async Task StockoutWithJoinableCampaignDoesNotTakeBasePriceShortcut()
+ {
+  var c=new Client();
+  c.Product=c.Product with{ListingStatus="sem estoque",Promotions=[new("C-1","普通活动","","R$ 85",false,false,Joinable:true)]};
+  await Run(c);
+  Assert.Contains("prepare",c.Calls);
+ }
  [Fact] public async Task IncomeComparisonUsesActiveOrdinaryInsteadOfUnjoinedProposal()
  {
   var c=new Client{PreviewNet=59};c.Product=c.Product with{Promotions=c.Product.Promotions.Append(new PromotionObservation("C-2","可报名活动","","R$ 95",false,false,Joinable:true)).ToArray()};

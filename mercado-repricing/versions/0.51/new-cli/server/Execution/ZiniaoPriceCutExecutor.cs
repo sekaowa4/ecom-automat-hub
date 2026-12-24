@@ -308,9 +308,9 @@ public class ZiniaoPriceCutExecutor(IZiniaoPriceCutClient client)
                 return await new OrdinaryCampaignIncreaseExecutor(client).ExecuteAsync(new(stores[0],input,product,boundId,boundBefore,boundBase,Rejoin:true,Stage:"campaign-exit"),product,checkpoint,ct,false);
             if(previous==null&&allowIncrease&&allowBaseChange&&input.PromotionId==null&&product.Sku==input.Sku&&
                 ZiniaoReadOnlyExecutor.OutOfStock(product)&&product.SharedSkus is not {Length:>1}&&
-                !product.Promotions.Any(EnrolledCampaignExecutor.Enrolled)&&
+                !product.Promotions.Any(p=>EnrolledCampaignExecutor.Enrolled(p)||p.Joinable)&&
                 ZiniaoReadOnlyExecutor.Money(product.BasePriceText) is decimal stockBase&&stockBase>0&&
-                (product.ManagedPriceText==null||ZiniaoReadOnlyExecutor.Money(product.ManagedPriceText)==stockBase))
+                product.ManagedPriceText==null)
             {
                 if(stockBase==input.TargetPrice)
                     return new(RowStatus.Skipped,"缺货商品价格已达标","当前原价已是目标价。","cut-stock-unchanged");
